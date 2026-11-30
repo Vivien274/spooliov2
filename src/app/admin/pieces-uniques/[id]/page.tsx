@@ -4,7 +4,7 @@ import UniquePieceEditorClient from "./UniquePieceEditorClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Pièce Unique",
+  title: "ADMIN | Pièce Unique",
 };
 
 interface PageProps {

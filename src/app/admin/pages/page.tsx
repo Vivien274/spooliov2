@@ -57,9 +57,9 @@ export default function AdminPagesPage() {
   useEffect(() => {
     if (editingPage) {
       const pageTitle = editingPage.title?.trim();
-      document.title = pageTitle ? `Page - ${pageTitle}` : "Page - Édition";
+      document.title = pageTitle ? `ADMIN | Page - ${pageTitle}` : "ADMIN | Page - Édition";
     } else {
-      document.title = "Pages Sur-Mesure";
+      document.title = "ADMIN | Pages Sur-Mesure";
     }
   }, [editingPage]);
 

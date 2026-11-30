@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { AdminThemeProvider, useAdminTheme } from "./AdminThemeContext";
+import { formatAdminTitle } from "@/lib/adminTitle";
 
 const ADMIN_BLUE = "#2F3CD9";
 
@@ -201,14 +202,34 @@ function AdminShell({ children }: { children: React.ReactNode }) {
       title = "Dashboard";
     } else if (pathname === "/admin/drops") {
       title = "Drops";
+    } else if (pathname === "/admin/orders") {
+      title = "Commandes";
+    } else if (pathname === "/admin/packs") {
+      title = "Packs & Coffrets";
+    } else if (pathname === "/admin/taxonomy") {
+      title = "Taxonomie V2.1";
+    } else if (pathname === "/admin/blog") {
+      title = "Articles Blog";
+    } else if (pathname === "/admin/promos") {
+      title = "Codes Promo";
+    } else if (pathname === "/admin/pages") {
+      title = "Pages Sur-Mesure";
     } else if (pathname === "/admin/products/categories") {
       title = "Produits - Catégories";
     } else if (pathname === "/admin/products/attributes") {
       title = "Produits - Attributs";
+    } else if (pathname === "/admin/products/new") {
+      title = "Produit - Nouveau";
+    } else if (pathname.startsWith("/admin/products/")) {
+      title = "Édition Produit";
     } else if (pathname === "/admin/products") {
       title = "Produits";
+    } else if (pathname.startsWith("/admin/pieces-uniques/")) {
+      title = "Édition Pièce Unique";
     } else if (pathname === "/admin/pieces-uniques") {
       title = "Pièces Uniques";
+    } else if (pathname.startsWith("/admin/preview/product/")) {
+      title = "Aperçu Produit";
     } else if (pathname.includes("/admin/bazar")) {
       title = "Le Bazar";
     } else if (pathname.includes("/admin/clickers")) {
@@ -246,12 +267,12 @@ function AdminShell({ children }: { children: React.ReactNode }) {
     } else if (pathname.includes("/admin/seo")) {
       title = "SEO Pages";
     } else if (pathname.includes("/admin/login")) {
-      title = "Connexion Admin";
+      title = "Connexion";
     } else {
-      const seg = pathname.split("/").filter(Boolean).pop() || "Admin";
+      const seg = pathname.split("/").filter(Boolean).pop() || "Dashboard";
       title = seg.charAt(0).toUpperCase() + seg.slice(1);
     }
-    document.title = title;
+    document.title = formatAdminTitle(title);
   }, [pathname]);
 
   useEffect(() => {

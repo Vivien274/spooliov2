@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { getItemProductUrl, parseItemName } from "@/lib/orderUtils";
@@ -29,9 +30,13 @@ interface OrderDetail {
 
 const MACHINES = ["Berthe", "Philomène", "Ursule", "Godelaine", "Claudine"];
 
-export default function SuiviClient() {
-  const [orderId, setOrderId] = useState<string>("");
-  const [email, setEmail] = useState<string>("");
+function SuiviContent() {
+  const searchParams = useSearchParams();
+  const initialId = searchParams.get("id") || "";
+  const initialEmail = searchParams.get("email") || "";
+
+  const [orderId, setOrderId] = useState<string>(initialId);
+  const [email, setEmail] = useState<string>(initialEmail);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState<OrderDetail | null>(null);
@@ -44,9 +49,8 @@ export default function SuiviClient() {
 
   const machineName = order ? getMachineForOrder(order.id) : "";
 
-  const handleSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!orderId || !email) {
+  const fetchOrder = useCallback(async (targetId: string, targetEmail: string) => {
+    if (!targetId.trim() || !targetEmail.trim()) {
       setError("Veuillez remplir tous les champs.");
       return;
     }
@@ -56,13 +60,14 @@ export default function SuiviClient() {
     setOrder(null);
 
     try {
-      // Clean ID prefix if user inputs 'sim_' or 'SP-'
-      let cleanId = orderId.trim();
+      let cleanId = targetId.trim();
       if (cleanId.toLowerCase().startsWith("sim_")) {
         cleanId = cleanId.slice(4);
       }
 
-      const res = await fetch(`/api/suivi?id=${cleanId}&email=${email.trim()}`);
+      const res = await fetch(
+        `/api/suivi?id=${encodeURIComponent(cleanId)}&email=${encodeURIComponent(targetEmail.trim())}`
+      );
       const data = await res.json();
 
       if (!res.ok) {
@@ -70,14 +75,49 @@ export default function SuiviClient() {
       }
 
       setOrder(data.order);
-    } catch (err: any) {
-      setError(err.message || "Erreur de connexion.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Erreur de connexion.");
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    if (!initialId || !initialEmail) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        let cleanId = initialId.trim();
+        if (cleanId.toLowerCase().startsWith("sim_")) {
+          cleanId = cleanId.slice(4);
+        }
+        const res = await fetch(
+          `/api/suivi?id=${encodeURIComponent(cleanId)}&email=${encodeURIComponent(initialEmail.trim())}`
+        );
+        const data = await res.json();
+        if (!cancelled) {
+          if (!res.ok) {
+            setError(data.error || "Commande introuvable.");
+          } else {
+            setOrder(data.order);
+          }
+        }
+      } catch (err: unknown) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Erreur de connexion.");
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [initialId, initialEmail]);
+
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await fetchOrder(orderId, email);
   };
 
-  // Convert raw status keys to human strings & step indexes
   const getStatusStep = (status: string) => {
     switch (status) {
       case "attente_impression":
@@ -111,20 +151,20 @@ export default function SuiviClient() {
   const activeStep = order ? getStatusStep(order.status) : 1;
 
   return (
-    <div className="min-h-screen bg-spoolio-bg text-white font-sans flex flex-col justify-between selection:bg-[#ff4f00] selection:text-black">
+    <div className="min-h-screen bg-[#FAF9F6] text-zinc-900 font-sans flex flex-col justify-between selection:bg-[#FF5500] selection:text-white">
       {/* Sticky Header */}
       <Header />
 
       {/* Main Content */}
       <main className="flex-1 max-w-[800px] w-full mx-auto px-6 pt-28 lg:pt-32 pb-16 flex flex-col justify-center">
-        <h1 className="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-center text-white font-antonio mb-8 mt-6 sm:mt-10">
+        <h1 className="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-center text-zinc-950 font-antonio mb-8 mt-6 sm:mt-10">
           Suivre ma commande
         </h1>
 
         {!order ? (
           /* SEARCH FORM */
-          <div className="max-w-[450px] w-full mx-auto bg-spoolio-card border border-spoolio-border rounded-3xl p-6 md:p-8 shadow-2xl">
-            <p className="text-xs text-gray-400 font-sans leading-relaxed mb-6 text-center">
+          <div className="max-w-[450px] w-full mx-auto bg-white border border-[#E4E4E0] rounded-3xl p-6 md:p-8 shadow-sm">
+            <p className="text-xs text-zinc-600 font-sans leading-relaxed mb-6 text-center">
               Saisissez le numéro de votre commande (ex: SP-12345) et votre adresse email de facturation pour suivre son impression en temps réel.
             </p>
 
@@ -139,7 +179,7 @@ export default function SuiviClient() {
                   value={orderId}
                   onChange={(e) => setOrderId(e.target.value)}
                   placeholder="SP-XXXXX"
-                  className="h-11 bg-zinc-50 border border-zinc-200 rounded-xl px-4 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-[#ff4f00] focus:bg-white transition-colors"
+                  className="h-11 bg-zinc-50 border border-zinc-200 rounded-xl px-4 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-[#FF5500] focus:bg-white transition-colors"
                 />
               </div>
 
@@ -153,7 +193,7 @@ export default function SuiviClient() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nom@exemple.com"
-                  className="h-11 bg-zinc-50 border border-zinc-200 rounded-xl px-4 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-[#ff4f00] focus:bg-white transition-colors"
+                  className="h-11 bg-zinc-50 border border-zinc-200 rounded-xl px-4 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-[#FF5500] focus:bg-white transition-colors"
                 />
               </div>
 
@@ -183,7 +223,7 @@ export default function SuiviClient() {
           /* ORDER DETAILS & TIMELINE */
           <div className="flex flex-col gap-6 font-sans">
             {/* Header info card */}
-            <div className="bg-spoolio-card border border-spoolio-border rounded-3xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="bg-white border border-[#E4E4E0] rounded-3xl p-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <span className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-0.5">Commande</span>
                 <h2 className="text-xl font-black text-zinc-950">{order.id}</h2>
@@ -191,7 +231,7 @@ export default function SuiviClient() {
                   Reçue le {new Date(order.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                 </span>
               </div>
-              <div className="px-4 py-2 rounded-xl bg-zinc-100 border border-zinc-200 shrink-0">
+              <div className="px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 shrink-0">
                 <span className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-0.5">État actuel</span>
                 <span className="text-sm font-black text-emerald-700 tracking-wide uppercase">
                   {getStatusText(order.status)}
@@ -200,7 +240,7 @@ export default function SuiviClient() {
             </div>
 
             {/* Visual Progress Timeline */}
-            <div className="bg-spoolio-card border border-spoolio-border rounded-3xl p-6 md:p-8 flex flex-col gap-8">
+            <div className="bg-white border border-[#E4E4E0] rounded-3xl p-6 md:p-8 shadow-xs flex flex-col gap-8">
               <h3 className="text-sm sm:text-base font-black text-zinc-950 uppercase tracking-wider">Avancement de la fabrication</h3>
 
               <div className="relative flex flex-col sm:flex-row justify-between gap-8 sm:gap-4 select-none">
@@ -210,8 +250,8 @@ export default function SuiviClient() {
                 <div
                   className="absolute left-[15px] sm:left-0 sm:top-[18px] w-[2px] sm:h-[2px] bg-emerald-500 z-0 transition-all duration-500"
                   style={{
-                    height: typeof window !== 'undefined' && window.innerWidth < 640 ? `${((activeStep - 1) / 3) * 100}%` : '2px',
-                    width: typeof window !== 'undefined' && window.innerWidth >= 640 ? `${((activeStep - 1) / 3) * 100}%` : '2px'
+                    height: typeof window !== "undefined" && window.innerWidth < 640 ? `${((activeStep - 1) / 3) * 100}%` : "2px",
+                    width: typeof window !== "undefined" && window.innerWidth >= 640 ? `${((activeStep - 1) / 3) * 100}%` : "2px",
                   }}
                 />
 
@@ -247,83 +287,67 @@ export default function SuiviClient() {
 
               {/* Interactive 3D Printer Animation (Visible only when status is 'impression') */}
               {order.status === "impression" && (
-                <div className="flex flex-col items-center justify-center p-6 bg-black/30 rounded-2xl border border-[#ff4f00]/25 my-4 gap-4 animate-reveal select-none">
-                  {/* 3D Printer Animation Frame Container */}
-                  <div className="relative w-48 h-36 border border-white/10 rounded-xl overflow-hidden bg-black/40 flex flex-col justify-end p-2 z-0 no-invert shadow-inner">
-                    {/* Grid design background */}
-                    <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:16px_16px] pointer-events-none" />
-
-                    {/* Printer Frame structure */}
+                <div className="flex flex-col items-center justify-center p-6 bg-orange-50/70 rounded-2xl border border-[#FF5500]/25 my-4 gap-4 animate-reveal select-none">
+                  <div className="relative w-48 h-36 border border-zinc-800 rounded-xl overflow-hidden bg-zinc-950 flex flex-col justify-end p-2 z-0 no-invert shadow-inner">
+                    <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:16px_16px] pointer-events-none" />
                     <div className="absolute top-2 left-4 right-4 h-0.5 bg-white/20" />
                     <div className="absolute top-2 left-6 bottom-2 w-0.5 bg-white/10" />
                     <div className="absolute top-2 right-6 bottom-2 w-0.5 bg-white/10" />
-
-                    {/* Vertical Lead screw */}
                     <div className="absolute top-2 left-12 bottom-2 w-0.5 bg-white/5 border-l border-dashed border-white/25" />
-
-                    {/* Printer Bed (heated plate) */}
-                    <div className="w-full h-2 bg-[#ff4f00]/20 border-t border-[#ff4f00]/40 rounded-sm relative z-0 flex items-center justify-center shadow-lg shadow-[#ff4f00]/10">
-                      <span className="w-8 h-0.5 bg-[#ff4f00]/80 blur-[2px] animate-pulse" />
+                    <div className="w-full h-2 bg-[#FF5500]/20 border-t border-[#FF5500]/40 rounded-sm relative z-0 flex items-center justify-center shadow-lg shadow-[#FF5500]/10">
+                      <span className="w-8 h-0.5 bg-[#FF5500]/80 blur-[2px] animate-pulse" />
                     </div>
-
-                    {/* Moving print nozzle/gantry */}
                     <div className="absolute left-8 right-8 top-1/2 -translate-y-1/2 h-1 bg-white/20 flex items-center justify-center animate-printer-gantry z-10">
-                      {/* Nozzle Block */}
                       <div className="w-6 h-6 bg-gray-800 border border-white/20 rounded-md relative flex flex-col items-center justify-start pt-1 animate-printer-nozzle shadow-md">
                         <div className="w-2.5 h-2.5 bg-yellow-500 rounded-full animate-ping opacity-75" />
-                        {/* Nozzle Tip */}
                         <div className="absolute bottom-[-3px] w-1.5 h-1.5 bg-yellow-600 rounded-full" />
                       </div>
                     </div>
-
-                    {/* Filament Line */}
-                    <div className="absolute top-2 left-1/2 -translate-x-1/2 w-[1px] bg-[#ff4f00]/50 bottom-1/2 z-0" />
-
-                    {/* Spoolio Logo watermark inside container */}
-                    <span className="absolute top-4 right-8 text-[8px] font-black text-white/5 uppercase tracking-widest pointer-events-none">Spoolio V2</span>
+                    <div className="absolute top-2 left-1/2 -translate-x-1/2 w-[1px] bg-[#FF5500]/50 bottom-1/2 z-0" />
+                    <span className="absolute top-4 right-8 text-[8px] font-black text-white/10 uppercase tracking-widest pointer-events-none">Spoolio</span>
                   </div>
                   <div className="text-center font-sans">
-                    <p className="text-sm text-white font-extrabold flex items-center gap-1.5 justify-center">
+                    <p className="text-sm text-zinc-950 font-extrabold flex items-center gap-1.5 justify-center">
                       <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#ff4f00] opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-[#ff4f00]"></span>
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF5500] opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF5500]"></span>
                       </span>
-                      <span>🤖 {machineName} s'active sur votre commande !</span>
+                      <span>🤖 {machineName} s&apos;active sur votre commande !</span>
                     </p>
-                    <p className="text-xs text-gray-400 mt-1 leading-normal">Fabrication active par dépôt de filament PLA biosourcé à 215°C.</p>
+                    <p className="text-xs text-zinc-600 mt-1 leading-normal">Fabrication active par dépôt de filament PLA biosourcé à 215°C.</p>
                   </div>
                 </div>
               )}
 
               {/* Statut Explanatory Text Box */}
-              <div className="p-4.5 rounded-2xl bg-black/40 border border-white/5 text-sm text-gray-300 font-sans leading-relaxed mt-2 select-none">
+              <div className="p-4 sm:p-5 rounded-2xl bg-zinc-50 border border-[#E4E4E0] text-sm text-zinc-700 font-sans leading-relaxed mt-2 select-none">
                 {order.status === "attente_impression" && (
-                  <p>Votre commande a été reçue et validée. Elle est placée dans la file d'attente d'impression. Dès qu'une buse se libère, la fabrication commencera.</p>
+                  <p>Votre commande a été reçue et validée. Elle est placée dans la file d&apos;attente d&apos;impression. Dès qu&apos;une buse se libère, la fabrication commencera.</p>
                 )}
                 {order.status === "impression" && (
-                  <p>🛠️ <strong className="text-white">L'atelier s'active !</strong> Nos imprimantes 3D de précision (Berthe, Philomène, Ursule, Godelaine ou Claudine) façonnent actuellement vos objets couche par couche. Température de buse moyenne : 215°C.</p>
+                  <p>🛠️ <strong className="text-zinc-950">L&apos;atelier s&apos;active !</strong> Nos imprimantes 3D de précision (Berthe, Philomène, Ursule, Godelaine ou Claudine) façonnent actuellement vos objets couche par couche. Température de buse moyenne : 215°C.</p>
                 )}
                 {order.status === "emballe" && (
-                  <p>📦 <strong className="text-white">Fini d'imprimer !</strong> Votre commande a passé le contrôle qualité. Nous l'emballons soigneusement dans un carton éco-conçu avec une surprise exclusive imprimée en 3D à l'intérieur.</p>
+                  <p>📦 <strong className="text-zinc-950">Fini d&apos;imprimer !</strong> Votre commande a passé le contrôle qualité. Nous l&apos;emballons soigneusement dans un carton éco-conçu avec une surprise exclusive imprimée en 3D à l&apos;intérieur.</p>
                 )}
                 {order.status === "expedie" && (
                   <p>🚚 {order.shippingMethod === "pickup"
-                    ? <span>✨ <strong className="text-white">Disponible !</strong> Votre commande est prête. Vous pouvez venir la récupérer directement à notre atelier de Comines dès aujourd'hui.</span>
-                    : <span>✨ <strong className="text-white">Expédié !</strong> Votre colis a été remis au transporteur via Boxtal ({order.shippingMethod === "relay" ? "Mondial Relay" : "Colissimo Domicile"}). Vous recevrez un e-mail de suivi contenant les informations de transport incessamment.</span>
+                    ? <span>✨ <strong className="text-zinc-950">Disponible !</strong> Votre commande est prête. Vous pouvez venir la récupérer directement à notre atelier de Comines dès aujourd&apos;hui.</span>
+                    : <span>✨ <strong className="text-zinc-950">Expédié !</strong> Votre colis a été remis au transporteur via Boxtal ({order.shippingMethod === "relay" ? "Mondial Relay" : "Colissimo Domicile"}). Vous recevrez un e-mail de suivi contenant les informations de transport incessamment.</span>
                   }</p>
                 )}
               </div>
             </div>
 
             {/* Items Recap Grid */}
-            <div className="bg-spoolio-card border border-spoolio-border rounded-3xl p-6">
-              <h3 className="text-xs font-black text-white uppercase tracking-wider mb-4">Récapitulatif des objets</h3>
+            <div className="bg-white border border-[#E4E4E0] rounded-3xl p-6 shadow-xs">
+              <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider mb-4">Récapitulatif des objets</h3>
               <div className="flex flex-col gap-3 font-sans">
                 {order.items.map((item, idx) => {
                   const itemUrl = getItemProductUrl(item);
                   const { mainName, options } = parseItemName(item.name);
                   return (
-                    <div key={idx} className="flex flex-col py-2.5 border-b border-white/5 last:border-0 last:pb-0 gap-1 font-sans">
+                    <div key={idx} className="flex flex-col py-2.5 border-b border-zinc-100 last:border-0 last:pb-0 gap-1 font-sans">
                       <div className="flex items-center justify-between text-xs">
                         <div className="flex items-center gap-2">
                           {itemUrl ? (
@@ -331,18 +355,18 @@ export default function SuiviClient() {
                               href={itemUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="font-bold text-white hover:text-[#ff4f00] transition-colors inline-flex items-center gap-1.5 group"
+                              className="font-bold text-zinc-900 hover:text-[#FF5500] transition-colors inline-flex items-center gap-1.5 group"
                               title="Ouvrir la fiche produit sur le site"
                             >
                               <span>{mainName}</span>
-                              <span className="text-[10px] text-gray-400 group-hover:text-[#ff4f00] transition-colors">↗</span>
+                              <span className="text-[10px] text-zinc-400 group-hover:text-[#FF5500] transition-colors">↗</span>
                             </Link>
                           ) : (
-                            <span className="font-bold text-white">{mainName}</span>
+                            <span className="font-bold text-zinc-900">{mainName}</span>
                           )}
-                          <span className="text-[10px] text-gray-500 font-sans">x{item.quantity}</span>
+                          <span className="text-[10px] text-zinc-500 font-sans">x{item.quantity}</span>
                         </div>
-                        <span className="font-extrabold text-gray-300">{(parseFloat(item.price) * item.quantity).toFixed(2)}€</span>
+                        <span className="font-extrabold text-zinc-800">{(parseFloat(item.price) * item.quantity).toFixed(2)}€</span>
                       </div>
                       {options.length > 0 && (
                         <OrderItemOptionsViewer options={options} />
@@ -351,24 +375,24 @@ export default function SuiviClient() {
                   );
                 })}
 
-                <div className="flex items-center justify-between text-xs text-gray-500 border-t border-white/5 pt-4 mt-2">
-                  <span>Frais d'envoi ({order.shippingMethod === "pickup" ? "Retrait" : (order.shippingMethod === "relay" ? "Relais" : "Domicile")})</span>
+                <div className="flex items-center justify-between text-xs text-zinc-500 border-t border-zinc-200 pt-4 mt-2">
+                  <span>Frais d&apos;envoi ({order.shippingMethod === "pickup" ? "Retrait" : (order.shippingMethod === "relay" ? "Relais" : "Domicile")})</span>
                   <span>{order.shippingCost === 0 ? "Offert" : `${order.shippingCost.toFixed(2)}€`}</span>
                 </div>
-                <div className="flex items-center justify-between text-sm font-bold text-white mt-1">
+                <div className="flex items-center justify-between text-sm font-bold text-zinc-950 mt-1">
                   <span>Total payé</span>
-                  <span className="text-base font-black text-white">{order.total.toFixed(2)}€</span>
+                  <span className="text-base font-black text-zinc-950">{order.total.toFixed(2)}€</span>
                 </div>
               </div>
 
               {order.relayDetails && (
-                <div className="mt-4 pt-4 border-t border-white/5 text-xs font-sans">
-                  <span className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Point Relais sélectionné</span>
+                <div className="mt-4 pt-4 border-t border-zinc-200 text-xs font-sans">
+                  <span className="block text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-1.5">Point Relais sélectionné</span>
                   <div className="flex items-start gap-2">
                     <span className="text-sm mt-0.5">🏪</span>
                     <div>
-                      <span className="font-bold text-emerald-400 block">{order.relayDetails.name}</span>
-                      <span className="text-[10px] text-gray-400 block">{order.relayDetails.address}</span>
+                      <span className="font-bold text-emerald-700 block">{order.relayDetails.name}</span>
+                      <span className="text-[10px] text-zinc-500 block">{order.relayDetails.address}</span>
                     </div>
                   </div>
                 </div>
@@ -377,7 +401,7 @@ export default function SuiviClient() {
 
             <button
               onClick={() => setOrder(null)}
-              className="mt-4 text-xs font-bold text-gray-500 hover:text-white transition-colors text-center self-center cursor-pointer"
+              className="mt-4 text-xs font-bold text-zinc-500 hover:text-zinc-950 transition-colors text-center self-center cursor-pointer"
             >
               &larr; Rechercher une autre commande
             </button>
@@ -387,5 +411,13 @@ export default function SuiviClient() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function SuiviClient() {
+  return (
+    <Suspense fallback={null}>
+      <SuiviContent />
+    </Suspense>
   );
 }

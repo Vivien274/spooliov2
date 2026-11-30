@@ -245,7 +245,7 @@ export default function AdminClickersPage() {
       gallery: "Galerie",
       orders: "Commandes",
     };
-    document.title = `Studio Clickers - ${tabNames[activeTab] || "Config"}`;
+    document.title = `ADMIN | Studio Clickers - ${tabNames[activeTab] || "Config"}`;
   }, [activeTab]);
 
   // Dynamic Theme Classes

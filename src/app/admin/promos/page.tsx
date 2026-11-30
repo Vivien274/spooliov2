@@ -84,12 +84,12 @@ export default function AdminPromosPage() {
     if (isModalOpen) {
       const code = formCode.trim() || editingPromo?.code || "";
       if (editingPromo) {
-        document.title = code ? `Code Promo - ${code}` : "Code Promo - Édition";
+        document.title = code ? `ADMIN | Code Promo - ${code}` : "ADMIN | Code Promo - Édition";
       } else {
-        document.title = code ? `Code Promo - ${code}` : "Code Promo - Nouveau";
+        document.title = code ? `ADMIN | Code Promo - ${code}` : "ADMIN | Code Promo - Nouveau";
       }
     } else {
-      document.title = "Codes Promo";
+      document.title = "ADMIN | Codes Promo";
     }
   }, [isModalOpen, editingPromo, formCode]);
 

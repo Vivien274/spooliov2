@@ -277,12 +277,12 @@ export default function AdminDropsPage() {
     if (isFormOpen) {
       const cleanName = dropName.trim() || (title ? title.replace(/^DROP\s*\d*\s*—\s*/i, "").trim() : "");
       if (editingDropId) {
-        document.title = cleanName ? `Drop - ${cleanName}` : "Drop - Édition";
+        document.title = cleanName ? `ADMIN | Drop - ${cleanName}` : "ADMIN | Drop - Édition";
       } else {
-        document.title = cleanName ? `Drop - ${cleanName}` : "Drop - Nouveau";
+        document.title = cleanName ? `ADMIN | Drop - ${cleanName}` : "ADMIN | Drop - Nouveau";
       }
     } else {
-      document.title = "Drops";
+      document.title = "ADMIN | Drops";
     }
   }, [isFormOpen, editingDropId, dropName, title]);
 

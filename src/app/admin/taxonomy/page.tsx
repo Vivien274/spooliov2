@@ -4,7 +4,7 @@ import TaxonomyAdminClient from "./TaxonomyAdminClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Taxonomie V2.1 — Spoolio Manager",
+  title: "ADMIN | Taxonomie V2.1",
   description: "Gestion centralisée des Univers, Catégories, Collections et Tags Spoolio V2.1",
 };
 

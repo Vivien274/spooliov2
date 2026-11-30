@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import ProductFormClient from "../[id]/ProductFormClient";
 
 export const metadata: Metadata = {
-  title: "Produit - Nouveau",
+  title: "ADMIN | Nouveau Produit",
 };
 
 export default function NewProductPage() {

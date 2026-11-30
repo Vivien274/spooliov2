@@ -216,9 +216,9 @@ export default function UniquePieceEditorClient({
 
   useEffect(() => {
     if (isNew) {
-      document.title = name.trim() ? `Pièce Unique - ${name.trim()}` : "Pièce Unique - Nouvelle";
+      document.title = name.trim() ? `ADMIN | Pièce Unique - ${name.trim()}` : "ADMIN | Pièce Unique - Nouvelle";
     } else {
-      document.title = name.trim() ? `Pièce Unique - ${name.trim()}` : "Pièce Unique";
+      document.title = name.trim() ? `ADMIN | Pièce Unique - ${name.trim()}` : "ADMIN | Pièce Unique";
     }
   }, [name, isNew]);
 

@@ -591,10 +591,10 @@ export default function AdminOrdersPage() {
     if (selectedOrder) {
       const client = selectedOrder.customerName?.trim() || selectedOrder.email?.trim() || "";
       document.title = client
-        ? `Commande #${selectedOrder.id} - ${client}`
-        : `Commande #${selectedOrder.id}`;
+        ? `ADMIN | Commande #${selectedOrder.id} - ${client}`
+        : `ADMIN | Commande #${selectedOrder.id}`;
     } else {
-      document.title = "Commandes";
+      document.title = "ADMIN | Commandes";
     }
   }, [selectedOrder]);
 

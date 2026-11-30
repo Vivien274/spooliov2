@@ -84,12 +84,12 @@ export default function AdminBlogPage() {
     if (viewMode === "editor") {
       const articleTitle = formData.title.trim();
       if (editingPost) {
-        document.title = articleTitle ? `Article - ${articleTitle}` : "Article - Édition";
+        document.title = articleTitle ? `ADMIN | Article - ${articleTitle}` : "ADMIN | Article - Édition";
       } else {
-        document.title = articleTitle ? `Article - ${articleTitle}` : "Article - Nouveau";
+        document.title = articleTitle ? `ADMIN | Article - ${articleTitle}` : "ADMIN | Article - Nouveau";
       }
     } else {
-      document.title = "Articles Blog";
+      document.title = "ADMIN | Articles Blog";
     }
   }, [viewMode, editingPost, formData.title]);
 

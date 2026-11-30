@@ -48,7 +48,7 @@ export async function sendOrderConfirmationEmail({
     // Recipient address: use actual customerEmail in priority
     const recipient = customerEmail || process.env.RESEND_TO_EMAIL;
 
-    const trackingUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://v2.spoolio.fr'}/suivi?id=${orderId}&email=${encodeURIComponent(customerEmail)}`;
+    const trackingUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://www.spoolio.fr'}/suivi?id=${orderId}&email=${encodeURIComponent(customerEmail)}`;
 
     const itemsRowsHtml = items
       .map(
@@ -511,7 +511,7 @@ export async function sendAdminOrderNotificationEmail({
           </table>
 
           <div style="text-align: center; margin-top: 30px;">
-            <a href="${process.env.NEXT_PUBLIC_APP_URL || 'https://v2.spoolio.fr'}/admin" style="display: inline-block; background-color: #005cff; color: #ffffff; font-weight: bold; text-decoration: none; font-size: 13px; padding: 12px 24px; border-radius: 8px;">
+            <a href="${process.env.NEXT_PUBLIC_APP_URL || 'https://www.spoolio.fr'}/admin" style="display: inline-block; background-color: #005cff; color: #ffffff; font-weight: bold; text-decoration: none; font-size: 13px; padding: 12px 24px; border-radius: 8px;">
               Accéder à l'Espace Admin Spoolio
             </a>
           </div>

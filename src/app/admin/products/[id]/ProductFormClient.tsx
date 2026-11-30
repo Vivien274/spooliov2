@@ -482,9 +482,9 @@ export default function ProductFormClient({ productId, isNew }: Props) {
 
   useEffect(() => {
     if (isNew) {
-      document.title = form.name.trim() ? `Produit - ${form.name.trim()}` : "Produit - Nouveau";
+      document.title = form.name.trim() ? `ADMIN | Produit - ${form.name.trim()}` : "ADMIN | Produit - Nouveau";
     } else {
-      document.title = form.name.trim() ? `Produit - ${form.name.trim()}` : "Produit";
+      document.title = form.name.trim() ? `ADMIN | Produit - ${form.name.trim()}` : "ADMIN | Produit";
     }
   }, [form.name, isNew]);
 
