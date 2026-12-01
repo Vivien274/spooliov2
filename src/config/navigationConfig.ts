@@ -126,6 +126,7 @@ export const SHOP_UNIVERSES: NavUnivers[] = [
     iconName: "Zap",
     categories: [
       { label: "Clickers", href: "/tactile/clickers" },
+      { label: "Créateur de Clicker", href: "/createur-cliqueur", badge: "Sur-mesure" },
       { label: "Fidgets", href: "/tactile/fidgets" },
       { label: "Mécanismes", href: "/tactile/mecanismes" },
       { label: "Boussole sensorielle", href: "/boussole-sensorielle", badge: "Quiz" },

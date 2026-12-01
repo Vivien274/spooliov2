@@ -16,7 +16,6 @@ import {
   ChevronDown,
   ArrowUpRight,
   ArrowRight,
-  Flame,
   Hammer,
   Layers,
   Moon,
@@ -33,7 +32,6 @@ import {
   SHOP_UNIVERSES,
   COLLECTIONS_LIST,
   WORKSHOP_PAGES,
-  EDITORIAL_MEGA_CARD,
 } from "@/config/navigationConfig";
 
 interface MotionNavigationMenuProps {
@@ -235,136 +233,107 @@ export default function MotionNavigationMenu({ isDark = false }: MotionNavigatio
             {/* PANEL 1: MEGA-MENU "BOUTIQUE"                                */}
             {/* ============================================================ */}
             {activeTab === "boutique" && (
-              <div className="w-[1040px] max-w-[calc(100vw-2.5rem)] bg-white/98 backdrop-blur-3xl border border-zinc-200/90 rounded-[32px] p-6 shadow-[0_25px_70px_rgba(0,0,0,0.12)] ring-1 ring-zinc-900/5 relative overflow-hidden text-zinc-900">
-                {/* Subtle ambient lighting glows */}
-                <div className="absolute -top-20 -left-20 w-56 h-56 bg-[#ff4f00]/5 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute -bottom-20 -right-20 w-56 h-56 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
-
-                <div className="grid grid-cols-12 gap-6 relative z-10">
-                  {/* CARTE ÉDITORIALE GAUCHE (Col 1 to 3) */}
-                  <div className="col-span-3 relative rounded-2xl overflow-hidden border border-white/15 bg-gradient-to-br from-[#ff4f00]/30 via-zinc-950 to-black p-5 flex flex-col justify-between group/hero shadow-xl keep-white no-invert">
-                    {/* Light Sweep Reflection animation */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-150%] group-hover/hero:translate-x-[150%] transition-transform duration-1000 z-20 pointer-events-none" />
-
-                    <div className="absolute inset-0 opacity-25 group-hover/hero:opacity-40 transition-opacity duration-500 pointer-events-none">
-                      <Image
-                        src={EDITORIAL_MEGA_CARD.imageSrc}
-                        alt="Spoolio Cabinet de Curiosités"
-                        fill
-                        className="object-cover object-center no-invert filter brightness-95 group-hover/hero:scale-105 transition-transform duration-700 ease-out"
-                      />
-                    </div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/60 to-transparent z-10" />
-
-                    <div className="relative z-20 space-y-2">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ff4f00] text-white !text-white text-[9px] font-black uppercase tracking-wider shadow-md no-invert keep-white">
-                        <Flame className="w-3 h-3 text-yellow-300 animate-pulse" />
-                        {EDITORIAL_MEGA_CARD.badge}
+              <div className="w-[1060px] max-w-[calc(100vw-2.5rem)] bg-white/98 backdrop-blur-3xl border border-[#E4E4E0] rounded-3xl p-6 shadow-[0_24px_60px_rgba(0,0,0,0.1)] ring-1 ring-zinc-900/5 relative overflow-hidden text-zinc-900">
+                <div className="grid grid-cols-12 gap-6 relative z-10 items-stretch">
+                  {/* ACCÈS RAPIDES (Col 1 to 3) */}
+                  <div className="col-span-3 rounded-2xl bg-[#FAF9F6] border border-[#E4E4E0] p-4 flex flex-col justify-between gap-3">
+                    <div className="space-y-2.5">
+                      <span className="block text-[10px] font-mono font-bold uppercase tracking-widest text-zinc-500">
+                        Accès rapides
                       </span>
-                      <h4 className="text-lg font-black text-white !text-white leading-tight font-antonio uppercase tracking-wide keep-white">
-                        {EDITORIAL_MEGA_CARD.title}
-                      </h4>
-                      <p className="text-[11px] text-zinc-200 font-medium leading-relaxed keep-white">
-                        {EDITORIAL_MEGA_CARD.description}
-                      </p>
+
+                      <div className="space-y-1.5">
+                        <Link
+                          href="/createur-cliqueur"
+                          onClick={() => setActiveTab(null)}
+                          className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-[#E4E4E0] hover:border-[#FF5500] transition-all group/quick shadow-2xs"
+                        >
+                          <div className="w-7 h-7 rounded-lg bg-orange-50 text-[#FF5500] flex items-center justify-center shrink-0">
+                            <MousePointerClick className="w-3.5 h-3.5" />
+                          </div>
+                          <div className="min-w-0">
+                            <span className="block text-xs font-bold text-zinc-950 group-hover/quick:text-[#FF5500] transition-colors leading-tight">
+                              Créateur de Clicker
+                            </span>
+                            <span className="block text-[10.5px] text-zinc-500">
+                              Studio sur-mesure
+                            </span>
+                          </div>
+                        </Link>
+
+                        <Link
+                          href="/boussole-sensorielle"
+                          onClick={() => setActiveTab(null)}
+                          className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-[#E4E4E0] hover:border-[#FF5500] transition-all group/quick shadow-2xs"
+                        >
+                          <div className="w-7 h-7 rounded-lg bg-orange-50 text-[#FF5500] flex items-center justify-center shrink-0">
+                            <Compass className="w-3.5 h-3.5" />
+                          </div>
+                          <div className="min-w-0">
+                            <span className="block text-xs font-bold text-zinc-950 group-hover/quick:text-[#FF5500] transition-colors leading-tight">
+                              Boussole Sensorielle
+                            </span>
+                            <span className="block text-[10.5px] text-zinc-500">
+                              Trouve ton objet idéal
+                            </span>
+                          </div>
+                        </Link>
+                      </div>
                     </div>
 
-                    <div className="relative z-20 pt-5">
-                      <Link
-                        href={EDITORIAL_MEGA_CARD.ctaHref}
-                        onClick={() => setActiveTab(null)}
-                        className="inline-flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl bg-white text-zinc-950 font-black text-xs uppercase tracking-wider hover:bg-[#ff4f00] hover:text-white transition-all duration-200 shadow-md group/btn btn-light force-dark-text no-invert"
-                      >
-                        <span className="text-zinc-950 !text-zinc-950 font-black group-hover/btn:!text-white">
-                          {EDITORIAL_MEGA_CARD.ctaLabel}
-                        </span>
-                        <ArrowUpRight className="w-4 h-4 text-zinc-950 !text-zinc-950 group-hover/btn:!text-white group-hover/btn:translate-x-1 group-hover/btn:-translate-y-0.5 transition-transform duration-200" />
-                      </Link>
-                    </div>
+                    <Link
+                      href="/boutique"
+                      onClick={() => setActiveTab(null)}
+                      className="w-full px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-[#FF5500] text-white text-[11px] font-bold uppercase tracking-wider transition-all flex items-center justify-between shadow-xs"
+                    >
+                      <span>Tout le catalogue</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
 
                   {/* 4 UNIVERS ET CATÉGORIES (Col 4 to 12) */}
-                  <div className="col-span-9 flex flex-col justify-between space-y-4">
-                    <div className="grid grid-cols-4 gap-3.5">
-                      {SHOP_UNIVERSES.map((univers) => (
-                        <div key={univers.id} className="flex flex-col space-y-2">
-                          {/* En-tête de l'univers : priorité graphique et titre complet */}
+                  <div className="col-span-9 grid grid-cols-[1.35fr_1fr_1fr_0.95fr] gap-6 pt-1">
+                    {SHOP_UNIVERSES.map((univers) => {
+                      const cleanCategories = univers.categories.filter(
+                        (cat) =>
+                          cat.href !== "/createur-cliqueur" &&
+                          cat.href !== "/boussole-sensorielle"
+                      );
+
+                      return (
+                        <div key={univers.id} className="flex flex-col space-y-3">
+                          {/* Titre épuré sur 1 ligne pour un alignement parfait */}
                           <Link
                             href={univers.href}
                             onClick={() => setActiveTab(null)}
-                            className="p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 hover:bg-zinc-100 hover:border-zinc-300 transition-all group/u flex flex-col justify-between min-h-[70px]"
+                            className="pb-2.5 border-b border-zinc-200 group/u block"
                           >
-                            <div className="flex items-start gap-2 text-zinc-950 group-hover/u:text-[#ff4f00] transition-colors">
-                              <div className="mt-0.5 shrink-0">
-                                {getUniversIcon(univers.iconName)}
-                              </div>
-                              <span className="font-be-vietnam font-bold text-zinc-950 group-hover/u:text-[#ff4f00] text-[13.5px] xl:text-[14px] uppercase tracking-normal leading-snug transition-colors">
+                            <div className="flex items-center gap-1.5 text-zinc-950 group-hover/u:text-[#FF5500] transition-colors whitespace-nowrap">
+                              <span className="shrink-0">{getUniversIcon(univers.iconName)}</span>
+                              <span className="font-be-vietnam font-bold text-[11.5px] xl:text-[12px] uppercase tracking-wide leading-none">
                                 {univers.label}
                               </span>
                             </div>
-                            <p className="text-xs text-zinc-500 font-medium leading-tight mt-1.5">
-                              {univers.shortDesc}
-                            </p>
                           </Link>
 
-                          {/* Liste des catégories filles */}
-                          <ul className="space-y-0.5">
-                            {univers.categories.map((cat) => (
+                          {/* Liste des catégories filles sur 1 ligne */}
+                          <ul className="space-y-1">
+                            {cleanCategories.map((cat) => (
                               <li key={cat.href}>
                                 <Link
                                   href={cat.href}
                                   onClick={() => setActiveTab(null)}
-                                  className="px-2.5 py-1.5 rounded-lg text-[13.5px] font-medium text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100/80 transition-all flex items-center justify-between group/cat"
+                                  className="px-2 py-1.5 -mx-2 rounded-lg text-[13px] font-medium text-zinc-700 hover:text-[#FF5500] hover:bg-zinc-50 transition-all flex items-center justify-between gap-2 group/cat"
                                 >
-                                  <span className="group-hover/cat:translate-x-0.5 transition-transform truncate">
-                                    {cat.label}
-                                  </span>
-                                  {cat.badge ? (
-                                    <span className="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-zinc-900 text-white shrink-0">
-                                      {cat.badge}
-                                    </span>
-                                  ) : (
-                                    <ArrowUpRight className="w-3.5 h-3.5 text-zinc-400 opacity-0 group-hover/cat:opacity-100 transition-opacity shrink-0" />
-                                  )}
+                                  <span>{cat.label}</span>
+                                  <ArrowUpRight className="w-3.5 h-3.5 text-zinc-400 opacity-0 group-hover/cat:opacity-100 transition-opacity shrink-0" />
                                 </Link>
                               </li>
                             ))}
                           </ul>
                         </div>
-                      ))}
-                    </div>
-
-                    {/* Bottom Action Bar */}
-                    <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/90 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 mt-2">
-                      <div className="min-w-0">
-                        <h6 className="text-[13px] sm:text-sm font-black text-zinc-950 font-antonio uppercase tracking-wide">
-                          FABRIQUÉ À L&apos;ATELIER &bull; PETITES SÉRIES &bull; IMPRIMÉ À COMINES
-                        </h6>
-                        <p className="text-xs text-zinc-600 font-normal mt-0.5">
-                          Des objets conçus, imprimés et préparés dans notre atelier (Nord &bull; 59).
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2.5 shrink-0">
-                        <Link
-                          href="/boussole-sensorielle"
-                          onClick={() => setActiveTab(null)}
-                          className="px-3.5 py-2 rounded-full bg-white hover:bg-zinc-100 text-zinc-900 text-xs font-bold transition-all border border-zinc-200 hover:border-zinc-300 shadow-2xs flex items-center gap-1.5 group/compass"
-                        >
-                          <Compass className="w-3.5 h-3.5 text-[#ff4f00] group-hover:rotate-45 transition-transform" />
-                          <span>Boussole Sensorielle</span>
-                        </Link>
-
-                        <Link
-                          href="/boutique"
-                          onClick={() => setActiveTab(null)}
-                          className="px-4 py-2 rounded-full bg-zinc-950 hover:bg-[#ff4f00] text-white text-xs font-bold shrink-0 transition-all duration-200 border border-zinc-950 cursor-pointer no-invert shadow-sm flex items-center gap-1.5"
-                        >
-                          <span>Tout le catalogue</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-                      </div>
-                    </div>
+                      );
+                    })}
                   </div>
                 </div>
               </div>

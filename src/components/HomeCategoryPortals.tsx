@@ -51,13 +51,22 @@ export const CATEGORY_PORTALS: CategoryPortal[] = [
     count: "TABLETOP",
     href: "/tabletop",
   },
+  {
+    id: "createur-cliqueur",
+    code: "05 //",
+    title: "CRÉATEUR DE CLICKER",
+    subtitle: "Compose ton clicker mécanique sur-mesure : switchs, couleurs et gravure.",
+    imageUrl: "/images/clicker_gallery_2.webp",
+    count: "SUR-MESURE",
+    href: "/createur-cliqueur",
+  },
 ];
 
 export default function HomeCategoryPortals() {
   return (
     <section className="w-full max-w-[1200px] px-4 py-4 sm:py-8 md:py-12 relative z-10 font-sans">
-      {/* Grille de 4 cartes : format bandeau compact sur mobile (hauteur divisée par plus de 2), vertical ratio 4:5 sur tablette/desktop */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+      {/* Grille de 5 cartes : format bandeau compact sur mobile, 5 colonnes sur desktop */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         {CATEGORY_PORTALS.map((portal) => (
           <Link
             key={portal.id}
@@ -69,7 +78,7 @@ export default function HomeCategoryPortals() {
               src={portal.imageUrl}
               alt={portal.title}
               fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 20vw"
               className="object-cover object-center filter brightness-[0.85] group-hover:brightness-[0.95] group-hover:scale-105 transition-all duration-500 ease-out"
             />
 
