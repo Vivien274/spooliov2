@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import SpoolioProductGrid from "@/components/SpoolioProductGrid";
 import HomeTabbedProductGrid from "@/components/HomeTabbedProductGrid";
+import HomeNewsletterBanner from "@/components/HomeNewsletterBanner";
 import AnimatedHero from "@/components/AnimatedHero";
 import HeroMarqueeBanner from "@/components/HeroMarqueeBanner";
 import HomeCategoryPortals from "@/components/HomeCategoryPortals";
@@ -284,6 +285,9 @@ export default async function HomePage() {
         {/* Tabbed Product Showcase (Nouveautés, Fidgets, Pochettes, Bureau, etc.) */}
         <HomeTabbedProductGrid initialProducts={initialProducts} />
       </section>
+
+      {/* 3.b Full-Width Newsletter Banner right after "Voir toute la boutique" */}
+      <HomeNewsletterBanner />
 
       {/* 4. Prochain Drop d'Atelier (date de disponibilité et accès sans clic avant lancement) */}
       {featuredDrop && <LatestDropBanner drop={featuredDrop} />}

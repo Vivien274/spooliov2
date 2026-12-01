@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { Mail, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { useTranslation } from "@/context/LanguageContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
@@ -13,6 +14,42 @@ interface FooterProps {
 
 export default function Footer({ className = "", isDark = false }: FooterProps) {
   const { t } = useTranslation();
+  const [nlEmail, setNlEmail] = useState("");
+  const [nlLoading, setNlLoading] = useState(false);
+  const [nlSubmitted, setNlSubmitted] = useState(false);
+  const [nlError, setNlError] = useState<string | null>(null);
+
+  const handleFooterNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setNlError(null);
+    const cleanEmail = nlEmail.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      setNlError("Email invalide.");
+      return;
+    }
+    setNlLoading(true);
+    try {
+      const res = await fetch("/api/newsletter/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: cleanEmail,
+          tag: "newsletter",
+          tags: ["newsletter", "footer"],
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Une erreur est survenue.");
+      }
+      setNlSubmitted(true);
+      setNlEmail("");
+    } catch (err: unknown) {
+      setNlError(err instanceof Error ? err.message : "Erreur d'inscription.");
+    } finally {
+      setNlLoading(false);
+    }
+  };
 
   const bgCls = isDark ? "bg-[#0d0617] border-t border-white/10 text-zinc-400" : "bg-zinc-50 border-t border-zinc-200 text-zinc-600";
   const borderCls = isDark ? "border-white/10" : "border-zinc-200";
@@ -26,11 +63,11 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
     <footer className={`w-full pt-12 pb-8 text-xs relative z-10 ${bgCls} ${className} font-sans`}>
       <div className="max-w-[1200px] mx-auto px-6 space-y-10">
         
-        {/* Upper Section: Brand Bio & Social Networks */}
-        <div className={`flex flex-col md:flex-row items-start justify-between gap-8 pb-8 border-b ${borderCls}`}>
+        {/* Upper Section: Brand Bio, Newsletter (-10%) & Social Networks */}
+        <div className={`flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 pb-8 border-b ${borderCls}`}>
           
           {/* Brand & Bio */}
-          <div className="flex items-start gap-4 max-w-md">
+          <div className="flex items-start gap-4 max-w-sm">
             <div className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl ${cardBgCls} border shrink-0 shadow-xs overflow-hidden group hover:scale-105 transition-transform`}>
               <Image
                 src="/images/vivien-avatar.png"
@@ -52,8 +89,57 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
             </div>
           </div>
 
+          {/* Newsletter -10% Inline Input */}
+          <div className="w-full lg:max-w-sm flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <Mail className="w-3.5 h-3.5 text-[#ff4f00] shrink-0" />
+              <span className={`text-xs font-black ${titleCls} uppercase tracking-widest font-antonio`}>
+                Newsletter • -10% à l&apos;inscription
+              </span>
+            </div>
+            {nlSubmitted ? (
+              <div className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-[11px] font-semibold ${isDark ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300" : "bg-emerald-50 border-emerald-200 text-emerald-800"}`}>
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Inscription validée ! Ton code -10% arrive par email.</span>
+              </div>
+            ) : (
+              <form onSubmit={handleFooterNewsletterSubmit} className="flex flex-col gap-1">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="email"
+                    required
+                    value={nlEmail}
+                    onChange={(e) => setNlEmail(e.target.value)}
+                    placeholder="ton@email.fr"
+                    aria-label="Adresse email newsletter"
+                    className={`flex-1 h-9 px-3 rounded-xl border text-xs focus:outline-none focus:border-[#ff4f00] transition-colors ${
+                      isDark
+                        ? "bg-white/10 border-white/15 text-white placeholder:text-zinc-400"
+                        : "bg-white border-zinc-200 text-zinc-900 placeholder:text-zinc-400"
+                    }`}
+                  />
+                  <button
+                    type="submit"
+                    disabled={nlLoading}
+                    className="h-9 px-3.5 rounded-xl bg-[#ff4f00] hover:bg-[#e04500] disabled:bg-zinc-400 text-white text-[11px] font-extrabold uppercase tracking-wider transition-colors inline-flex items-center gap-1 shrink-0 cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    {nlLoading ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <>
+                        <span>OK</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </>
+                    )}
+                  </button>
+                </div>
+                {nlError && <p className="text-[10px] text-rose-500 font-medium">{nlError}</p>}
+              </form>
+            )}
+          </div>
+
           {/* Social Networks Icons */}
-          <div className="flex flex-col md:items-end gap-3">
+          <div className="flex flex-col lg:items-end gap-3 shrink-0">
             <div className={`text-xs font-black ${titleCls} uppercase tracking-widest font-antonio`}>
               {t("footer.join_adventure")}
             </div>

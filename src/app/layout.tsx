@@ -28,7 +28,6 @@ import VisitorTracker from "@/components/VisitorTracker";
 // Dynamic imports for secondary interactive components to optimize client JS bundle
 const CartDrawer = dynamic(() => import("@/components/CartDrawer"));
 const CookieBanner = dynamic(() => import("@/components/CookieBanner"));
-const NewsletterPopup = dynamic(() => import("@/components/NewsletterPopup"));
 const TombolaFloatingBanner = dynamic(() => import("@/components/TombolaFloatingBanner"));
 import AdminToolbarLoader from "@/components/AdminToolbarLoader";
 import NavigationProgressBar from "@/components/NavigationProgressBar";
@@ -222,7 +221,6 @@ export default function RootLayout({
             <AdminToolbarLoader />
             <CartDrawer />
             <CookieBanner />
-            <NewsletterPopup />
             <TombolaFloatingBanner />
             <main className="flex-1 flex flex-col">
               {children}
