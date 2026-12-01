@@ -7,9 +7,7 @@ import {
   Gift,
   Lock,
   Sparkles,
-  CheckCircle2,
   Share2,
-  ShoppingBag,
   RefreshCw,
   Heart,
   Truck,
@@ -23,7 +21,6 @@ import Footer from "@/components/Footer";
 import { useRouter } from "next/navigation";
 import { AdventData, AdventObjectItem } from "@/types/avent";
 import { getAdventDataAction, likeAdventObjectAction } from "@/app/actions/aventActions";
-import { useCart } from "@/context/CartContext";
 
 const FAQ_ITEMS = [
   {
@@ -50,10 +47,8 @@ export default function CalendrierAventClient({
   initialData?: AdventData | null;
 } = {}) {
   const router = useRouter();
-  const { addToCart } = useCart();
   const [data, setData] = useState<AdventData | null>(initialData || null);
   const [loading, setLoading] = useState(!initialData);
-  const [addedSuccess, setAddedSuccess] = useState<boolean>(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   // Modal State for Object Detail
@@ -162,40 +157,6 @@ export default function CalendrierAventClient({
     );
   }
 
-  const preorder = data.config.preorder || {
-    tier1Price: 45,
-    tier2Price: 50,
-    totalLimit: 10,
-    totalSold: 9,
-  };
-
-  const totalLimit = preorder.totalLimit || 10;
-  const totalSold = preorder.totalSold ?? 9;
-  const remainingStock = Math.max(0, totalLimit - totalSold);
-  const currentPrice = preorder.tier2Price || 50;
-
-  const handlePreorder = () => {
-    triggerConfetti();
-    setAddedSuccess(true);
-    setTimeout(() => setAddedSuccess(false), 2500);
-
-    addToCart(
-      {
-        productId: 202612,
-        name: data.config.title || "Calendrier de l'Avent Spoolio 2026",
-        slug: "calendrier-avent",
-        price: currentPrice.toFixed(2),
-        selectedOptions: {
-          Formule: "Édition Artisanale Complète (50€)",
-          Contenu: `${data.objects.length} créations 3D + Kit Guirlande DIY`,
-        },
-        image: "/images/calendrier-avent-hero.jpg",
-      },
-      1,
-      true
-    );
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#121212] font-sans selection:bg-[#FF5500] selection:text-white">
       {/* Site Header */}
@@ -204,148 +165,22 @@ export default function CalendrierAventClient({
       <main className="flex-1 pt-28 sm:pt-32 lg:pt-36 pb-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12 sm:space-y-16">
           {/* ========================================================= */}
-          {/* HERO SECTION : Clarté & Achat direct                      */}
+          {/* EN-TÊTE DU CALENDRIER                                     */}
           {/* ========================================================= */}
-          <section className="space-y-6">
-            {/* Header pill & title */}
-            <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-orange-50 text-[#FF5500] border border-orange-200">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>
-                  {remainingStock === 1
-                    ? "Édition Artisanale • Dernier exemplaire en stock"
-                    : `Édition Artisanale Limitée • ${totalLimit} Coffrets`}
-                </span>
-              </div>
-
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#121212] font-antonio uppercase tracking-tight leading-none">
-                Le Calendrier de l'Avent.
-              </h1>
-
-              <p className="text-sm sm:text-base text-neutral-600 max-w-2xl leading-relaxed">
-                {data.config.subtitle ||
-                  "24 jours de créations 3D exclusives, fidgets magiques et surprises fabriquées à la main dans notre atelier en France."}
-              </p>
+          <section className="space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-orange-50 text-[#FF5500] border border-orange-200">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Rituel de Décembre • {data.objects.length} Jours</span>
             </div>
 
-            {/* Product Hero Card */}
-            <div className="bg-white border border-[#E4E4E0] rounded-3xl p-6 sm:p-8 lg:p-10 shadow-xs grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-              {/* Visual Box */}
-              <div className="md:col-span-5 relative">
-                <div className="aspect-square rounded-2xl overflow-hidden relative border border-[#E4E4E0] shadow-sm bg-[#FAF9F6]">
-                  <Image
-                    src="/images/calendrier-avent-hero.jpg"
-                    alt="Calendrier de l'Avent Spoolio"
-                    fill
-                    className="object-cover"
-                    priority
-                  />
-                  <span className="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold bg-white/90 backdrop-blur-xs text-[#121212] border border-[#E4E4E0] shadow-2xs">
-                    Atelier Comines 🇫🇷
-                  </span>
-                </div>
-              </div>
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#121212] font-antonio uppercase tracking-tight leading-none">
+              Le Calendrier de l&apos;Avent.
+            </h1>
 
-              {/* Offer & Preorder Action */}
-              <div className="md:col-span-7 space-y-6">
-                {/* Price Row */}
-                <div className="flex items-baseline gap-3 flex-wrap">
-                  <span className="text-4xl sm:text-5xl font-black text-[#121212] font-mono tracking-tight">
-                    {currentPrice.toFixed(2)} €
-                  </span>
-                  <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-                    Valeur réelle des objets : +80 €
-                  </span>
-                </div>
-
-                {/* Jauge de disponibilité */}
-                <div className="space-y-1.5 p-3.5 rounded-2xl bg-[#FAF9F6] border border-[#E4E4E0]">
-                  <div className="flex items-center justify-between text-xs text-neutral-600 font-medium">
-                    <span>Disponibilité sur la série de {totalLimit} :</span>
-                    <strong className="text-[#121212] font-mono font-bold">
-                      {remainingStock === 1 ? "Plus que 1 en stock !" : `${remainingStock} / ${totalLimit} dispo`}
-                    </strong>
-                  </div>
-                  <div className="w-full bg-neutral-200 rounded-full h-2 overflow-hidden">
-                    <div
-                      className="bg-[#FF5500] h-2 rounded-full transition-all duration-500"
-                      style={{
-                        width: `${Math.min(
-                          100,
-                          Math.round((totalSold / Math.max(1, totalLimit)) * 100)
-                        )}%`,
-                      }}
-                    />
-                  </div>
-                  <div className={`text-[11px] font-semibold ${remainingStock === 1 ? "text-[#FF5500]" : "text-neutral-500"}`}>
-                    {remainingStock === 1
-                      ? `⚠️ Plus qu'un seul exemplaire disponible sur les ${totalLimit} fabriqués !`
-                      : remainingStock > 1
-                      ? `Il reste ${remainingStock} exemplaires disponibles sur les ${totalLimit} fabriqués.`
-                      : "Série complète écoulée."}
-                  </div>
-                </div>
-
-                {/* Checklist des inclusions */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-neutral-700 font-medium">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#FF5500] shrink-0" />
-                    <span>24 créations 3D inédites</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#FF5500] shrink-0" />
-                    <span>Sachets kraft scellés numérotés</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#FF5500] shrink-0" />
-                    <span>Kit DIY (cordon & fixations inclus)</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#FF5500] shrink-0" />
-                    <span>PLA végétal & fabrication locale</span>
-                  </div>
-                </div>
-
-                {/* Action Button */}
-                <div className="space-y-2 pt-2">
-                  <button
-                    onClick={handlePreorder}
-                    disabled={remainingStock <= 0}
-                    className={`w-full py-4 px-6 rounded-2xl font-bold text-sm shadow-md transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${
-                      addedSuccess
-                        ? "bg-emerald-600 text-white"
-                        : remainingStock > 0
-                        ? "bg-[#FF5500] hover:bg-[#e04b00] text-white"
-                        : "bg-neutral-200 text-neutral-500 cursor-not-allowed"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      {addedSuccess ? (
-                        <CheckCircle2 className="w-5 h-5" />
-                      ) : (
-                        <ShoppingBag className="w-5 h-5" />
-                      )}
-                      <span className="text-base font-antonio tracking-wide uppercase">
-                        {addedSuccess
-                          ? "Ajouté au panier ! ✨"
-                          : remainingStock === 1
-                          ? "Commander le dernier exemplaire"
-                          : remainingStock > 1
-                          ? "Commander mon calendrier"
-                          : "Rupture de stock"}
-                      </span>
-                    </div>
-                    <span className="px-3 py-1 rounded-xl bg-black/20 text-xs font-mono font-bold">
-                      {currentPrice.toFixed(2)} €
-                    </span>
-                  </button>
-
-                  <p className="text-center text-xs text-neutral-600 font-medium">
-                    📍 <strong>Retrait uniquement à domicile / atelier à Comines (59560)</strong> — La livraison n&apos;est plus possible avant le 1er décembre.
-                  </p>
-                </div>
-              </div>
-            </div>
+            <p className="text-sm sm:text-base text-neutral-600 max-w-2xl leading-relaxed">
+              {data.config.subtitle ||
+                "24 jours de créations 3D exclusives, fidgets magiques et surprises fabriquées à la main dans notre atelier en France."}
+            </p>
           </section>
 
           {/* ========================================================= */}
