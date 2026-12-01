@@ -1,11 +1,16 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import { Palmtree, Sparkles, Save, CheckCircle2, AlertCircle, ArrowRight, Eye, RefreshCw, X } from "lucide-react";
 import { AnnouncementBannerConfig, DEFAULT_BANNER_CONFIG } from "@/app/api/announcement-banner/route";
 
 const GRADIENT_OPTIONS = [
+  {
+    id: "spoolio-orange",
+    name: "Orange Spoolio (Signature Atelier)",
+    value: "from-[#ff4f00] via-[#ff6800] to-[#ff4f00]",
+    previewBg: "bg-gradient-to-r from-[#ff4f00] via-[#ff6800] to-[#ff4f00]",
+  },
   {
     id: "dark-sleek",
     name: "Sombre Chic (Signature Information)",
@@ -45,25 +50,26 @@ export default function AdminAnnouncementPage() {
   const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {
-    fetchConfig();
-  }, []);
-
-  const fetchConfig = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/admin/announcement-banner");
-      if (res.ok) {
-        const data = await res.json();
-        if (data.config) {
-          setConfig(data.config);
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/announcement-banner");
+        if (!cancelled && res.ok) {
+          const data = await res.json();
+          if (data.config) {
+            setConfig(data.config);
+          }
         }
+      } catch (e) {
+        console.error("Error fetching banner config:", e);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-    } catch (e) {
-      console.error("Error fetching banner config:", e);
-    } finally {
-      setLoading(false);
-    }
-  };
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,8 +89,11 @@ export default function AdminAnnouncementPage() {
       } else {
         setStatusMessage({ type: "error", text: data.error || "Une erreur s'est produite lors de l'enregistrement." });
       }
-    } catch (e: any) {
-      setStatusMessage({ type: "error", text: e.message || "Erreur réseau lors de la sauvegarde." });
+    } catch (e: unknown) {
+      setStatusMessage({
+        type: "error",
+        text: e instanceof Error ? e.message : "Erreur réseau lors de la sauvegarde.",
+      });
     } finally {
       setSaving(false);
     }
@@ -117,25 +126,25 @@ export default function AdminAnnouncementPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <RefreshCw className="w-8 h-8 text-[#ff4f00] animate-spin" />
+        <RefreshCw className="w-8 h-8 text-[#FF5500] animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8 space-y-8 font-sans">
+    <div className="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8 space-y-8 font-sans text-zinc-900">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E4E4E0] pb-5">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-[#ff4f00]">
+          <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-[#FF5500]">
             <Sparkles className="w-4 h-4" />
             <span>Contenu &amp; Apparence</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black font-antonio uppercase tracking-wide text-white mt-1">
+          <h1 className="text-2xl sm:text-3xl font-black font-antonio uppercase tracking-wide text-zinc-950 mt-1">
             Bandeau Haut de Page
           </h1>
-          <p className="text-sm text-gray-400 mt-1">
-            Gérez le bandeau d'information affiché tout en haut du site (vacances, promotions, annonces).
+          <p className="text-sm text-zinc-600 mt-1">
+            Gérez le bandeau d&apos;information affiché tout en haut du site (vacances, promotions, annonces).
           </p>
         </div>
 
@@ -144,17 +153,17 @@ export default function AdminAnnouncementPage() {
           <button
             type="button"
             onClick={applyPresetVacation}
-            className="px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-white/5 hover:bg-neutral-200 dark:hover:bg-white/10 text-xs font-semibold text-neutral-800 dark:text-gray-300 border border-[#E4E4E0] dark:border-white/10 transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-100 text-xs font-semibold text-zinc-800 border border-[#E4E4E0] shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            <Palmtree className="w-3.5 h-3.5 text-amber-600 dark:text-amber-300" />
+            <Palmtree className="w-3.5 h-3.5 text-amber-600" />
             <span>Preset Vacances</span>
           </button>
           <button
             type="button"
             onClick={applyPresetPromo}
-            className="px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-white/5 hover:bg-neutral-200 dark:hover:bg-white/10 text-xs font-semibold text-neutral-800 dark:text-gray-300 border border-[#E4E4E0] dark:border-white/10 transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-100 text-xs font-semibold text-zinc-800 border border-[#E4E4E0] shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-300" />
+            <Sparkles className="w-3.5 h-3.5 text-purple-600" />
             <span>Preset Promo</span>
           </button>
         </div>
@@ -162,19 +171,19 @@ export default function AdminAnnouncementPage() {
 
       {/* Live Preview Box */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs font-mono font-bold uppercase text-gray-400 tracking-wider">
+        <div className="flex items-center justify-between text-xs font-mono font-bold uppercase text-zinc-600 tracking-wider">
           <span className="flex items-center gap-1.5">
-            <Eye className="w-4 h-4 text-emerald-400" />
+            <Eye className="w-4 h-4 text-emerald-600" />
             <span>Prévisualisation en direct</span>
           </span>
-          <span className={config.enabled ? "text-emerald-400" : "text-amber-400"}>
+          <span className={config.enabled ? "text-emerald-700" : "text-amber-600"}>
             ● {config.enabled ? "Actif sur le site" : "Masqué sur le site"}
           </span>
         </div>
 
-        <div className="rounded-2xl border border-white/15 p-4 bg-[#0a0a0d] shadow-xl overflow-hidden">
+        <div className="rounded-2xl border border-[#E4E4E0] p-4 bg-white shadow-xs overflow-hidden">
           {config.enabled ? (
-            <div className={`w-full rounded-xl bg-gradient-to-r ${config.bgGradient || "from-[#ff4f00] via-[#ff6800] to-[#ff4f00]"} text-white py-1.5 px-4 flex items-center justify-between gap-2 text-xs font-medium shadow-md transition-all`}>
+            <div className={`w-full rounded-xl bg-gradient-to-r ${config.bgGradient || "from-[#ff4f00] via-[#ff6800] to-[#ff4f00]"} text-white py-1.5 px-4 flex items-center justify-between gap-2 text-xs font-medium shadow-sm transition-all`}>
               <div className="mx-auto flex items-center justify-center gap-2 text-center flex-1 min-w-0">
                 {config.badgeText && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-black uppercase tracking-wider shrink-0">
@@ -202,7 +211,7 @@ export default function AdminAnnouncementPage() {
               )}
             </div>
           ) : (
-            <div className="py-3 text-center text-xs font-mono text-gray-500 uppercase tracking-widest border border-dashed border-white/10 rounded-xl">
+            <div className="py-3 text-center text-xs font-mono text-zinc-500 uppercase tracking-widest border border-dashed border-zinc-300 bg-zinc-50 rounded-xl">
               [ Le bandeau est actuellement désactivé ]
             </div>
           )}
@@ -210,33 +219,33 @@ export default function AdminAnnouncementPage() {
       </div>
 
       {/* Form Settings */}
-      <form onSubmit={handleSave} className="space-y-6 bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-8 backdrop-blur-md shadow-xl">
+      <form onSubmit={handleSave} className="space-y-6 bg-white border border-[#E4E4E0] rounded-3xl p-6 sm:p-8 shadow-sm">
         {statusMessage && (
-          <div className={`p-4 rounded-xl flex items-center gap-3 text-sm font-medium border ${statusMessage.type === "success" ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300" : "bg-rose-500/10 border-rose-500/30 text-rose-300"}`}>
+          <div className={`p-4 rounded-xl flex items-center gap-3 text-sm font-medium border ${statusMessage.type === "success" ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-rose-50 border-rose-200 text-rose-800"}`}>
             {statusMessage.type === "success" ? (
-              <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-400" />
+              <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
             ) : (
-              <AlertCircle className="w-5 h-5 shrink-0 text-rose-400" />
+              <AlertCircle className="w-5 h-5 shrink-0 text-rose-600" />
             )}
             <span>{statusMessage.text}</span>
           </div>
         )}
 
         {/* Global Activation Toggle */}
-        <div className="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/10">
+        <div className="flex items-center justify-between p-4 rounded-2xl bg-[#FAF9F6] border border-[#E4E4E0]">
           <div>
-            <h3 className="text-sm font-bold text-white">Afficher le bandeau sur le site</h3>
-            <p className="text-xs text-gray-400 mt-0.5">
-              Active ou désactive l'affichage du bandeau tout en haut du site.
+            <h3 className="text-sm font-bold text-zinc-950">Afficher le bandeau sur le site</h3>
+            <p className="text-xs text-zinc-600 mt-0.5">
+              Active ou désactive l&apos;affichage du bandeau tout en haut du site.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setConfig({ ...config, enabled: !config.enabled })}
-            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${config.enabled ? "bg-[#ff4f00]" : "bg-gray-700"}`}
+            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${config.enabled ? "bg-[#FF5500]" : "bg-zinc-300"}`}
           >
             <span
-              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${config.enabled ? "translate-x-5" : "translate-x-0"}`}
+              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${config.enabled ? "translate-x-5" : "translate-x-0"}`}
             />
           </button>
         </div>
@@ -245,7 +254,7 @@ export default function AdminAnnouncementPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Badge Text */}
           <div>
-            <label className="block text-xs font-mono font-bold uppercase tracking-wider text-gray-300 mb-2">
+            <label className="block text-xs font-mono font-bold uppercase tracking-wider text-zinc-700 mb-2">
               Texte du Badge (optionnel)
             </label>
             <input
@@ -253,22 +262,22 @@ export default function AdminAnnouncementPage() {
               value={config.badgeText}
               onChange={(e) => setConfig({ ...config, badgeText: e.target.value })}
               placeholder="ex. Vacances, Info, Promo"
-              className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/15 text-white text-sm focus:outline-none focus:border-[#ff4f00] transition-colors"
+              className="w-full px-4 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-zinc-900 placeholder:text-zinc-400 text-sm focus:outline-none focus:border-[#FF5500] focus:bg-white transition-colors"
             />
           </div>
 
           {/* Theme Gradient Selector */}
           <div>
-            <label className="block text-xs font-mono font-bold uppercase tracking-wider text-gray-300 mb-2">
+            <label className="block text-xs font-mono font-bold uppercase tracking-wider text-zinc-700 mb-2">
               Couleur &amp; Style du Dégradé
             </label>
             <select
               value={config.bgGradient || "from-[#ff4f00] via-[#ff6800] to-[#ff4f00]"}
               onChange={(e) => setConfig({ ...config, bgGradient: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/15 text-white text-sm focus:outline-none focus:border-[#ff4f00] transition-colors"
+              className="w-full px-4 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-zinc-900 text-sm focus:outline-none focus:border-[#FF5500] focus:bg-white transition-colors"
             >
               {GRADIENT_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.value} className="bg-gray-900 text-white">
+                <option key={opt.id} value={opt.value} className="bg-white text-zinc-900">
                   {opt.name}
                 </option>
               ))}
@@ -278,28 +287,28 @@ export default function AdminAnnouncementPage() {
 
         {/* Message Content */}
         <div>
-          <label className="block text-xs font-mono font-bold uppercase tracking-wider text-gray-300 mb-2">
-            Message d'Information
+          <label className="block text-xs font-mono font-bold uppercase tracking-wider text-zinc-700 mb-2">
+            Message d&apos;Information
           </label>
           <textarea
             rows={3}
             value={config.message}
             onChange={(e) => setConfig({ ...config, message: e.target.value })}
             placeholder="Entrez le texte qui sera affiché dans le bandeau..."
-            className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/15 text-white text-sm focus:outline-none focus:border-[#ff4f00] transition-colors leading-relaxed"
+            className="w-full px-4 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-zinc-900 placeholder:text-zinc-400 text-sm focus:outline-none focus:border-[#FF5500] focus:bg-white transition-colors leading-relaxed"
           />
         </div>
 
         {/* CTA Button & Link */}
-        <div className="border-t border-white/10 pt-6 space-y-4">
-          <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-[#ff4f00] flex items-center gap-1.5">
+        <div className="border-t border-[#E4E4E0] pt-6 space-y-4">
+          <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-[#FF5500] flex items-center gap-1.5">
             <ArrowRight className="w-3.5 h-3.5" />
-            <span>Bouton d'action (CTA) Optionnel</span>
+            <span>Bouton d&apos;action (CTA) Optionnel</span>
           </h4>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
                 Texte du bouton
               </label>
               <input
@@ -307,12 +316,12 @@ export default function AdminAnnouncementPage() {
                 value={config.buttonText || ""}
                 onChange={(e) => setConfig({ ...config, buttonText: e.target.value })}
                 placeholder="ex. Voir la boutique, En savoir plus"
-                className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/15 text-white text-sm focus:outline-none focus:border-[#ff4f00] transition-colors"
+                className="w-full px-4 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-zinc-900 placeholder:text-zinc-400 text-sm focus:outline-none focus:border-[#FF5500] focus:bg-white transition-colors"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
                 Lien cible du bouton
               </label>
               <input
@@ -320,27 +329,27 @@ export default function AdminAnnouncementPage() {
                 value={config.buttonLink || ""}
                 onChange={(e) => setConfig({ ...config, buttonLink: e.target.value })}
                 placeholder="ex. /boutique ou https://..."
-                className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/15 text-white text-sm focus:outline-none focus:border-[#ff4f00] transition-colors"
+                className="w-full px-4 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-zinc-900 placeholder:text-zinc-400 text-sm focus:outline-none focus:border-[#FF5500] focus:bg-white transition-colors"
               />
             </div>
           </div>
         </div>
 
         {/* Options */}
-        <div className="border-t border-white/10 pt-6 flex items-center justify-between">
+        <div className="border-t border-[#E4E4E0] pt-6 flex items-center justify-between">
           <div>
-            <h4 className="text-sm font-bold text-white">Bouton de fermeture (X)</h4>
-            <p className="text-xs text-gray-400 mt-0.5">
+            <h4 className="text-sm font-bold text-zinc-950">Bouton de fermeture (X)</h4>
+            <p className="text-xs text-zinc-600 mt-0.5">
               Permet aux visiteurs de masquer le bandeau durant leur session.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setConfig({ ...config, dismissible: !config.dismissible })}
-            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${config.dismissible ? "bg-[#ff4f00]" : "bg-gray-700"}`}
+            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${config.dismissible ? "bg-[#FF5500]" : "bg-zinc-300"}`}
           >
             <span
-              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${config.dismissible ? "translate-x-5" : "translate-x-0"}`}
+              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${config.dismissible ? "translate-x-5" : "translate-x-0"}`}
             />
           </button>
         </div>
@@ -350,7 +359,7 @@ export default function AdminAnnouncementPage() {
           <button
             type="submit"
             disabled={saving}
-            className="px-6 py-3 rounded-xl bg-[#ff4f00] hover:bg-[#e04500] text-white font-bold text-sm transition-all shadow-lg shadow-[#ff4f00]/30 hover:scale-[1.02] flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="px-6 py-3 rounded-xl bg-[#FF5500] hover:bg-[#e04500] text-white font-bold text-sm transition-all shadow-md hover:scale-[1.02] flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             {saving ? (
               <>
