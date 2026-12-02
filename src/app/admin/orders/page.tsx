@@ -247,6 +247,33 @@ export default function AdminOrdersPage() {
   const [noteText, setNoteText] = useState<string>("");
   const [sendingNoteLoading, setSendingNoteLoading] = useState<boolean>(false);
   const [copiedFieldKey, setCopiedFieldKey] = useState<string | null>(null);
+  const [resyncingStripe, setResyncingStripe] = useState<boolean>(false);
+
+  const handleResyncStripeItems = async () => {
+    if (!selectedOrder || !selectedOrder.stripeSession?.startsWith("cs_")) return;
+    setResyncingStripe(true);
+    try {
+      const res = await fetch("/api/admin/orders/resync-stripe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: selectedOrder.id }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Erreur lors de la resynchronisation Stripe.");
+        return;
+      }
+      const updatedItems = data.items || [];
+      setSelectedOrder((prev) => (prev ? { ...prev, items: updatedItems } : null));
+      setOrders((prev) =>
+        prev.map((o) => (o.id === selectedOrder.id ? { ...o, items: updatedItems } : o))
+      );
+    } catch {
+      alert("Erreur réseau lors de la resynchronisation Stripe.");
+    } finally {
+      setResyncingStripe(false);
+    }
+  };
 
   const handleCopyField = (key: string, text: string) => {
     if (!text) return;
@@ -1834,9 +1861,22 @@ export default function AdminOrdersPage() {
                     <span>📦</span>
                     <span>Articles Commandés ({selectedOrder.items?.reduce((acc, i) => acc + (i.quantity || 1), 0) || 0})</span>
                   </div>
-                  <span className="text-xs font-semibold text-gray-500 font-mono">
-                    {selectedOrder.items?.length || 0} produit(s)
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {selectedOrder.stripeSession?.startsWith("cs_") && (
+                      <button
+                        type="button"
+                        onClick={handleResyncStripeItems}
+                        disabled={resyncingStripe}
+                        title="Récupérer la liste complète des articles depuis Stripe"
+                        className="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 disabled:opacity-50 text-[10px] font-bold text-zinc-700 border border-zinc-200 transition-colors cursor-pointer"
+                      >
+                        {resyncingStripe ? "Sync Stripe..." : "↻ Resync Stripe"}
+                      </button>
+                    )}
+                    <span className="text-xs font-semibold text-gray-500 font-mono">
+                      {selectedOrder.items?.length || 0} produit(s)
+                    </span>
+                  </div>
                 </div>
 
                 {/* Items Container */}
