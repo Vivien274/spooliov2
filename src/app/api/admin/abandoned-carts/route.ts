@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
+import { fetchAllStripeLineItems } from "@/lib/stripeLineItems";
 
 const prisma = new PrismaClient();
 
@@ -49,19 +50,14 @@ export async function GET(request: Request) {
         const customerName = session.customer_details?.name || "";
         
         // Fetch line items for this session
-        let items = [];
+        let items: { name: string; quantity: number; price: string }[] = [];
         try {
-          const itemsRes = await fetch(`https://api.stripe.com/v1/checkout/sessions/${session.id}/line_items`, {
-            headers: { Authorization: `Bearer ${stripeKey}` }
-          });
-          if (itemsRes.ok) {
-            const itemsData = await itemsRes.json();
-            items = (itemsData.data || []).map((li: any) => ({
-              name: li.description,
-              quantity: li.quantity,
-              price: (li.amount_total / 100).toFixed(2)
-            }));
-          }
+          const rawItems = await fetchAllStripeLineItems(session.id, stripeKey);
+          items = rawItems.map((li) => ({
+            name: li.description,
+            quantity: li.quantity,
+            price: (li.amount_total / 100).toFixed(2),
+          }));
         } catch (e) {
           console.error(`Failed to fetch line items for Stripe session ${session.id}:`, e);
         }

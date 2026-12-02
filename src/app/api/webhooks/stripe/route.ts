@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { sendOrderConfirmationEmail, sendAdminOrderNotificationEmail } from "@/lib/email";
 import { syncOrderToManager } from "@/lib/managerSync";
 import { extractAddressFromStripeSession, extractBillingAddressFromStripeSession } from "@/lib/stripeAddress";
+import { fetchAllStripeLineItems } from "@/lib/stripeLineItems";
 import { incrementPromoCodeUsage } from "@/app/actions/promoActions";
 import fs from "fs";
 import path from "path";
@@ -97,39 +98,30 @@ export async function POST(request: Request) {
           ? parseFloat(session.metadata.discount_amount)
           : null;
         try {
-          const stripeKey = process.env.STRIPE_SECRET_KEY?.trim().replace(/[\s\r\n↵\u2195]/g, "");
-          const lineItemsRes = await fetch(
-            `https://api.stripe.com/v1/checkout/sessions/${sessionId}/line_items`,
-            {
-              headers: { Authorization: `Bearer ${stripeKey}` }
+          const stripeKey = process.env.STRIPE_SECRET_KEY?.trim().replace(/[\s\r\n↵\u2195]/g, "") || "";
+          const rawLineItems = await fetchAllStripeLineItems(sessionId, stripeKey);
+          const purchasedItems = rawLineItems.map((li, idx: number) => {
+            const unitAmount = li.amount_subtotal ?? li.amount_total;
+            const decodedName = decodeHtml(li.description);
+            const unitPriceNum = unitAmount / li.quantity / 100;
+            if (decodedName.toLowerCase().trim().startsWith("frais de livraison")) {
+              shippingCostFromLineItem = unitPriceNum * li.quantity;
             }
-          );
-          
-          if (lineItemsRes.ok) {
-            const lineItemsData = await lineItemsRes.json();
-            const purchasedItems = (lineItemsData.data || []).map((li: any, idx: number) => {
-              const unitAmount = li.amount_subtotal ?? li.amount_total;
-              const decodedName = decodeHtml(li.description);
-              const unitPriceNum = unitAmount / li.quantity / 100;
-              if (decodedName.toLowerCase().trim().startsWith("frais de livraison")) {
-                shippingCostFromLineItem = unitPriceNum * li.quantity;
-              }
-              return {
-                name: decodedName,
-                quantity: li.quantity,
-                price: unitPriceNum.toFixed(2),
-                ...(idx === 0 && promoCodeUsed
-                  ? {
-                      promoCode: promoCodeUsed,
-                      ...(discountAmountMeta !== null && !isNaN(discountAmountMeta)
-                        ? { discountAmount: discountAmountMeta }
-                        : {}),
-                    }
-                  : {}),
-              };
-            });
-            itemsSummary = JSON.stringify(purchasedItems);
-          }
+            return {
+              name: decodedName,
+              quantity: li.quantity,
+              price: unitPriceNum.toFixed(2),
+              ...(idx === 0 && promoCodeUsed
+                ? {
+                    promoCode: promoCodeUsed,
+                    ...(discountAmountMeta !== null && !isNaN(discountAmountMeta)
+                      ? { discountAmount: discountAmountMeta }
+                      : {}),
+                  }
+                : {}),
+            };
+          });
+          itemsSummary = JSON.stringify(purchasedItems);
         } catch (e) {
           console.error("[Webhook Error] Échec de la récupération des articles Stripe:", e);
         }

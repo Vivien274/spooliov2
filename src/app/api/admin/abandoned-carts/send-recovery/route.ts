@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sendAbandonedCartEmail } from "@/lib/email";
+import { fetchAllStripeLineItems } from "@/lib/stripeLineItems";
 
 export async function POST(request: Request) {
   try {
@@ -33,18 +34,13 @@ export async function POST(request: Request) {
     }
 
     // Retrieve line items
-    let items = [];
+    let items: { name: string; quantity: number }[] = [];
     try {
-      const itemsRes = await fetch(`https://api.stripe.com/v1/checkout/sessions/${sessionId}/line_items`, {
-        headers: { Authorization: `Bearer ${stripeKey}` }
-      });
-      if (itemsRes.ok) {
-        const itemsData = await itemsRes.json();
-        items = (itemsData.data || []).map((li: any) => ({
-          name: li.description,
-          quantity: li.quantity
-        }));
-      }
+      const rawItems = await fetchAllStripeLineItems(sessionId, stripeKey);
+      items = rawItems.map((li) => ({
+        name: li.description,
+        quantity: li.quantity,
+      }));
     } catch (e) {
       console.error("Failed to retrieve items for recovery email:", e);
     }

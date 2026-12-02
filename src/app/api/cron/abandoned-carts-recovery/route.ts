@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
 import { sendAbandonedCartEmail } from "@/lib/email";
+import { fetchAllStripeLineItems } from "@/lib/stripeLineItems";
 
 const prisma = new PrismaClient();
 
@@ -104,18 +105,13 @@ export async function GET(request: Request) {
       }
 
       // B. Fetch line items for the session
-      let items = [];
+      let items: { name: string; quantity: number }[] = [];
       try {
-        const itemsRes = await fetch(`https://api.stripe.com/v1/checkout/sessions/${session.id}/line_items`, {
-          headers: { Authorization: `Bearer ${stripeKey}` }
-        });
-        if (itemsRes.ok) {
-          const itemsData = await itemsRes.json();
-          items = (itemsData.data || []).map((li: any) => ({
-            name: li.description,
-            quantity: li.quantity
-          }));
-        }
+        const rawItems = await fetchAllStripeLineItems(session.id, stripeKey);
+        items = rawItems.map((li) => ({
+          name: li.description,
+          quantity: li.quantity,
+        }));
       } catch (e) {
         console.error(`Failed to fetch line items for recovery email: ${session.id}`, e);
       }
