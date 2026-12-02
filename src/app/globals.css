@@ -83,6 +83,21 @@ body {
   animation: marquee 28s linear infinite;
 }
 
+.animate-announcement-marquee {
+  display: inline-flex;
+  width: max-content;
+  will-change: transform;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: marquee 18s linear infinite;
+  }
+}
+
+.animate-announcement-marquee:hover,
+.animate-announcement-marquee:focus-within,
+.animate-announcement-marquee[data-paused="true"] {
+  animation-play-state: paused;
+}
+
 /* Theme light mode variables */
 html.light {
   --color-spoolio-bg: #f9f9fb;
