@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { prisma } from "@/lib/prisma";
-import { mapRawProduct } from "@/lib/serverProducts";
+import { mapRawProduct, fetchProjectedProductImagesMap } from "@/lib/serverProducts";
 import { Product } from "@/components/ProductCard";
 import { Drop } from "./drops";
 
@@ -163,13 +163,15 @@ export async function getDropBySlug(slug: string): Promise<(Drop & { products: P
       const dbProducts = await prisma.product.findMany({
         where: { id: { in: drop.productIds } },
         include: {
-          images: true,
           categories: true,
         },
       });
 
       if (dbProducts && dbProducts.length > 0) {
-        const mapped = dbProducts.map(mapRawProduct);
+        const imagesMap = await fetchProjectedProductImagesMap(dbProducts.map((p) => p.id));
+        const mapped = dbProducts.map((p) =>
+          mapRawProduct({ ...p, images: imagesMap.get(p.id) || [] })
+        );
         associatedProducts = drop.productIds
           .map((id) => mapped.find((p) => p.id === id))
           .filter((p): p is Product => Boolean(p));

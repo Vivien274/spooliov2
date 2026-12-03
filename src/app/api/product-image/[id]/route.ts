@@ -49,8 +49,12 @@ export async function GET(
       }
     }
 
+    const url = new URL(_req.url);
+    const hasVersion = url.searchParams.has("v");
     const cacheControl = isPublished
-      ? "public, max-age=300, s-maxage=300, stale-while-revalidate=600"
+      ? hasVersion
+        ? "public, max-age=31536000, s-maxage=31536000, immutable"
+        : "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800"
       : "private, no-store";
 
     if (img.src.startsWith("data:image/")) {

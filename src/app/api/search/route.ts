@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { fetchProjectedProductImagesMap } from "@/lib/serverProducts";
 import fs from "fs";
 import path from "path";
 
@@ -54,7 +55,7 @@ async function searchResilient(q: string) {
     let defaultProducts: any[] = [];
     try {
       if (prisma) {
-        defaultProducts = await withTimeout(
+        const rawDefaults = await withTimeout(
           prisma.product.findMany({
             where: { status: "publish" },
             select: {
@@ -62,11 +63,17 @@ async function searchResilient(q: string) {
               name: true,
               slug: true,
               price: true,
-              images: { take: 1, select: { src: true } },
             },
             take: 4,
           })
         );
+        if (rawDefaults.length > 0) {
+          const imagesMap = await fetchProjectedProductImagesMap(rawDefaults.map((p) => p.id));
+          defaultProducts = rawDefaults.map((p) => ({
+            ...p,
+            image: imagesMap.get(p.id)?.[0]?.src || "/images/figma_keychains.jpg",
+          }));
+        }
       }
     } catch (e) {}
 
@@ -122,10 +129,12 @@ async function searchResilient(q: string) {
               price: true,
               shortDescription: true,
               description: true,
-              images: { take: 1, select: { src: true } },
             },
           })
         );
+        const imagesMap = dbProducts.length > 0
+          ? await fetchProjectedProductImagesMap(dbProducts.map((p) => p.id))
+          : new Map();
         allProducts = dbProducts.map((p) => ({
           id: p.id,
           name: p.name,
@@ -133,7 +142,7 @@ async function searchResilient(q: string) {
           price: p.price,
           short_description: p.shortDescription || "",
           description: p.description || "",
-          image: p.images?.[0]?.src || "/images/figma_keychains.jpg",
+          image: imagesMap.get(p.id)?.[0]?.src || "/images/figma_keychains.jpg",
         }));
       }
     } catch (e) {}

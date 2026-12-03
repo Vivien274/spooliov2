@@ -190,7 +190,6 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
       prisma.product.findUnique({
         where: { slug },
         include: {
-          images: true,
           categories: true,
           reviews: {
             where: { approved: true },
@@ -202,7 +201,8 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     ]);
 
     if (dbProduct) {
-      return mapRawProduct(dbProduct);
+      const imagesMap = await fetchProjectedProductImagesMap([dbProduct.id]);
+      return mapRawProduct({ ...dbProduct, images: imagesMap.get(dbProduct.id) || [] });
     }
   } catch (err: any) {
     console.warn("Prisma query getProductBySlug failed:", err.message);
@@ -385,7 +385,6 @@ export async function getCategoryProducts(categoryNameOrSlug: string): Promise<P
         status: "publish",
       },
       include: {
-        images: true,
         categories: true,
       },
       orderBy: {
@@ -394,7 +393,10 @@ export async function getCategoryProducts(categoryNameOrSlug: string): Promise<P
     });
 
     if (dbProducts && dbProducts.length > 0) {
-      return dbProducts.map(mapRawProduct);
+      const imagesMap = await fetchProjectedProductImagesMap(dbProducts.map((p) => p.id));
+      return dbProducts.map((p) =>
+        mapRawProduct({ ...p, images: imagesMap.get(p.id) || [] })
+      );
     }
   } catch (err: any) {
     console.error("Prisma error fetching category products:", err.message);
@@ -439,13 +441,15 @@ export async function getRelatedProducts(slug: string, categoryId?: number): Pro
         ...(categoryId ? { categories: { some: { id: categoryId } } } : {}),
       },
       include: {
-        images: true,
         categories: true,
       },
       take: 4,
     });
     if (products.length > 0) {
-      return products.map(mapRawProduct);
+      const imagesMap = await fetchProjectedProductImagesMap(products.map((p) => p.id));
+      return products.map((p) =>
+        mapRawProduct({ ...p, images: imagesMap.get(p.id) || [] })
+      );
     }
   } catch (e) {}
 

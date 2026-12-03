@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { fetchProjectedProductImagesMap } from '@/lib/serverProducts';
 import fs from 'fs';
 import path from 'path';
 
@@ -46,10 +47,6 @@ export async function GET(request: Request) {
               regularPrice: true,
               onSale: true,
               shortDescription: true,
-              images: {
-                take: 1,
-                select: { id: true, src: true, alt: true, name: true },
-              },
             },
             orderBy: { dateCreated: 'desc' },
             take: limit,
@@ -60,18 +57,22 @@ export async function GET(request: Request) {
         ]);
 
         if (Array.isArray(dbProducts) && dbProducts.length > 0) {
-          relatedProducts = dbProducts.map((p) => ({
-            id: p.id,
-            name: decodeHtml(p.name),
-            slug: p.slug,
-            price: p.price || '4.00',
-            regular_price: p.regularPrice || p.price || '4.00',
-            on_sale: Boolean(p.onSale),
-            short_description: p.shortDescription || '',
-            images: (p.images && p.images.length > 0)
-              ? p.images
-              : [{ id: 1, src: '/images/figma_keychains.jpg', alt: p.name, name: p.name }],
-          }));
+          const imagesMap = await fetchProjectedProductImagesMap(dbProducts.map((p) => p.id));
+          relatedProducts = dbProducts.map((p) => {
+            const pImages = (imagesMap.get(p.id) || []).slice(0, 1);
+            return {
+              id: p.id,
+              name: decodeHtml(p.name),
+              slug: p.slug,
+              price: p.price || '4.00',
+              regular_price: p.regularPrice || p.price || '4.00',
+              on_sale: Boolean(p.onSale),
+              short_description: p.shortDescription || '',
+              images: pImages.length > 0
+                ? pImages
+                : [{ id: 1, src: '/images/figma_keychains.jpg', alt: p.name, name: p.name }],
+            };
+          });
         }
       } catch (err: any) {
         console.warn('[Related Products] Prisma query fallback:', err?.message);

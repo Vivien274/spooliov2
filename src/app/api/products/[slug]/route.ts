@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import fs from 'fs';
 import path from 'path';
 import { invalidateProductsCache } from '../route';
-import { invalidateServerProductsCache } from '@/lib/serverProducts';
+import { invalidateServerProductsCache, fetchProjectedProductImagesMap } from '@/lib/serverProducts';
 import { isPreprodEnv } from '@/lib/env';
 
 import { revalidatePath } from 'next/cache';
@@ -147,7 +147,7 @@ async function fetchSingleProduct(slug: string, status: string) {
   try {
     const dbProduct = await prisma.product.findFirst({
       where: { slug },
-      include: { images: true, categories: true },
+      include: { categories: true },
     });
 
     if (dbProduct) {
@@ -159,7 +159,8 @@ async function fetchSingleProduct(slug: string, status: string) {
           return null;
         }
       }
-      return mapProduct(dbProduct);
+      const imagesMap = await fetchProjectedProductImagesMap([dbProduct.id]);
+      return mapProduct({ ...dbProduct, images: imagesMap.get(dbProduct.id) || [] });
     }
   } catch (e: any) {
     console.warn("Prisma query failed:", e.message);

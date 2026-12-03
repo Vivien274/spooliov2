@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import JeuxDeSocieteClient from "./JeuxDeSocieteClient";
 import { getPageSeoMetadata } from "@/lib/seoPages";
 import { prisma } from "@/lib/prisma";
+import { fetchProjectedProductImagesMap } from "@/lib/serverProducts";
 
 export const revalidate = 300;
 
@@ -38,13 +39,19 @@ export default async function JeuxDeSocietePage() {
         ],
       },
       include: {
-        images: true,
         categories: true,
       },
       orderBy: {
         id: "desc",
       },
     });
+    if (gameProducts.length > 0) {
+      const imagesMap = await fetchProjectedProductImagesMap(gameProducts.map((p) => p.id));
+      gameProducts = gameProducts.map((p) => ({
+        ...p,
+        images: imagesMap.get(p.id) || [],
+      }));
+    }
   } catch (e) {
     console.error("Error fetching board game accessories:", e);
   }
