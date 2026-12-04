@@ -13,7 +13,7 @@ export const metadata: Metadata = createPageMetadata({
 });
 
 // Revalidate every 60 seconds
-export const revalidate = 60;
+export const revalidate = 3600;
 
 interface ColorItemDB {
   id: number;

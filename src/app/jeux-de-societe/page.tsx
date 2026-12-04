@@ -6,7 +6,7 @@ import { getPageSeoMetadata } from "@/lib/seoPages";
 import { prisma } from "@/lib/prisma";
 import { fetchProjectedProductImagesMap } from "@/lib/serverProducts";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   return getPageSeoMetadata("jeux-de-societe");

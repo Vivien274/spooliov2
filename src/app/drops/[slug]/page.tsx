@@ -5,7 +5,7 @@ import { getAllDrops, getDropBySlug } from "@/lib/serverDrops";
 import { isTeaserDrop } from "@/lib/drops";
 import DropDetailClient from "./DropDetailClient";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return [];

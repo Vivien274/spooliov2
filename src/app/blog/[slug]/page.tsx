@@ -9,7 +9,7 @@ import JsonLdScript from "@/components/JsonLdScript";
 import { getBlogPostingJsonLd, generateBreadcrumbsJsonLd } from "@/lib/jsonLd";
 import { BUSINESS_CONFIG } from "@/lib/businessConfig";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return [];

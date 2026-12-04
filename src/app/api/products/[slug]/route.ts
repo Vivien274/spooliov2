@@ -283,7 +283,7 @@ export async function GET(
     }
     return NextResponse.json(product, {
       headers: (status !== 'all' && !isPreprod) ? {
-        'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120',
+        'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600',
       } : {
         'Cache-Control': 'no-store',
       },

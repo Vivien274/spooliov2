@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 
 import { createPageMetadata } from "@/lib/seoMetadata";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export const metadata: Metadata = createPageMetadata({
   title: "Blog et Coulisses de l'Atelier 3D | Spoolio",

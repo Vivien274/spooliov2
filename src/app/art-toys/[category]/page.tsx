@@ -5,7 +5,7 @@ import {
 } from "@/components/taxonomy/CategoryRouteHelper";
 
 const UNIVERSE_SLUG = "art-toys";
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return [];

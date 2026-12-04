@@ -4,7 +4,7 @@ import { getPublishedProducts, slimProductForGrid } from "@/lib/serverProducts";
 import NouveautesClient from "./NouveautesClient";
 import { getPageSeoMetadata } from "@/lib/seoPages";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const base = getPageSeoMetadata("nouveautes");

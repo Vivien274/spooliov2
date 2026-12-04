@@ -6,7 +6,7 @@ import {
 } from "@/services/collectionService";
 import CollectionPageView from "@/components/taxonomy/CollectionPageView";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return [];

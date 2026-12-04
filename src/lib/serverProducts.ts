@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { unstable_cache, revalidateTag } from "next/cache";
 import fs from "fs";
 import path from "path";
 import { Product } from "@/components/ProductCard";
@@ -180,10 +181,7 @@ export function mapRawProduct(p: any): Product {
   };
 }
 
-/**
- * Fetch a single product by slug on the server (Prisma + fallback)
- */
-export async function getProductBySlug(slug: string): Promise<Product | null> {
+async function fetchProductBySlugUncached(slug: string): Promise<Product | null> {
   // 1. Try Prisma DB
   try {
     const dbProduct = await Promise.race([
@@ -228,8 +226,25 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   return null;
 }
 
+const getCachedProductBySlug = unstable_cache(
+  async (slug: string) => fetchProductBySlugUncached(slug),
+  ["product-by-slug-v1"],
+  { revalidate: 3600, tags: ["products"] }
+);
+
+/**
+ * Fetch a single product by slug on the server (shared Next.js Data Cache + Prisma + fallback)
+ */
+export async function getProductBySlug(slug: string): Promise<Product | null> {
+  try {
+    return await getCachedProductBySlug(slug);
+  } catch {
+    return fetchProductBySlugUncached(slug);
+  }
+}
+
 let cachedPublishedProducts: { data: Product[]; timestamp: number } | null = null;
-const PUBLISHED_PRODUCTS_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const PUBLISHED_PRODUCTS_TTL_MS = 30 * 60 * 1000; // 30 minutes
 
 export interface ProjectedProductImage {
   id: number;
@@ -289,16 +304,14 @@ export async function fetchProjectedProductImagesMap(
 
 export function invalidateServerProductsCache() {
   cachedPublishedProducts = null;
+  try {
+    revalidateTag("products", "max");
+  } catch {
+    // Ignore outside Next.js request context
+  }
 }
 
-/**
- * Fetch all published products on the server
- */
-export async function getPublishedProducts(): Promise<Product[]> {
-  if (cachedPublishedProducts && (Date.now() - cachedPublishedProducts.timestamp < PUBLISHED_PRODUCTS_TTL_MS)) {
-    return cachedPublishedProducts.data;
-  }
-
+async function fetchPublishedProductsUncached(): Promise<Product[]> {
   try {
     const dbProducts = await Promise.race([
       prisma.product.findMany({
@@ -332,11 +345,9 @@ export async function getPublishedProducts(): Promise<Product[]> {
     if (dbProducts && Array.isArray(dbProducts) && dbProducts.length > 0) {
       const ids = dbProducts.map((p) => p.id);
       const imagesMap = await fetchProjectedProductImagesMap(ids);
-      const mapped = dbProducts.map((p) =>
+      return dbProducts.map((p) =>
         mapRawProduct({ ...p, images: imagesMap.get(p.id) || [] })
       );
-      cachedPublishedProducts = { data: mapped, timestamp: Date.now() };
-      return mapped;
     }
   } catch (err: any) {
     console.warn("Prisma query getPublishedProducts failed:", err.message);
@@ -359,6 +370,33 @@ export async function getPublishedProducts(): Promise<Product[]> {
   }
 
   return [];
+}
+
+const getCachedPublishedProducts = unstable_cache(
+  async () => fetchPublishedProductsUncached(),
+  ["published-products-v1"],
+  { revalidate: 3600, tags: ["products"] }
+);
+
+/**
+ * Fetch all published products on the server (shared Next.js Data Cache across Vercel instances)
+ */
+export async function getPublishedProducts(): Promise<Product[]> {
+  if (cachedPublishedProducts && (Date.now() - cachedPublishedProducts.timestamp < PUBLISHED_PRODUCTS_TTL_MS)) {
+    return cachedPublishedProducts.data;
+  }
+
+  let data: Product[];
+  try {
+    data = await getCachedPublishedProducts();
+  } catch {
+    data = await fetchPublishedProductsUncached();
+  }
+
+  if (data.length > 0) {
+    cachedPublishedProducts = { data, timestamp: Date.now() };
+  }
+  return data;
 }
 
 /**

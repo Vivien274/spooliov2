@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 // In-memory catalog cache for serverless instances
 let catalogCache: Record<string, { data: any[]; timestamp: number }> = {};
-const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const CATALOG_CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
 
 // View counts cache to avoid groupBy on entire Visit table on every request
 let cachedViewCountMap: Record<string, number> = {};
@@ -348,7 +348,7 @@ export async function GET(request: Request) {
       if (Date.now() - entry.timestamp < CATALOG_CACHE_TTL_MS) {
         return NextResponse.json(entry.data, {
           headers: {
-            'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+            'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600',
             'X-Cache': 'HIT',
           },
         });
@@ -367,7 +367,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json(products, {
       headers: (effectiveStatus !== 'all' && !isPreprod) ? {
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600',
         'X-Cache': 'MISS',
       } : {
         'Cache-Control': 'no-store',

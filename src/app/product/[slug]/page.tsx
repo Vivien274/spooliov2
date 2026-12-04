@@ -4,7 +4,7 @@ import { getPackBySlug } from "@/lib/serverPacks";
 import { buildPageMetadata, formatDescription } from "@/lib/seoMetadata";
 import { renderProductDetailPage } from "./ProductPageServer";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return [];
