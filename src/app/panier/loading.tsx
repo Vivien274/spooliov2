@@ -6,7 +6,7 @@ export default function PanierLoading() {
     <div className="min-h-screen bg-[#FAF9F6] text-zinc-900 font-sans flex flex-col justify-between selection:bg-[#FF5500] selection:text-white">
       <Header />
 
-      <main className="w-full max-w-5xl mx-auto px-4 pt-28 lg:pt-32 pb-16 flex-1">
+      <main className="w-full max-w-5xl mx-auto px-4 pt-40 sm:pt-44 lg:pt-48 pb-16 flex-1">
         <div className="h-9 w-44 rounded-xl bg-zinc-200/90 animate-pulse mb-8" />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

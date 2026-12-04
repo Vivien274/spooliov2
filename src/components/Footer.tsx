@@ -44,6 +44,9 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
       }
       setNlSubmitted(true);
       setNlEmail("");
+      try {
+        localStorage.setItem("spoolio_newsletter_subscribed", "true");
+      } catch {}
     } catch (err: unknown) {
       setNlError(err instanceof Error ? err.message : "Erreur d'inscription.");
     } finally {

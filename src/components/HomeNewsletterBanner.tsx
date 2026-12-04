@@ -38,6 +38,9 @@ export default function HomeNewsletterBanner() {
 
       setSubmitted(true);
       setEmail("");
+      try {
+        localStorage.setItem("spoolio_newsletter_subscribed", "true");
+      } catch {}
     } catch (err: unknown) {
       setError(
         err instanceof Error

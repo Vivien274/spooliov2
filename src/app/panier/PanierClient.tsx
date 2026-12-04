@@ -8,7 +8,7 @@ import { useCart, SelectedRelay } from "@/context/CartContext";
 import UnicornIcon from "@/components/UnicornIcon";
 import checkoutIconData from "@/components/checkout-bag.json";
 import CartCrossSell from "@/components/CartCrossSell";
-import { Tag, X, CheckCircle2, Sparkles, Gift } from "lucide-react";
+import { Tag, X, CheckCircle2, Sparkles, Gift, Mail, Loader2, ChevronDown, Truck, ArrowRight } from "lucide-react";
 
 export default function PanierClient() {
   const {
@@ -73,6 +73,61 @@ export default function PanierClient() {
   const [relays, setRelays] = useState<SelectedRelay[]>([]);
   const [loadingRelays, setLoadingRelays] = useState<boolean>(false);
   const [relayError, setRelayError] = useState<string | null>(null);
+
+  // Newsletter -10% 1ère commande card states
+  const [newsletterChecked, setNewsletterChecked] = useState<boolean>(false);
+  const [newsletterAlreadySubscribed, setNewsletterAlreadySubscribed] = useState<boolean>(false);
+  const [newsletterEmail, setNewsletterEmail] = useState<string>("");
+  const [newsletterLoading, setNewsletterLoading] = useState<boolean>(false);
+  const [newsletterSubmitted, setNewsletterSubmitted] = useState<boolean>(false);
+  const [newsletterError, setNewsletterError] = useState<string | null>(null);
+  const [showDiscountSection, setShowDiscountSection] = useState<boolean>(false);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("spoolio_newsletter_subscribed") === "true") {
+        setNewsletterAlreadySubscribed(true);
+      }
+    } catch {}
+    setNewsletterChecked(true);
+  }, []);
+
+  const handleCartNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setNewsletterError(null);
+    const cleanEmail = newsletterEmail.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      setNewsletterError("Merci d'indiquer une adresse email valide.");
+      return;
+    }
+    setNewsletterLoading(true);
+    try {
+      const res = await fetch("/api/newsletter/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: cleanEmail,
+          tag: "newsletter",
+          tags: ["newsletter", "panier"],
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Une erreur est survenue.");
+      }
+      setNewsletterSubmitted(true);
+      setNewsletterEmail("");
+      try {
+        localStorage.setItem("spoolio_newsletter_subscribed", "true");
+      } catch {}
+    } catch (err: unknown) {
+      setNewsletterError(
+        err instanceof Error ? err.message : "Impossible de valider l'inscription."
+      );
+    } finally {
+      setNewsletterLoading(false);
+    }
+  };
   const [showRelayFinder, setShowRelayFinder] = useState<boolean>(false);
 
   // Auto-detect promo code from lottery wheel or URL
@@ -383,8 +438,20 @@ export default function PanierClient() {
     }
   };
 
+  const freeThreshold = shippingConfig.freeShippingThreshold || 0;
+  const remainingForFreeShipping = Math.max(0, freeThreshold - cartTotal);
+  const freeShippingProgress = freeThreshold > 0 ? Math.min(100, Math.round((cartTotal / freeThreshold) * 100)) : 0;
+  const isFreeShippingUnlocked = freeThreshold > 0 && remainingForFreeShipping <= 0;
+  const isDiscountExpanded =
+    showDiscountSection ||
+    Boolean(appliedPromo) ||
+    Boolean(appliedGiftCard) ||
+    newsletterSubmitted ||
+    Boolean(promoMessage) ||
+    Boolean(giftCardError);
+
   return (
-    <div className="w-full flex flex-col lg:flex-row gap-8 font-sans items-start">
+    <div className="w-full flex flex-col lg:flex-row gap-8 font-sans items-start pb-24 lg:pb-0">
       {/* Colonne Gauche : Produits + Dons */}
       <div className="flex-1 flex flex-col gap-6 w-full">
         <div className="bg-spoolio-card border border-spoolio-border rounded-3xl p-6 shadow-xl">
@@ -527,6 +594,67 @@ export default function PanierClient() {
           </div>
         </div>
 
+        {/* Jauge Livraison Offerte */}
+        {!hasAdventCalendar && freeThreshold > 0 && (
+          <div
+            className={`rounded-2xl p-4 border shadow-xs transition-colors ${
+              isFreeShippingUnlocked
+                ? "bg-emerald-50 border-emerald-200"
+                : "bg-white border-orange-200/80"
+            }`}
+          >
+            <div className="flex items-center justify-between gap-3 mb-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Truck
+                  className={`w-4 h-4 shrink-0 ${
+                    isFreeShippingUnlocked ? "text-emerald-600" : "text-[#FF5500]"
+                  }`}
+                />
+                {isFreeShippingUnlocked ? (
+                  <p className="text-xs sm:text-sm font-bold text-emerald-800 leading-snug">
+                    🎉 Livraison offerte débloquée sur ta commande !
+                  </p>
+                ) : (
+                  <p className="text-xs sm:text-sm font-medium text-zinc-700 leading-snug">
+                    Plus que{" "}
+                    <strong className="font-extrabold text-[#FF5500]">
+                      {remainingForFreeShipping.toFixed(2).replace(".", ",")} €
+                    </strong>{" "}
+                    pour débloquer la{" "}
+                    <strong className="font-extrabold text-zinc-900">livraison offerte</strong> !
+                  </p>
+                )}
+              </div>
+              <span
+                className={`text-[11px] font-mono font-bold shrink-0 ${
+                  isFreeShippingUnlocked ? "text-emerald-700" : "text-zinc-500"
+                }`}
+              >
+                {cartTotal.toFixed(2).replace(".", ",")} € / {freeThreshold.toFixed(0)} €
+              </span>
+            </div>
+            <div
+              className={`w-full h-2 rounded-full overflow-hidden ${
+                isFreeShippingUnlocked ? "bg-emerald-200/70" : "bg-orange-100"
+              }`}
+              role="progressbar"
+              aria-valuenow={freeShippingProgress}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Progression vers la livraison offerte"
+            >
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  isFreeShippingUnlocked
+                    ? "bg-emerald-500"
+                    : "bg-gradient-to-r from-[#FF5500] to-[#FF7A2F]"
+                }`}
+                style={{ width: `${freeShippingProgress}%` }}
+              />
+            </div>
+          </div>
+        )}
+
         {/* 1-Click Cross-Sell Section */}
         <div className="bg-spoolio-card border border-spoolio-border rounded-3xl p-6 shadow-xl">
           <CartCrossSell variant="page" />
@@ -593,8 +721,8 @@ export default function PanierClient() {
         </div>
       </div>
 
-      {/* Colonne Droite : Livraison + Récapitulatif financier */}
-      <div className="w-full lg:w-[380px] flex flex-col gap-6 shrink-0">
+      {/* Colonne Droite : Livraison + Récapitulatif financier (sticky sur desktop) */}
+      <div className="w-full lg:w-[380px] flex flex-col gap-5 shrink-0 lg:sticky lg:top-32">
         {/* Livraison */}
         <div className="bg-spoolio-card border border-spoolio-border rounded-3xl p-6 shadow-xl w-full">
           <h3 className="text-base font-extrabold text-zinc-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
@@ -613,8 +741,8 @@ export default function PanierClient() {
               ...(hasAdventCalendar
                 ? []
                 : [
-                    { id: "relay", name: "Point Relais (Mondial Relay)", desc: "Suivi Boxtal en point relais", cost: (cartTotal >= shippingConfig.freeShippingThreshold) ? "Gratuit" : `${shippingConfig.relayShippingCost.toFixed(2).replace(".", ",")} €` },
-                    { id: "home", name: "Colissimo Domicile", desc: "Suivi Boxtal à domicile", cost: (cartTotal >= shippingConfig.freeShippingThreshold) ? "Gratuit" : `${shippingConfig.homeShippingCost.toFixed(2).replace(".", ",")} €` },
+                    { id: "relay", name: "Point Relais (Mondial Relay)", desc: "Livraison suivie en point relais", cost: (cartTotal >= shippingConfig.freeShippingThreshold) ? "Gratuit" : `${shippingConfig.relayShippingCost.toFixed(2).replace(".", ",")} €` },
+                    { id: "home", name: "Colissimo Domicile", desc: "Livraison suivie à domicile", cost: (cartTotal >= shippingConfig.freeShippingThreshold) ? "Gratuit" : `${shippingConfig.homeShippingCost.toFixed(2).replace(".", ",")} €` },
                   ]),
             ].map((m) => {
               const active = shippingMethod === m.id;
@@ -768,9 +896,91 @@ export default function PanierClient() {
           )}
         </div>
 
-        {/* Section Code Promo & Carte Cadeau */}
-        <div className="bg-spoolio-card border border-spoolio-border rounded-3xl p-6 shadow-xl w-full space-y-6">
-          {/* 1. Code Promo */}
+        {/* Encart Newsletter -10% sur la 1ère commande (masqué si déjà inscrit ou promo active) */}
+        {newsletterChecked && !newsletterAlreadySubscribed && (!appliedPromo || newsletterSubmitted) && (
+          <div className="no-invert bg-gradient-to-br from-[#FF5500] via-[#FF5E0E] to-[#E64900] border border-[#FF5500] text-white rounded-3xl p-5 shadow-lg shadow-[#FF5500]/20 w-full">
+            <div className="flex items-start gap-3 mb-3">
+              <div className="w-9 h-9 rounded-xl bg-white/20 border border-white/25 text-white flex items-center justify-center shrink-0">
+                <Mail className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 border border-white/25 text-[10px] font-mono font-black uppercase tracking-wider text-white mb-1">
+                  <Sparkles className="w-2.5 h-2.5" />
+                  <span>-10% sur ta 1ʳᵉ commande</span>
+                </span>
+                <p className="text-xs text-white/95 leading-snug font-medium">
+                  Pas encore inscrit à la newsletter ? Rejoins le Club Spoolio et reçois ton code <strong className="text-white font-extrabold">-10%</strong> par email.
+                </p>
+              </div>
+            </div>
+
+            {newsletterSubmitted ? (
+              <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/15 border border-white/30 text-white text-xs font-semibold">
+                <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+                <span>Inscription confirmée ! Vérifie ta boîte mail pour récupérer ton code -10% et l&apos;appliquer ci-dessous.</span>
+              </div>
+            ) : (
+              <form onSubmit={handleCartNewsletterSubmit} className="flex flex-col gap-2">
+                <div className="flex gap-2">
+                  <input
+                    type="email"
+                    required
+                    value={newsletterEmail}
+                    onChange={(e) => setNewsletterEmail(e.target.value)}
+                    placeholder="ton@email.fr"
+                    aria-label="Adresse email pour recevoir 10% de remise sur la première commande"
+                    className="flex-1 h-10 bg-white border border-white/40 focus:border-white rounded-xl px-3 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none transition-colors"
+                  />
+                  <button
+                    type="submit"
+                    disabled={newsletterLoading || !newsletterEmail.trim()}
+                    className="h-10 px-4 bg-zinc-950 hover:bg-zinc-900 disabled:bg-black/30 disabled:text-white/60 text-white font-extrabold text-xs rounded-xl transition-all cursor-pointer disabled:cursor-not-allowed shrink-0 inline-flex items-center justify-center gap-1.5 shadow-sm"
+                  >
+                    {newsletterLoading ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <span>Recevoir -10%</span>
+                    )}
+                  </button>
+                </div>
+                {newsletterError && (
+                  <p className="text-[11px] font-semibold text-white bg-black/20 px-2.5 py-1 rounded-lg">{newsletterError}</p>
+                )}
+              </form>
+            )}
+          </div>
+        )}
+
+        {/* Section Code Promo & Carte Cadeau (repliable) */}
+        <div className="bg-spoolio-card border border-spoolio-border rounded-3xl shadow-xl w-full overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setShowDiscountSection((prev) => !prev)}
+            aria-expanded={isDiscountExpanded}
+            aria-controls="cart-discount-panel"
+            className="w-full px-6 py-4 flex items-center justify-between gap-3 text-left hover:bg-zinc-50 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Tag className="w-4 h-4 text-[#ff4f00] shrink-0" />
+              <span className="text-xs font-extrabold text-zinc-900 uppercase tracking-wider truncate">
+                Code promo ou carte cadeau ?
+              </span>
+              {(appliedPromo || appliedGiftCard) && (
+                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full shrink-0">
+                  Actif
+                </span>
+              )}
+            </div>
+            <ChevronDown
+              className={`w-4 h-4 text-zinc-500 shrink-0 transition-transform duration-200 ${
+                isDiscountExpanded ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {isDiscountExpanded && (
+            <div id="cart-discount-panel" className="px-6 pb-6 pt-2 border-t border-zinc-100 space-y-6">
+              {/* 1. Code Promo */}
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-base font-extrabold text-zinc-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
@@ -928,6 +1138,8 @@ export default function PanierClient() {
               </div>
             )}
           </div>
+            </div>
+          )}
         </div>
 
         {/* Facturation & validation */}
@@ -1030,6 +1242,35 @@ export default function PanierClient() {
           <span className="text-[9px] text-zinc-500 text-center leading-normal font-sans block mt-4">
             Paiement sécurisé par Stripe. Livraison à domicile ou en point relais.
           </span>
+        </div>
+      </div>
+
+      {/* Barre de validation sticky sur mobile */}
+      <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white/95 backdrop-blur-md border-t border-[#E4E4E0] px-4 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.08)]">
+        <div className="max-w-[1200px] mx-auto flex items-center justify-between gap-3">
+          <div className="flex flex-col leading-tight">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+              Total final
+            </span>
+            <span className="text-lg font-black text-zinc-900">
+              {cartTotalWithShipping.toFixed(2)}€
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleCheckout}
+            disabled={checkoutLoading}
+            className="flex-1 max-w-[240px] h-11 px-4 flex items-center justify-center gap-2 text-xs font-black text-white bg-[#ff4f00] hover:bg-[#e04500] disabled:bg-[#ff4f00]/50 rounded-xl transition-all shadow-md shadow-[#ff4f00]/25 cursor-pointer disabled:cursor-not-allowed uppercase tracking-wider"
+          >
+            {checkoutLoading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <>
+                <span>Valider</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
+          </button>
         </div>
       </div>
     </div>
