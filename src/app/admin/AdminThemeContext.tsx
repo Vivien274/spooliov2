@@ -30,8 +30,8 @@ export function AdminThemeProvider({ children }: { children: React.ReactNode }) 
   const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
-    // Sync with saved preference, default to light
-    const saved = (localStorage.getItem("admin_theme") || localStorage.getItem("theme")) as Theme | null;
+    // Sync with saved admin preference, default to light
+    const saved = localStorage.getItem("admin_theme") as Theme | null;
     if (saved === "dark") {
       setTheme("dark");
       document.documentElement.classList.remove("light");
@@ -39,6 +39,10 @@ export function AdminThemeProvider({ children }: { children: React.ReactNode }) 
       setTheme("light");
       document.documentElement.classList.add("light");
     }
+    return () => {
+      // Always restore mandatory light theme when leaving admin
+      document.documentElement.classList.add("light");
+    };
   }, []);
 
   const toggleTheme = () => {
@@ -49,7 +53,6 @@ export function AdminThemeProvider({ children }: { children: React.ReactNode }) 
       document.documentElement.classList.remove("light");
     }
     localStorage.setItem("admin_theme", next);
-    localStorage.setItem("theme", next);
     setTheme(next);
   };
 

@@ -197,6 +197,10 @@ function AdminShell({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    if (!pathname.startsWith("/admin")) {
+      return;
+    }
+
     let title = "Dashboard";
     if (pathname === "/admin") {
       title = "Dashboard";
@@ -281,6 +285,7 @@ function AdminShell({ children }: { children: React.ReactNode }) {
     if (!titleEl) return;
 
     const observer = new MutationObserver(() => {
+      if (!window.location.pathname.startsWith("/admin")) return;
       const current = document.title || "";
       if (!current.startsWith("ADMIN |") || current === "ADMIN | Spoolio") {
         if (current !== expectedTitle) {
@@ -293,14 +298,14 @@ function AdminShell({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   useEffect(() => {
-    if (pathname === "/admin/login") return;
+    if (!pathname.startsWith("/admin") || pathname === "/admin/login") return;
     try {
       localStorage.setItem("is_spoolio_admin", "true");
     } catch (e) {}
   }, [pathname]);
 
   useEffect(() => {
-    if (pathname === "/admin/login") return;
+    if (!pathname.startsWith("/admin") || pathname === "/admin/login") return;
 
     const fetchCounts = async () => {
       try {
@@ -327,7 +332,7 @@ function AdminShell({ children }: { children: React.ReactNode }) {
     return () => clearInterval(interval);
   }, [pathname]);
 
-  if (pathname === "/admin/login") {
+  if (!pathname.startsWith("/admin") || pathname === "/admin/login") {
     return <>{children}</>;
   }
 
@@ -500,7 +505,7 @@ function AdminShell({ children }: { children: React.ReactNode }) {
             )}
           </button>
 
-          <Link
+          <a
             href="/"
             title="Voir le site public"
             className={`flex items-center ${isCollapsed ? "justify-center px-0 py-2.5" : "gap-2 px-3 py-2"} text-xs rounded-xl transition-colors text-white/90 hover:text-white hover:bg-white/10 !text-white`}
@@ -510,7 +515,7 @@ function AdminShell({ children }: { children: React.ReactNode }) {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
             {!isCollapsed && <span>Voir le site</span>}
-          </Link>
+          </a>
 
           <button
             onClick={async () => {

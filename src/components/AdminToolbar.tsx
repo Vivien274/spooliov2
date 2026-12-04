@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import Link from "next/link";
 
 interface MappedProduct {
   id: number;
@@ -107,19 +106,19 @@ export default function AdminToolbar() {
       <div className="fixed top-0 left-0 right-0 h-9 bg-[#111113] border-b border-[#222225]/80 flex items-center justify-between px-4 text-[11px] font-medium text-white/90 z-[100000] select-none no-invert">
         {/* Left Side: Logo & Main links */}
         <div className="flex items-center gap-5">
-          <Link href="/admin" className="flex items-center gap-2 text-white hover:text-[#2F3CD9] transition-colors group">
+          <a href="/admin" className="flex items-center gap-2 text-white hover:text-[#2F3CD9] transition-colors group">
             <svg className="w-3.5 h-3.5 text-[#2F3CD9]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
             <span className="font-bold tracking-wider uppercase text-[10px]">Spoolio Admin</span>
-          </Link>
+          </a>
 
           <div className="h-3 w-px bg-white/10" />
 
           {/* Contextual Link */}
           {productId ? (
-            <Link 
+            <a 
               href={`/admin/products/${productId}`} 
               className="flex items-center gap-1.5 text-white/80 hover:text-white bg-white/5 hover:bg-white/10 px-2.5 py-1 rounded transition-all"
             >
@@ -127,7 +126,7 @@ export default function AdminToolbar() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
               </svg>
               <span>Modifier ce produit <strong className="text-white">({productName})</strong></span>
-            </Link>
+            </a>
           ) : pathname.match(/^\/product\//) && loadingProduct ? (
             <span className="text-white/40 flex items-center gap-1.5">
               <svg className="animate-spin h-3.5 w-3.5 text-white/40" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -137,14 +136,14 @@ export default function AdminToolbar() {
               Chargement des options d'édition...
             </span>
           ) : (
-            <Link href="/admin" className="text-white/70 hover:text-white transition-colors">
+            <a href="/admin" className="text-white/70 hover:text-white transition-colors">
               Tableau de bord
-            </Link>
+            </a>
           )}
 
-          <Link href="/admin/products/new" className="text-white/70 hover:text-white transition-colors hidden sm:inline">
+          <a href="/admin/products/new" className="text-white/70 hover:text-white transition-colors hidden sm:inline">
             + Nouveau Produit
-          </Link>
+          </a>
         </div>
 
         {/* Right Side: Options & Logout */}
