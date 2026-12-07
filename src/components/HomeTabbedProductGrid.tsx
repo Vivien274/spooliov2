@@ -176,10 +176,7 @@ export default function HomeTabbedProductGrid({
     <section className="w-full flex flex-col gap-6 font-sans">
       {/* Header Title */}
       <div className="text-center space-y-2">
-        <h2
-          className="text-3xl sm:text-4xl lg:text-5xl font-bold uppercase text-zinc-900 font-dynapuff tracking-tighter leading-tight"
-          style={{ fontFamily: "var(--font-dynapuff), cursive, sans-serif" }}
-        >
+        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold uppercase text-zinc-900 font-be-vietnam tracking-tighter leading-tight">
           {t("home.collection.title") || "La Collection Spoolio"}
         </h2>
         <p className="text-xs sm:text-sm text-zinc-500 max-w-lg mx-auto leading-relaxed">

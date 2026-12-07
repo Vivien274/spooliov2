@@ -4,8 +4,7 @@ import Image from "next/image";
 import SpoolioProductGrid from "@/components/SpoolioProductGrid";
 import HomeTabbedProductGrid from "@/components/HomeTabbedProductGrid";
 import HomeNewsletterBanner from "@/components/HomeNewsletterBanner";
-import AnimatedHero from "@/components/AnimatedHero";
-import HeroMarqueeBanner from "@/components/HeroMarqueeBanner";
+import HeroVariantSwitch from "@/components/HeroVariantSwitch";
 import HomeCategoryPortals from "@/components/HomeCategoryPortals";
 import ChristmasGiftFinderBanner from "@/components/ChristmasGiftFinderBanner";
 import Header from "@/components/Header";
@@ -268,11 +267,8 @@ export default async function HomePage() {
 
   return (
     <div className="relative min-h-screen bg-white text-zinc-900 font-sans flex flex-col items-center selection:bg-[#ff4f00] selection:text-white overflow-x-hidden">
-      {/* 1. Full-Width Animated Hero Section */}
-      <AnimatedHero {...(hero as any)} />
-
-      {/* 2. Full-Width Transition Marquee Ticker */}
-      <HeroMarqueeBanner />
+      {/* 1 & 2. Hero + Bandeau défilant (interrupteur manifeste / classic via HERO_VARIANT ou ?hero=...) */}
+      <HeroVariantSwitch classicHeroProps={hero as any} />
 
       {/* 2.b Portes d'Entrée vers les 4 Catégories */}
       <HomeCategoryPortals />
