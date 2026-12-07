@@ -305,7 +305,7 @@ export async function fetchProjectedProductImagesMap(
 export function invalidateServerProductsCache() {
   cachedPublishedProducts = null;
   try {
-    revalidateTag("products", "max");
+    revalidateTag("products", { expire: 0 });
   } catch {
     // Ignore outside Next.js request context
   }
@@ -374,7 +374,7 @@ async function fetchPublishedProductsUncached(): Promise<Product[]> {
 
 const getCachedPublishedProducts = unstable_cache(
   async () => fetchPublishedProductsUncached(),
-  ["published-products-v1"],
+  ["published-products-v2"],
   { revalidate: 3600, tags: ["products"] }
 );
 

@@ -61,18 +61,43 @@ export const CATEGORY_PORTALS: CategoryPortal[] = [
   },
 ];
 
-export default function HomeCategoryPortals() {
+interface HomeCategoryPortalsProps {
+  limit?: number;
+}
+
+export default function HomeCategoryPortals({ limit }: HomeCategoryPortalsProps = {}) {
+  const portals = typeof limit === "number" ? CATEGORY_PORTALS.slice(0, limit) : CATEGORY_PORTALS;
+  const isFourCol = portals.length === 4;
+
   return (
-    <section className="w-full max-w-[1200px] px-4 py-4 sm:py-8 md:py-12 relative z-10 font-sans">
-      {/* Grille de 5 cartes : 2 colonnes sur mobile (avec la 5e en pleine largeur), 5 colonnes sur desktop */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-        {CATEGORY_PORTALS.map((portal, idx) => {
-          const isLastFeatured = idx === CATEGORY_PORTALS.length - 1;
+    <section
+      aria-labelledby="home-universes-title"
+      className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 relative z-10 font-be-vietnam"
+    >
+      <div className="mb-8 sm:mb-10">
+        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF5500] block mb-2">
+          UNIVERS
+        </span>
+        <h2
+          id="home-universes-title"
+          className="text-3xl sm:text-4xl lg:text-[42px] font-black tracking-[-0.03em] text-[#0D0D0D] leading-tight"
+        >
+          Explorer par univers
+        </h2>
+      </div>
+
+      <div
+        className={`grid grid-cols-2 gap-3.5 sm:gap-5 ${
+          isFourCol ? "lg:grid-cols-4" : "md:grid-cols-3 lg:grid-cols-5"
+        }`}
+      >
+        {portals.map((portal, idx) => {
+          const isLastFeatured = !isFourCol && idx === portals.length - 1;
           return (
           <Link
             key={portal.id}
             href={portal.href}
-            className={`group relative rounded-xl sm:rounded-2xl overflow-hidden border border-neutral-200 bg-white cursor-pointer transition-all duration-300 hover:border-neutral-400 hover:shadow-xl shadow-xs block ${
+            className={`group relative rounded-xl overflow-hidden border border-[#E4E4E0] bg-white cursor-pointer transition-colors duration-200 hover:border-[#0D0D0D] block ${
               isLastFeatured
                 ? "col-span-2 md:col-span-1 aspect-[2.1/1] md:aspect-[4/5]"
                 : "aspect-[4/4.5] sm:aspect-[4/5]"
@@ -83,7 +108,7 @@ export default function HomeCategoryPortals() {
               src={portal.imageUrl}
               alt={portal.title}
               fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 20vw"
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
               className="object-cover object-center filter brightness-[0.85] group-hover:brightness-[0.95] group-hover:scale-105 transition-all duration-500 ease-out"
             />
 
@@ -91,11 +116,11 @@ export default function HomeCategoryPortals() {
             <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/90 via-neutral-950/35 to-transparent pointer-events-none" />
 
             {/* Contenu textuel bas de tuile */}
-            <div className="absolute bottom-3 left-3.5 right-3.5 sm:bottom-5 sm:left-5 sm:right-5 z-10 flex flex-col justify-end space-y-1 sm:space-y-1.5">
-              <h3 className="font-bold text-sm sm:text-lg text-white leading-tight font-sans">
+            <div className="no-invert absolute bottom-3 left-3.5 right-3.5 sm:bottom-5 sm:left-5 sm:right-5 z-10 flex flex-col justify-end space-y-1 sm:space-y-1.5">
+              <h3 className="font-be-vietnam font-extrabold text-sm sm:text-lg text-white leading-tight tracking-tight">
                 {portal.title}
               </h3>
-              <p className="text-[11px] sm:text-xs text-neutral-200 font-light line-clamp-2 leading-relaxed font-sans">
+              <p className="font-be-vietnam text-[11px] sm:text-xs text-neutral-200 font-normal line-clamp-2 leading-relaxed">
                 {portal.subtitle}
               </p>
             </div>

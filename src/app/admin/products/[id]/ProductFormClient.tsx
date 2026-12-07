@@ -33,6 +33,8 @@ interface ProductData {
   category: string;
   tags: string[];
   badge?: string;
+  showOnHome?: boolean;
+  homeOrder?: number | null;
   price: string;
   salePrice: string;
   productType: string;
@@ -146,6 +148,8 @@ export default function ProductFormClient({ productId, isNew }: Props) {
     category: "",
     tags: [],
     badge: "",
+    showOnHome: false,
+    homeOrder: null,
     price: "",
     salePrice: "",
     productType: "simple",
@@ -332,6 +336,17 @@ export default function ProductFormClient({ productId, isNew }: Props) {
               ? productAttrs.badge
               : "";
             normalizedProduct.badge = normalizedProduct.badge || attrBadge || "";
+            const attrShowOnHome =
+              productAttrs && typeof productAttrs === "object" && !Array.isArray(productAttrs)
+                ? Boolean(productAttrs.showOnHome)
+                : false;
+            const attrHomeOrder =
+              productAttrs && typeof productAttrs === "object" && !Array.isArray(productAttrs) && typeof productAttrs.homeOrder === "number"
+                ? productAttrs.homeOrder
+                : null;
+            normalizedProduct.showOnHome = Boolean(normalizedProduct.showOnHome ?? attrShowOnHome);
+            normalizedProduct.homeOrder =
+              typeof normalizedProduct.homeOrder === "number" ? normalizedProduct.homeOrder : attrHomeOrder;
 
             // Hydrate product template (standard vs hero / grand format)
             const loadedTemplate = (productAttrs && typeof productAttrs === "object" && !Array.isArray(productAttrs) && (productAttrs as any).template) || (normalizedProduct as any).template;
@@ -814,9 +829,13 @@ export default function ProductFormClient({ productId, isNew }: Props) {
     try {
       const payloadToSave = {
         ...form,
+        showOnHome: Boolean(form.showOnHome),
+        homeOrder: form.homeOrder !== undefined && form.homeOrder !== null && String(form.homeOrder) !== "" ? Number(form.homeOrder) : null,
         template,
         attributes: {
           ...(form.attributes || { attributes: [], variationPrices: [] }),
+          showOnHome: Boolean(form.showOnHome),
+          homeOrder: form.homeOrder !== undefined && form.homeOrder !== null && String(form.homeOrder) !== "" ? Number(form.homeOrder) : null,
           template,
           technicalSpecs: form.technicalSpecs
         }
@@ -2522,6 +2541,51 @@ export default function ProductFormClient({ productId, isNew }: Props) {
                     Aucun badge ne sera affiché sur la carte de ce produit.
                   </span>
                 )}
+              </div>
+            </SectionCard>
+
+            {/* 5 ter. Affichage sur la page d'accueil */}
+            <SectionCard
+              title="Page d'accueil (La sélection)"
+              icon={<svg className="w-5 h-5 text-[#FF5500]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>}
+              cardBg={cls.cardBg} border={cls.border} textMain={cls.textMain}
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <label className="flex items-center gap-3 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.showOnHome)}
+                    onChange={(e) => set("showOnHome")(e.target.checked)}
+                    className="w-4 h-4 rounded accent-[#FF5500] cursor-pointer"
+                  />
+                  <div>
+                    <span className={`text-sm font-bold ${cls.textMain} block`}>
+                      Afficher sur l&apos;accueil
+                    </span>
+                    <span className={`text-xs ${cls.textMuted}`}>
+                      Affiche ce produit dans la section « La sélection » (max 8 produits).
+                    </span>
+                  </div>
+                </label>
+
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <label htmlFor="product-home-order" className={`text-xs font-semibold ${cls.textMuted} whitespace-nowrap`}>
+                    Ordre sur l&apos;accueil
+                  </label>
+                  <input
+                    id="product-home-order"
+                    type="number"
+                    min={1}
+                    step={1}
+                    value={form.homeOrder ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      set("homeOrder")(val === "" ? null : parseInt(val, 10));
+                    }}
+                    placeholder="1"
+                    className={`w-24 ${cls.inputBg} border ${cls.border} rounded-xl px-3 py-2 text-sm text-center font-mono ${cls.textMain} placeholder-gray-400 focus:outline-none focus:border-[#FF5500] transition-colors`}
+                  />
+                </div>
               </div>
             </SectionCard>
 

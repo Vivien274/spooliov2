@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import HomeTimelineSection from "@/components/HomeTimelineSection";
 import { getPageSeoMetadata } from "@/lib/seoPages";
 import { BUSINESS_CONFIG } from "@/lib/businessConfig";
 import { 
@@ -757,6 +758,9 @@ export default function AboutPage() {
           </div>
 
         </section>
+
+        {/* Section La matière : de la plante à l'objet (déplacée depuis l'accueil) */}
+        <HomeTimelineSection />
 
       </main>
 

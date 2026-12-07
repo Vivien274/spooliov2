@@ -1315,16 +1315,16 @@ export default function ProductDetailClient({
   );
 
   const renderTitleAndPrice = (isHero: boolean) => (
-    <div className="flex flex-col gap-3 pb-3 sm:pb-6 border-b border-zinc-100/90">
+    <div className="flex flex-col gap-3 pb-4 sm:pb-6 border-b border-[#E4E4E0] font-be-vietnam">
       <div className={`flex flex-col ${isHero ? "sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-4" : "gap-3"}`}>
-        <div className="flex flex-col gap-1.5 sm:gap-2">
+        <div className="flex flex-col gap-2">
           {Array.isArray(product.categories) && product.categories.length > 0 && (
-            <span className="inline-flex items-center self-start text-[10px] font-black text-white bg-[#2F3CD9] px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg uppercase tracking-widest no-invert shadow-sm shadow-[#2F3CD9]/10">
+            <span className="inline-flex items-center self-start font-mono text-[10px] font-bold text-white bg-[#2F3CD9] px-2.5 py-1 rounded uppercase tracking-[0.14em] no-invert">
               {product.categories.map(c => c.name).join(" / ")}
             </span>
           )}
 
-          <h1 className={`${isHero ? "text-xl sm:text-3xl lg:text-4xl" : "text-2xl sm:text-3xl"} font-black tracking-tight text-zinc-900 font-sans leading-tight`}>
+          <h1 className={`${isHero ? "text-2xl sm:text-3xl lg:text-4xl" : "text-2xl sm:text-3xl"} font-black tracking-[-0.03em] text-[#0D0D0D] font-be-vietnam leading-[1.08]`}>
             {displayName}
           </h1>
         </div>
@@ -1333,31 +1333,31 @@ export default function ProductDetailClient({
         <div className={`flex items-baseline gap-2.5 shrink-0 ${isHero ? "sm:pt-1" : "mb-1"}`}>
           {product.on_sale && !activePriceInfo.isVariation ? (
             <>
-              <span className={`${isHero ? "text-2xl sm:text-3xl lg:text-4xl" : "text-2xl"} font-black text-[#ff4f00]`}>
+              <span className={`${isHero ? "text-2xl sm:text-3xl lg:text-4xl" : "text-2xl"} font-black tabular-nums text-[#FF5500]`}>
                 {formatPrice(product.sale_price || product.price)}€
               </span>
-              <span className="text-sm sm:text-base text-gray-500 line-through">
+              <span className="text-sm sm:text-base text-zinc-400 line-through tabular-nums">
                 {formatPrice(product.regular_price)}€
               </span>
             </>
           ) : (
-            <span className={`${isHero ? "text-2xl sm:text-3xl lg:text-4xl" : "text-2xl"} font-black text-zinc-900`}>
+            <span className={`${isHero ? "text-2xl sm:text-3xl lg:text-4xl" : "text-2xl"} font-black tabular-nums text-[#0D0D0D]`}>
               {formatPrice(currentPrice)}€
             </span>
           )}
         </div>
       </div>
 
-      {/* Preuve sociale / Effet de troupeau (Neuromarketing) */}
-      <div className="flex flex-wrap items-center gap-2 pt-1 font-sans">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50/90 border border-amber-200/80 text-amber-950 text-xs font-bold shadow-2xs">
-          <span className="text-amber-500 font-black">★</span>
-          <span>4.9/5</span>
-          <span className="text-amber-700/40 select-none">•</span>
-          <span className="text-amber-900 font-semibold">+1 200 adeptes conquis</span>
+      {/* Preuve sociale / Tampon atelier */}
+      <div className="flex flex-wrap items-center gap-2.5 pt-1">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#FAF9F6] border border-[#E4E4E0] text-[#0D0D0D] font-mono text-[11px] font-bold">
+          <span className="text-[#FF5500]">★</span>
+          <span>4,9/5</span>
+          <span className="text-zinc-300 select-none">·</span>
+          <span className="text-zinc-600 font-semibold">+1 200 adeptes</span>
         </div>
-        <span className="text-[11px] text-zinc-500 font-medium hidden sm:inline">
-          Fabriqué &amp; vérifié à la main à l&apos;Atelier de Comines
+        <span className="text-xs text-zinc-500 font-medium hidden sm:inline">
+          Fabriqué &amp; vérifié à la main à Comines (59)
         </span>
       </div>
     </div>
@@ -2063,16 +2063,16 @@ export default function ProductDetailClient({
           }}
           onMouseEnter={() => setIsButtonHovered(true)}
           onMouseLeave={() => setIsButtonHovered(false)}
-          className={`flex-1 h-14 flex items-center justify-center gap-2 text-sm font-bold text-white rounded-xl transition-all duration-300 shadow-xl cursor-pointer text-center no-invert group ${
+          className={`flex-1 h-14 flex items-center justify-center gap-2 text-sm font-be-vietnam font-extrabold rounded-xl border-2 border-[#0D0D0D] transition-all duration-150 cursor-pointer text-center no-invert group ${
             isAdded 
-              ? "bg-emerald-500 hover:bg-emerald-600 shadow-emerald-500/25 scale-[0.98]" 
-              : "bg-[#ff4f00] hover:bg-[#e04500] shadow-[#ff4f00]/25 hover:scale-[1.02]"
+              ? "bg-[#37F785] text-[#0D0D0D] shadow-none translate-x-[2px] translate-y-[2px]" 
+              : "bg-[#FF5500] hover:bg-[#e64b00] text-white shadow-[4px_4px_0px_#0D0D0D] motion-safe:hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#0D0D0D] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
           }`}
         >
           {isAdded ? (
             <>
-              <span className="text-base select-none animate-bounce">✓</span>
-              Ajouté au panier !
+              <span className="text-base select-none font-black">✓</span>
+              Ajouté au panier
             </>
           ) : (
             <>
@@ -2313,93 +2313,71 @@ export default function ProductDetailClient({
       </div>
 
       {/* Desktop/Tablet Full Reassurance Grid (>= sm) */}
-      <div className="hidden sm:block space-y-4">
+      <div className="hidden sm:block space-y-4 font-be-vietnam">
         {/* Delivery & Loyalty Row/Grid */}
         <div className={`grid grid-cols-1 ${isHero ? "md:grid-cols-2" : ""} gap-4`}>
           {/* Delivery Estimation */}
-          <div className="flex items-start gap-3.5 text-xs font-sans leading-relaxed bg-white p-4 rounded-2xl border border-zinc-200/90 shadow-xs">
-            <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200/80 flex items-center justify-center shrink-0 text-[#ff4f00]">
+          <div className="flex items-start gap-3.5 text-xs leading-relaxed bg-[#FAF9F6] p-4 rounded-xl border border-[#E4E4E0]">
+            <div className="w-10 h-10 rounded-xl bg-white border border-[#E4E4E0] flex items-center justify-center shrink-0 text-[#FF5500]">
               <Truck className="w-5 h-5" strokeWidth={2.2} />
             </div>
             <div>
-              <p className="text-zinc-900 font-bold text-sm">
-                Livraison estimée : <span className="text-[#ff4f00] font-black">{getDeliveryDateRange().minStr}</span> au <span className="text-[#ff4f00] font-black">{getDeliveryDateRange().maxStr}</span>
+              <p className="text-[#0D0D0D] font-bold text-sm">
+                Livraison estimée : <span className="text-[#FF5500] font-extrabold">{getDeliveryDateRange().minStr}</span> au <span className="text-[#FF5500] font-extrabold">{getDeliveryDateRange().maxStr}</span>
               </p>
-              <p className="text-xs text-zinc-500 mt-1 font-medium leading-relaxed">
-                Expédié sous 24/48h depuis notre atelier de Comines dans un emballage kraft protecteur.
+              <p className="text-xs text-zinc-500 mt-1 font-normal leading-relaxed">
+                Expédié depuis notre atelier de Comines dans un emballage kraft protecteur.
               </p>
             </div>
           </div>
 
-          {/* Loyalty Points Credit Estimation */}
+          {/* Loyalty Points Credit Estimation — façon mini-coupon détachable */}
           {parseFloat(currentPrice) >= 2 && (
-            <div className="flex items-start gap-3.5 text-xs font-sans leading-relaxed bg-orange-50/60 p-4 rounded-2xl border border-[#ff4f00]/25 relative overflow-hidden group select-none transition-all duration-300 hover:border-[#ff4f00]/40">
-              <div className="w-10 h-10 rounded-xl bg-orange-100 border border-orange-200 flex items-center justify-center shrink-0 text-base text-[#ff4f00]">
-                ⚡
+            <div className="relative flex items-stretch rounded-xl overflow-hidden bg-[#FAF9F6] select-none">
+              <div className="no-invert relative bg-[#37F785] text-[#0D0D0D] px-3.5 py-3 flex flex-col items-center justify-center shrink-0 border-r-2 border-dashed border-[#0D0D0D]/25 min-w-[74px]">
+                <span className="absolute -right-[7px] -top-[7px] w-3 h-3 rounded-full bg-white pointer-events-none" />
+                <span className="absolute -right-[7px] -bottom-[7px] w-3 h-3 rounded-full bg-white pointer-events-none" />
+                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#0D0D0D]/80">
+                  FIDÉLITÉ
+                </span>
+                <span className="font-be-vietnam font-black text-lg leading-tight text-[#0D0D0D]">
+                  +{Math.floor(parseFloat(currentPrice) / 2)}
+                </span>
+                <span className="font-mono text-[9px] font-bold uppercase text-[#0D0D0D]/80">
+                  PTS
+                </span>
               </div>
-              <div>
-                <p className="text-zinc-900 font-bold text-sm">
-                  Carte de fidélité : <span className="text-[#ff4f00] font-black">+{Math.floor(parseFloat(currentPrice) / 2)} points</span> sur cette commande !
+              <div className="flex-1 p-3.5 border border-l-0 border-[#E4E4E0] rounded-r-xl flex flex-col justify-center">
+                <p className="text-[#0D0D0D] font-bold text-sm leading-snug">
+                  Carte de fidélité Spoolio
                 </p>
-                <p className="text-xs text-zinc-500 mt-1 font-medium leading-relaxed">
-                  Cumule 2€ = 1 point (hors dons/livraison) et débloque tes cadeaux exclusifs à l'atelier.
+                <p className="text-xs text-zinc-500 mt-0.5 font-normal leading-relaxed">
+                  2 € = 1 point cumulé pour débloquer tes cadeaux d&apos;atelier.
                 </p>
               </div>
             </div>
           )}
         </div>
 
-        {/* Trust Badges Grid (2 lignes aérées et sous-textes confortables) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-zinc-700 font-sans">
-          <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200/70 flex items-center justify-center shrink-0 text-blue-600">
-              <MapPin className="w-5 h-5" strokeWidth={2.2} />
+        {/* Bandeau de réassurance unifié 2×2 (aucune troncature, zéro trou vide) */}
+        <div className="rounded-xl bg-[#FAF9F6] border border-[#E4E4E0] px-4 py-3.5 grid grid-cols-2 gap-x-4 gap-y-2.5">
+          {[
+            { dot: "#2F3CD9", label: "Fait à Comines (59)", Icon: MapPin },
+            { dot: "#37F785", label: "PLA biosourcé", Icon: Leaf },
+            { dot: "#FF5500", label: "Envoi suivi & kraft", Icon: Truck },
+            { dot: "#0D0D0D", label: "Paiement 3D Secure", Icon: ShieldCheck },
+          ].map(({ dot, label, Icon }) => (
+            <div key={label} className="flex items-center gap-2 min-w-0">
+              <span
+                className="w-2 h-2 rounded-full shrink-0"
+                style={{ backgroundColor: dot }}
+              />
+              <Icon className="w-3.5 h-3.5 text-zinc-500 shrink-0" strokeWidth={2} />
+              <span className="text-xs font-semibold text-[#0D0D0D] leading-tight">
+                {label}
+              </span>
             </div>
-            <div>
-              <span className="block text-xs sm:text-sm font-bold text-zinc-900">Made in France</span>
-              <span className="block text-[11px] sm:text-xs text-zinc-500 font-medium">Atelier à Comines (Hauts-de-France)</span>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center shrink-0 text-emerald-600">
-              <Leaf className="w-5 h-5" strokeWidth={2.2} />
-            </div>
-            <div>
-              <span className="block text-xs sm:text-sm font-bold text-zinc-900">PLA Biosourcé</span>
-              <span className="block text-[11px] sm:text-xs text-zinc-500 font-medium">Matière végétale (amidon de maïs)</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/70 flex items-center justify-center shrink-0 text-amber-600">
-              <Gift className="w-5 h-5" strokeWidth={2.2} />
-            </div>
-            <div>
-              <span className="block text-xs sm:text-sm font-bold text-zinc-900">Emballage d&apos;Atelier</span>
-              <span className="block text-[11px] sm:text-xs text-zinc-500 font-medium">Papier kraft protecteur &amp; soigné</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200/70 flex items-center justify-center shrink-0 text-indigo-600">
-              <Truck className="w-5 h-5" strokeWidth={2.2} />
-            </div>
-            <div>
-              <span className="block text-xs sm:text-sm font-bold text-zinc-900">Livraison Suivie</span>
-              <span className="block text-[11px] sm:text-xs text-zinc-500 font-medium">Mondial Relay &amp; Colissimo</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
-            <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200/70 flex items-center justify-center shrink-0 text-teal-600">
-              <ShieldCheck className="w-5 h-5" strokeWidth={2.2} />
-            </div>
-            <div>
-              <span className="block text-xs sm:text-sm font-bold text-zinc-900">Paiement 3D Secure</span>
-              <span className="block text-[11px] sm:text-xs text-zinc-500 font-medium">Stripe 100% protégé &amp; chiffré</span>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </div>
@@ -2932,26 +2910,18 @@ export default function ProductDetailClient({
 
         {/* Section Avis Clients */}
         {reviews.length === 0 && !loadingReviews ? (
-          <section className="border-t border-zinc-200/80 pt-10 mt-12 space-y-6 font-sans">
-            {/* Rappel Avis Google (Style Réassurance Home Page) */}
-            <div className="reviews-gradient-container relative rounded-3xl bg-gradient-to-tr from-[#ff3c00] via-[#ff6200] to-[#e60067] p-6 sm:p-7 text-white shadow-xl shadow-[#ff4f00]/10 border border-white/10 overflow-hidden">
-              {/* Soft grid background overlay */}
-              <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:20px_20px] pointer-events-none" />
-
-              <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-lg sm:text-xl font-extrabold font-outfit tracking-tight text-white no-invert">
-                      Nos clients adorent l&apos;atelier Spoolio ⭐
-                    </h3>
-                    <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-white/80 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 no-invert">
-                      Avis Vérifiés
-                    </span>
-                    <span className="inline-block text-[10px] font-bold tracking-wider text-white px-2 py-0.5 rounded-full bg-black/25 border border-white/15 no-invert">
-                      4.9 / 5 sur Google
-                    </span>
-                  </div>
-                  <p className="text-xs text-white/90 max-w-xl font-medium leading-relaxed no-invert">
+          <section className="border-t border-[#E4E4E0] pt-10 mt-12 space-y-6 font-be-vietnam">
+            {/* Rappel Avis Google — style cartes tamponnées d'atelier */}
+            <div className="space-y-6">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div className="space-y-1.5">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF5500] block">
+                    AVIS VÉRIFIÉS · 4,9/5 SUR GOOGLE
+                  </span>
+                  <h3 className="text-2xl sm:text-3xl font-black font-be-vietnam tracking-[-0.03em] text-[#0D0D0D]">
+                    Nos clients adorent l&apos;atelier Spoolio.
+                  </h3>
+                  <p className="text-xs sm:text-sm text-zinc-600 max-w-xl font-normal leading-relaxed">
                     Pas encore d&apos;avis direct sur ce modèle, mais la qualité de fabrication de notre atelier et nos finitions d&apos;impression 3D sont plébiscitées par notre communauté.
                   </p>
                 </div>
@@ -2960,43 +2930,49 @@ export default function ProductDetailClient({
                   href="https://g.page/r/CZEMl8MXwp-kEBM/review"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="google-review-btn inline-flex items-center justify-center gap-2 text-xs font-extrabold px-4 py-2.5 rounded-full bg-zinc-950 text-white hover:bg-white hover:text-zinc-950 border border-white/30 hover:border-white transition-all duration-300 shadow-md shrink-0 cursor-pointer no-invert"
+                  className="no-invert inline-flex items-center justify-center gap-2 text-xs font-bold px-4 py-2.5 rounded-xl bg-[#0D0D0D] text-white hover:bg-[#FF5500] transition-colors shrink-0 cursor-pointer"
                 >
-                  <span className="!bg-transparent text-inherit">Déposer un avis Google ✍️</span>
+                  <span>Déposer un avis Google</span>
                 </a>
               </div>
 
-              {/* Mini-cartes témoignages Google */}
-              <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* Cartes témoignages Google tamponnées */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
                   {
                     name: "Camille R.",
+                    color: "#FF5500",
                     comment: "La boîte magique est incroyable ! Reçue rapidement avec un mot sympa. La finition de l'impression 3D est vraiment au top.",
                   },
                   {
                     name: "Romain M.",
+                    color: "#2F3CD9",
                     comment: "Super produits et créateur très à l'écoute avec beaucoup de bienveillance. Objets 3D robustes et parfaits au quotidien.",
                   },
                   {
                     name: "Justine D.",
+                    color: "#0F8A43",
                     comment: "J'adore ! Le site regorge d'idées originales. Mon fils est fan de ses créations articulées. Coup de cœur garanti !",
                   },
                 ].map((rev, idx) => (
                   <div
                     key={idx}
-                    className="bg-white/10 backdrop-blur-md border border-white/15 p-3.5 sm:p-4 rounded-2xl flex flex-col justify-between"
+                    className="bg-[#FAF9F6] border border-[#E4E4E0] rounded-xl p-5 flex flex-col justify-between gap-5"
                   >
-                    <p className="text-xs text-white/95 leading-relaxed font-medium italic mb-2.5 line-clamp-3 no-invert">
-                      &ldquo;{rev.comment}&rdquo;
+                    <div className="flex justify-end">
+                      <span
+                        className="inline-block font-mono text-[10px] font-bold uppercase tracking-[0.12em] px-2 py-0.5 rounded border -rotate-2 select-none"
+                        style={{ color: rev.color, borderColor: `${rev.color}55` }}
+                      >
+                        VÉRIFIÉ · 5/5
+                      </span>
+                    </div>
+                    <p className="text-sm text-[#0D0D0D] leading-snug font-medium">
+                      &laquo;&nbsp;{rev.comment}&nbsp;&raquo;
                     </p>
-                    <div className="relative z-10 flex items-center justify-between pt-2 border-t border-white/15 text-[11px]">
-                      <span className="font-black text-white flex items-center gap-1 no-invert">
-                        {rev.name}
-                        <span className="text-[10px] text-white/80">✔️</span>
-                      </span>
-                      <span className="text-[#ffd166] drop-shadow-[0_0_6px_rgba(255,209,102,0.4)]">
-                        ★★★★★
-                      </span>
+                    <div className="flex items-center justify-between pt-3 border-t border-[#E4E4E0] text-xs">
+                      <span className="font-semibold text-zinc-600">{rev.name}</span>
+                      <span className="text-[#FF5500] tracking-widest">★★★★★</span>
                     </div>
                   </div>
                 ))}

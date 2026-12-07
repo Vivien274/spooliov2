@@ -3,10 +3,14 @@ import Link from "next/link";
 import Image from "next/image";
 import SpoolioProductGrid from "@/components/SpoolioProductGrid";
 import HomeTabbedProductGrid from "@/components/HomeTabbedProductGrid";
+import HomeSelectionGrid from "@/components/HomeSelectionGrid";
+import HomeManifestoPoints from "@/components/HomeManifestoPoints";
 import HomeNewsletterBanner from "@/components/HomeNewsletterBanner";
+import HomeNewsletterCompact from "@/components/HomeNewsletterCompact";
 import HeroVariantSwitch from "@/components/HeroVariantSwitch";
 import HomeCategoryPortals from "@/components/HomeCategoryPortals";
 import ChristmasGiftFinderBanner from "@/components/ChristmasGiftFinderBanner";
+import { HOME_SECTIONS } from "@/lib/homeSectionsConfig";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ReviewsSection from "@/components/ReviewsSection";
@@ -250,6 +254,8 @@ export default async function HomePage() {
       categories: p.categories,
       images: (p.images || []).slice(0, 2),
       badge: p.badge,
+      showOnHome: Boolean((p.attributes as any)?.showOnHome),
+      homeOrder: typeof (p.attributes as any)?.homeOrder === "number" ? (p.attributes as any).homeOrder : null,
       stock: p.stock,
       status: p.status,
       date_created: p.date_created,
@@ -266,113 +272,118 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="relative min-h-screen bg-white text-zinc-900 font-sans flex flex-col items-center selection:bg-[#ff4f00] selection:text-white overflow-x-hidden">
-      {/* 1 & 2. Hero + Bandeau défilant (interrupteur manifeste / classic via HERO_VARIANT ou ?hero=...) */}
+    <div className="relative min-h-screen bg-white text-[#0D0D0D] font-be-vietnam flex flex-col items-center selection:bg-[#FF5500] selection:text-white overflow-x-hidden">
+      {/* 1. Hero (HeroManifeste) + bandeau défilant */}
       <HeroVariantSwitch classicHeroProps={hero as any} />
 
-      {/* 2.b Portes d'Entrée vers les 4 Catégories */}
-      <HomeCategoryPortals />
+      <div className="w-full flex flex-col items-center gap-16 sm:gap-24 py-16 sm:py-24">
+        {/* 2. Bloc Drop (OVERSIZED — branché sur l'état réel du moteur de drops) */}
+        {HOME_SECTIONS.drop && featuredDrop && <LatestDropBanner drop={featuredDrop} />}
 
-      {/* 2.c Bloc Dédié Noël — Trouveur de Cadeau Spoolio */}
-      <ChristmasGiftFinderBanner />
+        {/* 3. La sélection (uniquement produits cochés "Afficher sur l'accueil", max 8) */}
+        {HOME_SECTIONS.selection && <HomeSelectionGrid products={initialProducts} />}
 
-      {/* 3. Tabbed Product Showcase */}
-      <section className="w-full max-w-[1200px] px-4 py-8 relative z-10 flex flex-col gap-10">
-        {/* Tabbed Product Showcase (Nouveautés, Fidgets, Pochettes, Bureau, etc.) */}
-        <HomeTabbedProductGrid initialProducts={initialProducts} />
-      </section>
+        {/* 4. Les 4 univers */}
+        {HOME_SECTIONS.universes && <HomeCategoryPortals limit={4} />}
 
-      {/* 3.b Full-Width Newsletter Banner right after "Voir toute la boutique" */}
-      <HomeNewsletterBanner />
+        {/* 5. Manifeste en 4 points */}
+        {HOME_SECTIONS.manifesto && <HomeManifestoPoints />}
 
-      {/* 4. Prochain Drop d'Atelier (date de disponibilité et accès sans clic avant lancement) */}
-      {featuredDrop && <LatestDropBanner drop={featuredDrop} />}
+        {/* 6. Avis clients */}
+        {HOME_SECTIONS.reviews && <ReviewsSection displayReviews={displayReviews} />}
 
-      {/* 5. PLA Storytelling Timeline Section */}
-      <HomeTimelineSection />
+        {/* 7. Newsletter compacte sur une ligne */}
+        {HOME_SECTIONS.newsletterCompact && <HomeNewsletterCompact />}
 
-      {/* Spotlight Marquee Banner */}
-      <section className="w-full max-w-[1200px] px-4 relative z-10">
-        <SpotlightMarqueeBanner />
-      </section>
+        {/* --- Sections masquées par config (code conservé, réactivables dans src/lib/homeSectionsConfig.ts) --- */}
+        {HOME_SECTIONS.christmasGiftFinder && <ChristmasGiftFinderBanner />}
 
-      {/* 6. Bottom Showcase Cards */}
-      <section className="w-full max-w-[1200px] px-4 pb-20 relative z-10 animate-reveal delay-200">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Left Block (2 columns width, reviews grid + modal details) */}
-          <ReviewsSection displayReviews={displayReviews} />
+        {HOME_SECTIONS.tabbedCatalog && (
+          <section className="w-full max-w-[1200px] px-4 relative z-10 flex flex-col gap-10">
+            <HomeTabbedProductGrid initialProducts={initialProducts} />
+          </section>
+        )}
 
-          {/* Right Block (1 column width, latest blog posts list) */}
-          <div className="md:col-span-1 rounded-3xl bg-zinc-50 border border-zinc-200 p-6 flex flex-col justify-between gap-5 font-sans shadow-sm">
-            <div className="flex flex-col gap-4">
-              {/* Title Header */}
-              <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
-                <div className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-[#ff4f00]" />
-                  <h4 className="text-base font-extrabold text-zinc-900 tracking-tight uppercase font-outfit">
-                    Spoolio • Le blog
-                  </h4>
+        {HOME_SECTIONS.newsletterFull && <HomeNewsletterBanner />}
+
+        {HOME_SECTIONS.plaTimeline && <HomeTimelineSection />}
+
+        {HOME_SECTIONS.spotlightMarquee && (
+          <section className="w-full max-w-[1200px] px-4 relative z-10">
+            <SpotlightMarqueeBanner />
+          </section>
+        )}
+
+        {HOME_SECTIONS.blog && (
+          <section className="w-full max-w-[1200px] px-4 relative z-10">
+            <div className="rounded-xl bg-[#FAF9F6] border border-[#E4E4E0] p-6 flex flex-col justify-between gap-5 font-be-vietnam">
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center justify-between border-b border-[#E4E4E0] pb-3">
+                  <div className="flex items-center gap-2">
+                    <BookOpen className="w-4 h-4 text-[#FF5500]" />
+                    <h4 className="text-base font-extrabold text-[#0D0D0D] tracking-tight uppercase">
+                      Spoolio · Le blog
+                    </h4>
+                  </div>
+                  <span className="text-[10px] font-mono font-bold text-[#FF5500] px-2 py-0.5 rounded border border-[#E4E4E0] bg-white">
+                    Derniers Articles
+                  </span>
                 </div>
-                <span className="text-[10px] font-mono font-bold text-[#ff4f00] bg-[#ff4f00]/10 border border-[#ff4f00]/20 px-2 py-0.5 rounded-full">
-                  Derniers Articles
-                </span>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {recentBlogPosts.length === 0 ? (
+                    <p className="text-xs text-zinc-400 italic py-4 text-center md:col-span-3">
+                      Aucun article disponible pour le moment.
+                    </p>
+                  ) : (
+                    recentBlogPosts.map((post) => (
+                      <Link
+                        key={post.id}
+                        href={`/blog/${post.slug}`}
+                        className="group flex gap-3 items-center p-2.5 rounded-xl bg-white hover:border-[#0D0D0D] border border-[#E4E4E0] transition-colors"
+                      >
+                        {post.featuredImageUrl ? (
+                          <div className="relative w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-zinc-100 border border-[#E4E4E0]">
+                            <Image
+                              src={post.featuredImageUrl}
+                              alt={post.title}
+                              fill
+                              sizes="48px"
+                              className="object-cover no-invert"
+                            />
+                          </div>
+                        ) : (
+                          <div className="w-12 h-12 rounded-lg bg-zinc-100 flex items-center justify-center shrink-0 border border-[#E4E4E0] text-zinc-400">
+                            <BookOpen className="w-5 h-5" />
+                          </div>
+                        )}
+                        <div className="flex flex-col min-w-0 space-y-0.5">
+                          <span className="text-[10px] font-mono text-[#FF5500] font-bold uppercase tracking-wider">
+                            {new Date(post.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
+                          </span>
+                          <h5 className="text-xs font-bold text-[#0D0D0D] group-hover:text-[#FF5500] transition-colors line-clamp-2 leading-tight">
+                            {post.title}
+                          </h5>
+                        </div>
+                      </Link>
+                    ))
+                  )}
+                </div>
               </div>
 
-              {/* List of Latest Articles */}
-              <div className="space-y-3">
-                {recentBlogPosts.length === 0 ? (
-                  <p className="text-xs text-zinc-400 italic py-4 text-center">
-                    Aucun article disponible pour le moment.
-                  </p>
-                ) : (
-                  recentBlogPosts.map((post) => (
-                    <Link
-                      key={post.id}
-                      href={`/blog/${post.slug}`}
-                      className="group flex gap-3 items-center p-2.5 rounded-2xl bg-white hover:bg-zinc-100 border border-zinc-200 transition-all duration-200 shadow-xs"
-                    >
-                      {post.featuredImageUrl ? (
-                        <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-zinc-100 border border-zinc-200">
-                          <Image
-                            src={post.featuredImageUrl}
-                            alt={post.title}
-                            fill
-                            sizes="48px"
-                            className="object-cover group-hover:scale-105 transition-transform duration-300 no-invert"
-                          />
-                        </div>
-                      ) : (
-                        <div className="w-12 h-12 rounded-xl bg-zinc-100 flex items-center justify-center shrink-0 border border-zinc-200 text-zinc-400">
-                          <BookOpen className="w-5 h-5" />
-                        </div>
-                      )}
-                      <div className="flex flex-col min-w-0 space-y-0.5">
-                        <span className="text-[9px] text-[#ff4f00] font-bold uppercase tracking-wider">
-                          {new Date(post.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
-                        </span>
-                        <h5 className="text-xs font-bold text-zinc-900 group-hover:text-[#ff4f00] transition-colors line-clamp-2 leading-tight">
-                          {post.title}
-                        </h5>
-                      </div>
-                    </Link>
-                  ))
-                )}
-              </div>
+              <Link
+                href="/blog"
+                className="no-invert w-full sm:w-fit py-3 px-6 rounded-xl bg-[#0D0D0D] hover:bg-[#FF5500] text-white font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2"
+              >
+                <span>Voir le blog</span>
+                <span>&rarr;</span>
+              </Link>
             </div>
+          </section>
+        )}
+      </div>
 
-            {/* View Blog Button */}
-            <Link
-              href="/blog"
-              className="w-full py-3 px-4 rounded-xl bg-zinc-950 hover:bg-[#ff4f00] text-white font-black text-xs uppercase tracking-wider transition-all shadow-sm hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 group cursor-pointer text-center no-invert"
-            >
-              <span>Voir le blog</span>
-              <span className="group-hover:translate-x-1 transition-transform text-sm">&rarr;</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
+      {/* 8. Footer */}
       <Footer />
     </div>
   );

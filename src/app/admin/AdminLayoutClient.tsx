@@ -134,6 +134,7 @@ const navSections: NavSection[] = [
           </svg>
         ),
         subItems: [
+          { label: "Sélection Accueil", href: "/admin/selection-accueil" },
           { label: "Design Accueil", href: "/admin/hero" },
           { label: "Bandeau Haut de Page", href: "/admin/announcement" },
           { label: "Pages Sur-Mesure", href: "/admin/pages" },
@@ -268,6 +269,8 @@ function AdminShell({ children }: { children: React.ReactNode }) {
       title = "Cartes Cadeaux";
     } else if (pathname.includes("/admin/liens")) {
       title = "Hub de Liens";
+    } else if (pathname.includes("/admin/selection-accueil")) {
+      title = "Sélection Accueil";
     } else if (pathname.includes("/admin/seo")) {
       title = "SEO Pages";
     } else if (pathname.includes("/admin/login")) {

@@ -45,6 +45,8 @@ export async function GET(req: Request) {
         let tagsList: string[] = [];
         let attributesObj: any = { attributes: [] as any[], variationPrices: [] as any[] };
         let badgeValue = "";
+        let showOnHomeValue = false;
+        let homeOrderValue: number | null = null;
         let technicalSpecs = undefined;
         if (p.attributes) {
           try {
@@ -60,6 +62,8 @@ export async function GET(req: Request) {
               };
               tagsList = parsed.tags || [];
               badgeValue = parsed.badge || "";
+              showOnHomeValue = Boolean(parsed.showOnHome);
+              homeOrderValue = typeof parsed.homeOrder === "number" ? parsed.homeOrder : null;
               technicalSpecs = parsed.technicalSpecs || undefined;
             }
           } catch (e) {
@@ -76,6 +80,8 @@ export async function GET(req: Request) {
           category: p.categories[0]?.name || "",
           tags: tagsList,
           badge: badgeValue,
+          showOnHome: showOnHomeValue,
+          homeOrder: homeOrderValue,
           technicalSpecs: technicalSpecs || { dimensions: "", weight: "", material: "", other: "" },
           price: p.price,
           salePrice: p.salePrice || "",
@@ -118,6 +124,8 @@ export async function GET(req: Request) {
             let tagsList: string[] = [];
             let attributesObj: any = { attributes: [] as any[], variationPrices: [] as any[] };
             let badgeValue = "";
+            let showOnHomeValue = false;
+            let homeOrderValue: number | null = null;
             let technicalSpecs = undefined;
             if (match.attributes) {
               try {
@@ -133,6 +141,8 @@ export async function GET(req: Request) {
                   };
                   tagsList = parsed.tags || [];
                   badgeValue = parsed.badge || "";
+                  showOnHomeValue = Boolean(parsed.showOnHome);
+                  homeOrderValue = typeof parsed.homeOrder === "number" ? parsed.homeOrder : null;
                   technicalSpecs = parsed.technicalSpecs || undefined;
                 }
               } catch (e) {
@@ -149,6 +159,8 @@ export async function GET(req: Request) {
               category: match.categories?.[0]?.name || "",
               tags: tagsList,
               badge: badgeValue,
+              showOnHome: showOnHomeValue,
+              homeOrder: homeOrderValue,
               technicalSpecs: technicalSpecs || { dimensions: "", weight: "", material: "", other: "" },
               price: match.price || "0",
               salePrice: match.sale_price || "",

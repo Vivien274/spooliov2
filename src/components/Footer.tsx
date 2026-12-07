@@ -81,7 +81,7 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
             </div>
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center gap-2">
-                <span className={`font-black ${titleCls} text-lg tracking-wider uppercase font-antonio`}>Spoolio</span>
+                <span className={`font-black ${titleCls} text-lg tracking-tight uppercase font-be-vietnam`}>Spoolio</span>
                 <span className="text-[10px] text-[#ff4f00] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-[#ff4f00]/10 border border-[#ff4f00]/20">
                   {t("footer.brand_by")}
                 </span>
@@ -96,8 +96,8 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
           <div className="w-full lg:max-w-sm flex flex-col gap-2">
             <div className="flex items-center gap-2">
               <Mail className="w-3.5 h-3.5 text-[#ff4f00] shrink-0" />
-              <span className={`text-xs font-black ${titleCls} uppercase tracking-widest font-antonio`}>
-                Newsletter • -10% à l&apos;inscription
+              <span className={`text-xs font-extrabold ${titleCls} uppercase tracking-wider font-be-vietnam`}>
+                Newsletter · -10% à l&apos;inscription
               </span>
             </div>
             {nlSubmitted ? (
@@ -143,7 +143,7 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
 
           {/* Social Networks Icons */}
           <div className="flex flex-col lg:items-end gap-3 shrink-0">
-            <div className={`text-xs font-black ${titleCls} uppercase tracking-widest font-antonio`}>
+            <div className={`text-xs font-extrabold ${titleCls} uppercase tracking-wider font-be-vietnam`}>
               {t("footer.join_adventure")}
             </div>
             
@@ -198,8 +198,8 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
           
           {/* Column 1: Boutique (Univers V2.1) */}
           <div className="space-y-3">
-            <h4 className={`text-xs font-black ${titleCls} uppercase tracking-widest font-antonio`}>
-              🛍️ Shop
+            <h4 className={`text-xs font-extrabold ${titleCls} uppercase tracking-wider font-be-vietnam`}>
+              Shop
             </h4>
             <ul className="space-y-2 font-medium">
               <li>
@@ -229,7 +229,7 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
               </li>
               <li>
                 <Link href="/trouveur-de-cadeau" className={`${linkCls} transition-colors`}>
-                  Trouveur de Cadeau 🎅
+                  Trouveur de Cadeau
                 </Link>
               </li>
             </ul>
@@ -237,8 +237,8 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
 
           {/* Column 2: Découverte & Collections */}
           <div className="space-y-3">
-            <h4 className={`text-xs font-black ${titleCls} uppercase tracking-widest font-antonio`}>
-              🪐 Explore
+            <h4 className={`text-xs font-extrabold ${titleCls} uppercase tracking-wider font-be-vietnam`}>
+              Explore
             </h4>
             <ul className="space-y-2 font-medium">
               <li>
@@ -266,8 +266,8 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
 
           {/* Column 3: Expérience & Récompenses */}
           <div className="space-y-3">
-            <h4 className={`text-xs font-black ${titleCls} uppercase tracking-widest font-antonio`}>
-              ⭐ Club &amp; Dons
+            <h4 className={`text-xs font-extrabold ${titleCls} uppercase tracking-wider font-be-vietnam`}>
+              Club &amp; Dons
             </h4>
             <ul className="space-y-2 font-medium">
               <li>
@@ -295,8 +295,8 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
 
           {/* Column 4: À Propos & Support */}
           <div className="space-y-3">
-            <h4 className={`text-xs font-black ${titleCls} uppercase tracking-widest font-antonio`}>
-              ℹ️ Spoolio &amp; Aide
+            <h4 className={`text-xs font-extrabold ${titleCls} uppercase tracking-wider font-be-vietnam`}>
+              Spoolio &amp; Aide
             </h4>
             <ul className="space-y-2 font-medium">
               <li>
@@ -324,8 +324,8 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
 
           {/* Column 5: Informations Légales */}
           <div className="space-y-3">
-            <h4 className={`text-xs font-black ${titleCls} uppercase tracking-widest font-antonio`}>
-              ⚖️ Légal
+            <h4 className={`text-xs font-extrabold ${titleCls} uppercase tracking-wider font-be-vietnam`}>
+              Légal
             </h4>
             <ul className={`space-y-2 font-medium ${isDark ? "text-zinc-400" : "text-zinc-500"}`}>
               <li>

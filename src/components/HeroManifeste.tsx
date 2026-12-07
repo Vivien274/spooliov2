@@ -42,7 +42,7 @@ export default function HeroManifeste() {
         aria-label="Univers Spoolio"
         className="relative z-20 w-full bg-[#FAF9F6] border-y border-[#E4E4E0] text-[#121212] py-4 sm:py-5 overflow-hidden select-none"
       >
-        <div className="inline-flex w-max items-center motion-safe:animate-[marquee_28s_linear_infinite] motion-reduce:animate-none">
+        <div className="inline-flex w-max items-center motion-safe:animate-[marquee_28s_linear_infinite_reverse] motion-reduce:animate-none">
           <div className="inline-flex items-center shrink-0 whitespace-nowrap font-be-vietnam font-bold text-2xl sm:text-3xl lg:text-[40px] leading-none tracking-[-0.02em]">
             <span className="pr-3">{MARQUEE_TEXT}</span>
             <span className="pr-3">{MARQUEE_TEXT}</span>

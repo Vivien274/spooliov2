@@ -14,12 +14,12 @@ export interface AnnouncementBannerConfig {
 }
 
 export const DEFAULT_BANNER_CONFIG: AnnouncementBannerConfig = {
-  enabled: false,
-  badgeText: "Info",
-  message: "",
+  enabled: true,
+  badgeText: "",
+  message: "Ça part vite en ce moment 🔥 Expédition sous X jours ouvrés",
   buttonText: "",
   buttonLink: "",
-  bgGradient: "from-[#12131c] via-[#1c1e2d] to-[#12131c]",
+  bgGradient: "from-[#0D0D0D] via-[#0D0D0D] to-[#0D0D0D]",
   dismissible: true,
 };
 

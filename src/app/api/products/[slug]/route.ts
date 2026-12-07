@@ -126,6 +126,8 @@ function mapProduct(p: any) {
     attributes: parsedAttributes,
     tags: tagsList,
     badge: (parsedAttributes && parsedAttributes.badge) ? String(parsedAttributes.badge).trim() : ((p as any).badge || null),
+    showOnHome: Boolean(parsedAttributes?.showOnHome),
+    homeOrder: typeof parsedAttributes?.homeOrder === "number" ? parsedAttributes.homeOrder : null,
     stock: typeof p.stock === 'number' ? p.stock : (typeof p.stock_quantity === 'number' ? p.stock_quantity : -1),
     status: p.status || "publish",
     is_active: (p.status === "publish" || p.status === "" || !p.status) && p.status !== "draft",
@@ -313,6 +315,11 @@ export async function PUT(
     }
     if (body.tags) attributesObj.tags = body.tags;
     if (body.badge !== undefined) attributesObj.badge = body.badge ? String(body.badge).trim() : null;
+    if (body.showOnHome !== undefined) attributesObj.showOnHome = Boolean(body.showOnHome);
+    if (body.homeOrder !== undefined) {
+      const parsedOrder = body.homeOrder === "" || body.homeOrder === null ? null : Number(body.homeOrder);
+      attributesObj.homeOrder = parsedOrder !== null && !isNaN(parsedOrder) ? parsedOrder : null;
+    }
     if (body.template !== undefined) attributesObj.template = body.template;
     else if (body.attributes?.template !== undefined) attributesObj.template = body.attributes.template;
     if (body.uniquePieceData !== undefined) attributesObj.uniquePieceData = body.uniquePieceData;
