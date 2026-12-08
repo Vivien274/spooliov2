@@ -166,7 +166,7 @@ export default function CartDrawer() {
                           ) : item.isPack ? (
                             <Link href={`/product/${item.slug}`} onClick={() => setIsCartOpen(false)} className="hover:text-[#ff4f00] transition-colors flex items-center gap-1.5 flex-wrap">
                               <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-orange-100 text-[#ff4f00]">
-                                🎁 Coffret
+                                🎁 Pack
                               </span>
                               <span>{item.name}</span>
                             </Link>
@@ -182,7 +182,7 @@ export default function CartDrawer() {
                         {/* Pack Components Summary */}
                         {item.isPack && item.packComponents && item.packComponents.length > 0 && (
                           <div className="mt-1 p-2 rounded-lg bg-zinc-50 border border-zinc-200 text-[11px] text-zinc-600 space-y-0.5">
-                            <span className="font-bold text-zinc-700 block text-[10px] uppercase font-mono tracking-wider">Contenu du coffret :</span>
+                            <span className="font-bold text-zinc-700 block text-[10px] uppercase font-mono tracking-wider">Contenu du pack :</span>
                             {item.packComponents.map((c, cIdx) => (
                               <div key={cIdx} className="flex items-center gap-1.5 truncate">
                                 <span className="font-mono font-bold text-[#ff4f00]">x{c.quantity * item.quantity}</span>

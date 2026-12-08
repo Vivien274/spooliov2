@@ -175,7 +175,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const roundUpItem = cartItems.find((item) => item.productId === -1);
     if (roundUpItem) {
       const normalTotal = cartItems
-        .filter((item) => item.productId > 0)
+        .filter((item) => item.productId > 0 || item.isPack)
         .reduce((acc, item) => acc + parseFloat(item.price) * item.quantity, 0);
 
       const expectedAmount =
@@ -197,11 +197,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [cartItems, initialized]);
 
-  const getComboId = (productId: number, selectedOptions: Record<string, string>) => {
+  const getComboId = (
+    productId: number,
+    selectedOptions: Record<string, string>,
+    isPack?: boolean,
+    packId?: string
+  ) => {
     const optionsKey = Object.entries(selectedOptions)
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([k, v]) => `${k}:${v}`)
       .join("-");
+    if (isPack && packId) {
+      return `pack-${packId}-${optionsKey}`;
+    }
     return `${productId}-${optionsKey}`;
   };
 
@@ -210,7 +218,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     quantity: number = 1,
     openCart: boolean = true
   ) => {
-    const id = getComboId(item.productId, item.selectedOptions);
+    const id = getComboId(item.productId, item.selectedOptions, item.isPack, item.packId);
 
     setCartItems((prevItems) => {
       if (item.productId === -3) {

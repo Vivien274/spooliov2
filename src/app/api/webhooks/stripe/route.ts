@@ -4,6 +4,8 @@ import { sendOrderConfirmationEmail, sendAdminOrderNotificationEmail } from "@/l
 import { syncOrderToManager } from "@/lib/managerSync";
 import { extractAddressFromStripeSession, extractBillingAddressFromStripeSession } from "@/lib/stripeAddress";
 import { fetchAllStripeLineItems } from "@/lib/stripeLineItems";
+import { getPackById } from "@/lib/serverPacks";
+import { resolveVariationsPack } from "@/lib/variationsPack";
 import { incrementPromoCodeUsage } from "@/app/actions/promoActions";
 import fs from "fs";
 import path from "path";
@@ -100,6 +102,51 @@ export async function POST(request: Request) {
         try {
           const stripeKey = process.env.STRIPE_SECRET_KEY?.trim().replace(/[\s\r\n↵\u2195]/g, "") || "";
           const rawLineItems = await fetchAllStripeLineItems(sessionId, stripeKey);
+
+          // Hydrate pack details from metadata so Stripe orders retain packComponents
+          const packIdsMeta = session.metadata?.pack_ids
+            ? String(session.metadata.pack_ids).split(",").map((s) => s.trim()).filter(Boolean)
+            : [];
+          const resolvedPacks =
+            packIdsMeta.length > 0
+              ? (
+                  await Promise.all(
+                    packIdsMeta.map(async (pid) => {
+                      if (pid.startsWith("varpack-")) {
+                        const prodId = parseInt(pid.replace("varpack-", ""), 10);
+                        if (isNaN(prodId)) return null;
+                        const dbProd = await prisma.product
+                          .findUnique({ where: { id: prodId }, include: { images: true } })
+                          .catch(() => null);
+                        const vp = dbProd ? resolveVariationsPack(dbProd) : null;
+                        if (!vp) return null;
+                        return {
+                          id: vp.packId,
+                          name: vp.name,
+                          slug: vp.slug,
+                          packComponents: vp.packComponents,
+                        };
+                      }
+                      const p = await getPackById(pid).catch(() => null);
+                      if (!p) return null;
+                      return {
+                        id: p.id,
+                        name: p.name,
+                        slug: p.slug,
+                        packComponents: p.items.map((it) => ({
+                          productId: it.productId,
+                          name: it.productName || `Produit #${it.productId}`,
+                          quantity: it.quantity,
+                          variant: it.variant || null,
+                          image: it.productImage,
+                          slug: it.productSlug,
+                        })),
+                      };
+                    })
+                  )
+                ).filter(Boolean)
+              : [];
+
           const purchasedItems = rawLineItems.map((li, idx: number) => {
             const unitAmount = li.amount_subtotal ?? li.amount_total;
             const decodedName = decodeHtml(li.description);
@@ -107,10 +154,24 @@ export async function POST(request: Request) {
             if (decodedName.toLowerCase().trim().startsWith("frais de livraison")) {
               shippingCostFromLineItem = unitPriceNum * li.quantity;
             }
+            const matchedPack = resolvedPacks.find(
+              (p) =>
+                p &&
+                (decodedName.toLowerCase().trim() === p.name.toLowerCase().trim() ||
+                  decodedName.toLowerCase().trim() === `pack — ${p.name.toLowerCase().trim()}`)
+            );
             return {
               name: decodedName,
               quantity: li.quantity,
               price: unitPriceNum.toFixed(2),
+              ...(matchedPack
+                ? {
+                    isPack: true,
+                    packId: matchedPack.id,
+                    slug: matchedPack.slug,
+                    packComponents: matchedPack.packComponents,
+                  }
+                : {}),
               ...(idx === 0 && promoCodeUsed
                 ? {
                     promoCode: promoCodeUsed,

@@ -85,12 +85,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Le pack doit contenir au moins un produit composant." }, { status: 400 });
     }
 
+    const previousPack = body.id ? await getPackById(body.id) : null;
     const saved = await savePack(body);
 
     revalidatePath("/admin/packs");
     revalidatePath("/noel");
     revalidatePath(`/product/${saved.slug}`);
     revalidatePath("/boutique");
+
+    // Revalidate all product pages affected by this pack (old and new components)
+    const affectedSlugs = new Set<string>();
+    previousPack?.items?.forEach((it) => {
+      if (it.productSlug) affectedSlugs.add(it.productSlug);
+    });
+    saved.items?.forEach((it) => {
+      if (it.productSlug) affectedSlugs.add(it.productSlug);
+    });
+    affectedSlugs.forEach((componentSlug) => {
+      revalidatePath(`/product/${componentSlug}`);
+    });
 
     return NextResponse.json({ success: true, pack: saved });
   } catch (e: unknown) {
@@ -113,6 +126,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Identifiant du pack manquant" }, { status: 400 });
     }
 
+    const existingPack = await getPackById(id);
     const ok = await deletePack(id);
     if (!ok) {
       return NextResponse.json({ error: "Pack non trouvé ou impossible à supprimer" }, { status: 404 });
@@ -121,6 +135,14 @@ export async function DELETE(request: Request) {
     revalidatePath("/admin/packs");
     revalidatePath("/noel");
     revalidatePath("/boutique");
+    if (existingPack?.slug) {
+      revalidatePath(`/product/${existingPack.slug}`);
+    }
+    existingPack?.items?.forEach((it) => {
+      if (it.productSlug) {
+        revalidatePath(`/product/${it.productSlug}`);
+      }
+    });
 
     return NextResponse.json({ success: true, message: "Pack supprimé avec succès." });
   } catch (e: unknown) {

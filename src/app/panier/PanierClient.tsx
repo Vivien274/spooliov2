@@ -500,7 +500,7 @@ export default function PanierClient() {
                     ) : item.isPack ? (
                       <Link href={`/product/${item.slug}`} className="text-zinc-900 dark:text-white hover:text-[#ff4f00] transition-colors flex items-center gap-1.5 flex-wrap">
                         <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-orange-100 dark:bg-orange-950 text-[#ff4f00]">
-                          🎁 Coffret
+                          🎁 Pack
                         </span>
                         <span>{item.name}</span>
                       </Link>
@@ -538,7 +538,7 @@ export default function PanierClient() {
                   {/* Pack Components Summary */}
                   {item.isPack && item.packComponents && item.packComponents.length > 0 && (
                     <div className="mt-1.5 p-2 rounded-lg bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/5 text-[11px] text-zinc-600 dark:text-zinc-300 space-y-0.5">
-                      <span className="font-bold text-zinc-700 dark:text-zinc-200 block text-[10px] uppercase font-mono tracking-wider">Contenu du coffret :</span>
+                      <span className="font-bold text-zinc-700 dark:text-zinc-200 block text-[10px] uppercase font-mono tracking-wider">Contenu du pack :</span>
                       {item.packComponents.map((c, cIdx) => (
                         <div key={cIdx} className="flex items-center gap-1.5 truncate">
                           <span className="font-mono font-bold text-[#ff4f00]">x{c.quantity * item.quantity}</span>

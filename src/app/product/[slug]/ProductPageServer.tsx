@@ -2,7 +2,7 @@ import ProductDetailClient from "./ProductDetailClient";
 import { notFound, redirect } from "next/navigation";
 import { isPreprodEnv } from "@/lib/env";
 import { getProductBySlug, getRelatedProducts } from "@/lib/serverProducts";
-import { getPackBySlug } from "@/lib/serverPacks";
+import { getPackBySlug, getPacksForProduct } from "@/lib/serverPacks";
 import { formatDescription } from "@/lib/seoMetadata";
 import JsonLdScript from "@/components/JsonLdScript";
 import { getProductJsonLd, getBreadcrumbJsonLd } from "@/lib/jsonLd";
@@ -249,6 +249,12 @@ export async function renderProductDetailPage(slug: string, allowDraftPreview = 
     initialUnavailableColors = [];
   }
 
+  // Strictly manual pack lookup: only active packs explicitly listing this product.id
+  const initialProductPacks =
+    product.productType !== "pack" && product.id > 0
+      ? await getPacksForProduct(product.id).catch(() => [])
+      : [];
+
   return (
     <>
       <JsonLdScript data={productLd} id={`product-jsonld-${slug}`} />
@@ -261,6 +267,7 @@ export async function renderProductDetailPage(slug: string, allowDraftPreview = 
         initialReviews={initialReviews}
         breadcrumbItems={breadcrumbItems}
         initialUnavailableColors={initialUnavailableColors}
+        initialProductPacks={initialProductPacks}
       />
     </>
   );

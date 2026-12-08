@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { syncOrderToManager } from "@/lib/managerSync";
 import { validatePromoCodeAction } from "@/app/actions/promoActions";
 import { prisma } from "@/lib/prisma";
+import { getPackById, getPackBySlug } from "@/lib/serverPacks";
+import { resolveVariationsPack } from "@/lib/variationsPack";
 import { DEFAULT_SHIPPING_CONFIG, ShippingConfig } from "@/types/shipping";
 import fs from "fs";
 import path from "path";
@@ -35,13 +37,88 @@ export async function POST(request: Request) {
       );
     }
 
+    // Server-side pack resolution: enforce the exact fixed pack price & active status stored by admin
+    const resolvedItems = [];
+    const checkoutPackIds: string[] = [];
+    for (const rawItem of items) {
+      if (rawItem.isPack) {
+        const rawPackId = rawItem.packId ? String(rawItem.packId) : "";
+
+        // Case 1: Product variations pack (configured directly on a product's attributes)
+        if (rawPackId.startsWith("varpack-")) {
+          const prodId = parseInt(rawPackId.replace("varpack-", ""), 10);
+          const dbProd = !isNaN(prodId)
+            ? await prisma.product.findUnique({
+                where: { id: prodId },
+                include: { images: true },
+              })
+            : null;
+
+          const vPack = dbProd ? resolveVariationsPack(dbProd) : null;
+          if (!vPack || !vPack.isAvailable) {
+            return NextResponse.json(
+              { error: `Le pack "${rawItem.name || "sélectionné"}" n'est plus disponible.` },
+              { status: 400 }
+            );
+          }
+
+          checkoutPackIds.push(vPack.packId);
+          resolvedItems.push({
+            ...rawItem,
+            name: vPack.name,
+            slug: vPack.slug,
+            price: vPack.price.toFixed(2),
+            image: vPack.image || rawItem.image,
+            isPack: true,
+            packId: vPack.packId,
+            packComponents: vPack.packComponents,
+          });
+          continue;
+        }
+
+        // Case 2: Standalone multi-product pack from /admin/packs
+        const pack =
+          (rawPackId ? await getPackById(rawPackId) : null) ||
+          (rawItem.slug ? await getPackBySlug(String(rawItem.slug)) : null);
+
+        if (!pack || pack.status !== "active") {
+          return NextResponse.json(
+            { error: `Le pack "${rawItem.name || "sélectionné"}" n'est plus disponible.` },
+            { status: 400 }
+          );
+        }
+
+        checkoutPackIds.push(pack.id);
+        resolvedItems.push({
+          ...rawItem,
+          name: pack.name,
+          slug: pack.slug,
+          price: pack.price.toFixed(2),
+          image: pack.image || rawItem.image,
+          isPack: true,
+          packId: pack.id,
+          packComponents: pack.items.map((it) => ({
+            productId: it.productId,
+            name: it.productName || `Produit #${it.productId}`,
+            quantity: it.quantity,
+            variant: it.variant || null,
+            image: it.productImage,
+            slug: it.productSlug,
+          })),
+        });
+      } else {
+        resolvedItems.push(rawItem);
+      }
+    }
+
     // Server-side verification: prevent checkout if any product or pack component is out of stock (stock === 0)
-    const directProductIds = items
+    const directProductIds = resolvedItems
+      .filter((item: any) => !item.isPack)
       .map((item: any) => item.productId || item.id)
       .filter((id: any) => typeof id === "number" && id > 0);
 
     const packComponentProductIds: number[] = [];
-    items.forEach((item: any) => {
+    resolvedItems.forEach((item: any) => {
       if (item.isPack && Array.isArray(item.packComponents)) {
         item.packComponents.forEach((c: any) => {
           if (typeof c.productId === "number" && c.productId > 0) {
@@ -85,11 +162,11 @@ export async function POST(request: Request) {
     );
 
     // Compute normal items total for promo & shipping thresholds
-    const normalTotal = items
+    const normalTotal = resolvedItems
       .filter((item: any) => item.productId > 0 || item.isPack || (typeof item.id === "number" && item.id > 0))
       .reduce((acc: number, item: any) => acc + parseFloat(item.price) * item.quantity, 0);
 
-    const fullCartTotal = items.reduce(
+    const fullCartTotal = resolvedItems.reduce(
       (acc: number, item: any) => acc + parseFloat(item.price) * item.quantity,
       0
     );
@@ -153,7 +230,7 @@ export async function POST(request: Request) {
 
       const finalTotal = Math.max(0, fullCartTotal - discountAmount + cost);
 
-      const purchasedItems = items.map((item: any, idx: number) => {
+      const purchasedItems = resolvedItems.map((item: any, idx: number) => {
         const optionsText = Object.entries(item.selectedOptions || {})
           .map(([k, v]) => `${k}: ${v}`)
           .join(", ");
@@ -241,7 +318,7 @@ export async function POST(request: Request) {
     }
 
     // Call real Stripe REST API using native fetch
-    const lineItems = items.map((item: any) => {
+    const lineItems = resolvedItems.map((item: any) => {
       const optionsText = Object.entries(item.selectedOptions || {})
         .map(([k, v]) => `${k}: ${v}`)
         .join(", ");
@@ -342,6 +419,9 @@ export async function POST(request: Request) {
     if (appliedPromo) {
       body.append("metadata[promo_code]", appliedPromo.code);
       body.append("metadata[discount_amount]", discountAmount.toFixed(2));
+    }
+    if (checkoutPackIds.length > 0) {
+      body.append("metadata[pack_ids]", Array.from(new Set(checkoutPackIds)).join(",").slice(0, 500));
     }
 
     if (!isPureDonation) {

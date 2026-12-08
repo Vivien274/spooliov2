@@ -218,6 +218,20 @@ export async function getAllPacks(includeInactive = false): Promise<Pack[]> {
   return hydrated.sort((a, b) => a.displayOrder - b.displayOrder);
 }
 
+/**
+ * Returns ONLY active packs that explicitly include `productId` in their manually configured items.
+ * Never performs automatic matching by name, category, or similarity.
+ */
+export async function getPacksForProduct(productId: number): Promise<Pack[]> {
+  if (!Number.isFinite(productId) || productId <= 0) {
+    return [];
+  }
+  const activePacks = await getAllPacks(false);
+  return activePacks.filter((pack) =>
+    Array.isArray(pack.items) && pack.items.some((item) => item.productId === productId)
+  );
+}
+
 export async function getPackBySlug(slug: string): Promise<Pack | null> {
   try {
     const supabase = getSupabaseServerClient();
@@ -270,6 +284,8 @@ export async function savePack(data: Partial<Pack> & { name: string; price: numb
   const slug =
     data.slug ||
     data.name
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "") ||

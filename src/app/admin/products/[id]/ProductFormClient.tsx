@@ -4,7 +4,8 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { Sparkles, FolderTree, Layers, Tag, Check, Camera, Ruler } from "lucide-react";
+import { Sparkles, FolderTree, Layers, Tag, Check, Camera, Ruler, Package } from "lucide-react";
+import type { VariationsPackConfig } from "@/lib/variationsPack";
 import { useAdminTheme } from "../../AdminThemeContext";
 import WysiwygEditor from "@/components/WysiwygEditor";
 import { parseNoiseLevel, formatNoiseLevelText } from "@/lib/sensoryUtils";
@@ -170,6 +171,12 @@ export default function ProductFormClient({ productId, isNew }: Props) {
     },
   });
   const [template, setTemplate] = useState<"standard" | "hero">("standard");
+  const [variationsPack, setVariationsPack] = useState<VariationsPackConfig>({
+    enabled: false,
+    price: 0,
+    attributeName: "",
+    label: "",
+  });
   const [newTag, setNewTag] = useState("");
   const [saved, setSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -354,6 +361,22 @@ export default function ProductFormClient({ productId, isNew }: Props) {
               setTemplate("hero");
             } else {
               setTemplate("standard");
+            }
+
+            // Hydrate variationsPack config
+            const loadedVariationsPack =
+              productAttrs && typeof productAttrs === "object" && !Array.isArray(productAttrs)
+                ? (productAttrs as any).variationsPack
+                : null;
+            if (loadedVariationsPack && typeof loadedVariationsPack === "object") {
+              setVariationsPack({
+                enabled: Boolean(loadedVariationsPack.enabled),
+                price: typeof loadedVariationsPack.price === "number" ? loadedVariationsPack.price : parseFloat(String(loadedVariationsPack.price || "0")) || 0,
+                attributeName: typeof loadedVariationsPack.attributeName === "string" ? loadedVariationsPack.attributeName : "",
+                label: typeof loadedVariationsPack.label === "string" ? loadedVariationsPack.label : "",
+              });
+            } else {
+              setVariationsPack({ enabled: false, price: 0, attributeName: "", label: "" });
             }
 
             const modDate = normalizedProduct.lastModified || 
@@ -837,7 +860,15 @@ export default function ProductFormClient({ productId, isNew }: Props) {
           showOnHome: Boolean(form.showOnHome),
           homeOrder: form.homeOrder !== undefined && form.homeOrder !== null && String(form.homeOrder) !== "" ? Number(form.homeOrder) : null,
           template,
-          technicalSpecs: form.technicalSpecs
+          technicalSpecs: form.technicalSpecs,
+          variationsPack: variationsPack.enabled
+            ? {
+                enabled: true,
+                price: Number(variationsPack.price) || 0,
+                attributeName: variationsPack.attributeName || undefined,
+                label: variationsPack.label?.trim() || undefined,
+              }
+            : { enabled: false, price: Number(variationsPack.price) || 0 },
         }
       };
       const res = await fetch(`/api/products/${targetId}`, {
@@ -2258,6 +2289,160 @@ export default function ProductFormClient({ productId, isNew }: Props) {
                       </div>
                     )}
                   </div>
+
+                  {/* Section 3 : Pack complet de toutes les variations (optionnel, 100% manuel) */}
+                  {(() => {
+                    const eligibleAttrs = (form.attributes?.attributes || []).filter(
+                      (a) => a.name && Array.isArray(a.options) && a.options.filter((o) => o.trim()).length >= 2
+                    );
+                    if (eligibleAttrs.length === 0) return null;
+
+                    const selectedAttr =
+                      eligibleAttrs.find((a) => a.name === variationsPack.attributeName) || eligibleAttrs[0];
+                    const versionsCount = selectedAttr.options.filter((o) => o.trim()).length;
+                    const basePrice = parseFloat(form.price || "0") || 0;
+                    const varPrices = form.attributes?.variationPrices || [];
+                    const totalUnitValue =
+                      Math.round(
+                        selectedAttr.options
+                          .filter((o) => o.trim())
+                          .reduce((acc, opt) => {
+                            const matched = varPrices.find(
+                              (vp) => vp.combination && vp.combination[selectedAttr.name] === opt
+                            );
+                            const p = matched && matched.price ? parseFloat(matched.price) : basePrice;
+                            return acc + (isNaN(p) ? basePrice : p);
+                          }, 0) * 100
+                      ) / 100;
+                    const savings = Math.max(0, Math.round((totalUnitValue - (variationsPack.price || 0)) * 100) / 100);
+                    const fmtEur = (v: number) => `${v.toFixed(2).replace(/\.00$/, "").replace(".", ",")} €`;
+
+                    return (
+                      <div className="mt-2 p-4 rounded-2xl border border-orange-200/80 bg-[#FAF9F6] space-y-3">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-8 h-8 rounded-xl bg-orange-100 border border-orange-200 flex items-center justify-center text-[#FF5500] shrink-0">
+                              <Package className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <h4 className="text-xs font-extrabold text-zinc-950 uppercase tracking-wider">
+                                Pack toutes les variations ({versionsCount} versions)
+                              </h4>
+                              <p className="text-[11px] text-zinc-600">
+                                Proposer au client d&apos;ajouter toutes les variations d&apos;un coup à un prix fixe.
+                              </p>
+                            </div>
+                          </div>
+
+                          <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input
+                              type="checkbox"
+                              checked={variationsPack.enabled}
+                              onChange={(e) => {
+                                const nextEnabled = e.target.checked;
+                                setVariationsPack((prev) => ({
+                                  ...prev,
+                                  enabled: nextEnabled,
+                                  attributeName: prev.attributeName || selectedAttr.name,
+                                  price: prev.price > 0 ? prev.price : Math.max(0, Math.round((totalUnitValue - 2) * 100) / 100),
+                                }));
+                              }}
+                              className="sr-only peer"
+                            />
+                            <div className="w-10 h-5 bg-zinc-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#FF5500]" />
+                          </label>
+                        </div>
+
+                        {variationsPack.enabled && (
+                          <div className="pt-3 border-t border-[#E4E4E0] space-y-3">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                              <div className="space-y-1">
+                                <label className="text-[11px] font-bold text-zinc-700 uppercase tracking-wider">
+                                  Prix fixe du pack (€) *
+                                </label>
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  min="0"
+                                  value={variationsPack.price}
+                                  onChange={(e) => {
+                                    const parsed = parseFloat(e.target.value);
+                                    setVariationsPack((prev) => ({
+                                      ...prev,
+                                      price: isNaN(parsed) ? 0 : parsed,
+                                    }));
+                                  }}
+                                  className="w-full px-3 py-2 text-sm font-mono font-bold rounded-xl bg-white border border-zinc-300 text-zinc-950 focus:outline-none focus:border-[#FF5500]"
+                                />
+                              </div>
+
+                              {eligibleAttrs.length > 1 && (
+                                <div className="space-y-1">
+                                  <label className="text-[11px] font-bold text-zinc-700 uppercase tracking-wider">
+                                    Attribut packagé
+                                  </label>
+                                  <select
+                                    value={selectedAttr.name}
+                                    onChange={(e) =>
+                                      setVariationsPack((prev) => ({
+                                        ...prev,
+                                        attributeName: e.target.value,
+                                      }))
+                                    }
+                                    className="w-full px-3 py-2 text-xs font-semibold rounded-xl bg-white border border-zinc-300 text-zinc-900 focus:outline-none focus:border-[#FF5500]"
+                                  >
+                                    {eligibleAttrs.map((a) => (
+                                      <option key={a.name} value={a.name}>
+                                        {a.name} ({a.options.filter((o) => o.trim()).length} versions)
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+                              )}
+
+                              <div className={`space-y-1 ${eligibleAttrs.length === 1 ? "sm:col-span-2" : ""}`}>
+                                <label className="text-[11px] font-bold text-zinc-700 uppercase tracking-wider">
+                                  Titre affiché (optionnel)
+                                </label>
+                                <input
+                                  type="text"
+                                  value={variationsPack.label || ""}
+                                  onChange={(e) =>
+                                    setVariationsPack((prev) => ({
+                                      ...prev,
+                                      label: e.target.value,
+                                    }))
+                                  }
+                                  placeholder={`Pack complet — les ${versionsCount} versions`}
+                                  className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-zinc-300 text-zinc-900 focus:outline-none focus:border-[#FF5500]"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#E4E4E0] text-xs">
+                              <span className="text-zinc-600">
+                                Cumul à l&apos;unité :{" "}
+                                <strong className="font-mono text-zinc-900">{fmtEur(totalUnitValue)}</strong>
+                                {savings > 0 ? (
+                                  <>
+                                    {" "}→{" "}
+                                    <span className="font-bold text-emerald-700">
+                                      Économie client : {fmtEur(savings)}
+                                    </span>
+                                  </>
+                                ) : (
+                                  <span className="text-amber-600 ml-1.5">(aucune économie)</span>
+                                )}
+                              </span>
+                              <span className="font-mono text-[11px] text-zinc-500">
+                                Bouton : « Ajouter les {versionsCount} versions au panier - {fmtEur(variationsPack.price || 0)} »
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
 

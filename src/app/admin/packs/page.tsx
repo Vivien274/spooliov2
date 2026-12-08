@@ -123,16 +123,17 @@ export default function AdminPacksPage() {
       tagline: "",
       shortDescription: "",
       description: "",
-      price: 15.0,
+      price: 13.0,
       status: "active",
-      category: "noel-2026",
+      category: "pack-produit",
       packagingType: "boite_kraft",
-      packagingNotes: "Boîte kraft Spoolio, sticker offert, carte personnalisée.",
+      packagingNotes: "",
       displayOrder: packs.length + 1,
       image: "",
       gallery: [],
       items: [],
     });
+    setProductSearch("");
     setFormError(null);
     setActiveTab("edit");
     setIsModalOpen(true);
@@ -244,7 +245,6 @@ export default function AdminPacksPage() {
     }
 
     setEditingPack({ ...editingPack, items, image: newImage });
-    setProductSearch("");
   };
 
   const handleUpdateComponentQty = (index: number, newQty: number) => {
@@ -401,10 +401,16 @@ export default function AdminPacksPage() {
             onChange={(e) => setCategoryFilter(e.target.value)}
             className="w-full px-3 py-2 text-xs rounded-xl bg-zinc-50 border border-zinc-200 focus:outline-none focus:border-[#FF5500]"
           >
-            <option value="all">Toutes les opérations</option>
+            <option value="all">Toutes les catégories</option>
             {uniqueCategories.map((c) => (
               <option key={c} value={c}>
-                {c === "noel-2026" ? "Campagne Noël 2026" : c}
+                {c === "noel-2026"
+                  ? "Campagne Noël 2026"
+                  : c === "pack-produit"
+                  ? "Pack Produit / Lot"
+                  : c === "bundles"
+                  ? "Coffret / Bundle"
+                  : c}
               </option>
             ))}
           </select>
@@ -494,7 +500,11 @@ export default function AdminPacksPage() {
                       {/* CATEGORY */}
                       <td className="py-3.5 px-4">
                         <span className="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-zinc-100 text-zinc-700 border border-zinc-200">
-                          {pack.category === "noel-2026" ? "🎄 Noël 2026" : pack.category}
+                          {pack.category === "noel-2026"
+                            ? "🎄 Noël 2026"
+                            : pack.category === "pack-produit"
+                            ? "📦 Pack Produit"
+                            : pack.category}
                         </span>
                       </td>
 
@@ -698,6 +708,8 @@ export default function AdminPacksPage() {
                         onChange={(e) => {
                           const name = e.target.value;
                           const slug = name
+                            .normalize("NFD")
+                            .replace(/[\u0300-\u036f]/g, "")
                             .toLowerCase()
                             .replace(/[^a-z0-9]+/g, "-")
                             .replace(/^-+|-+$/g, "");
@@ -707,7 +719,7 @@ export default function AdminPacksPage() {
                             slug: editingPack.id ? editingPack.slug : slug,
                           });
                         }}
-                        placeholder="Ex: Le kit anti-réunion"
+                        placeholder="Ex: Pack Porte-clés Main — les 5 gestes"
                         className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-300 focus:outline-none focus:border-[#FF5500] focus:ring-1 focus:ring-[#FF5500]"
                       />
                     </div>
@@ -768,22 +780,26 @@ export default function AdminPacksPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
                       <div className="space-y-1">
                         <label className="text-xs font-bold text-zinc-700">
-                          Prix de Vente Pack (€) *
+                          Prix fixe du Pack (€) *
                         </label>
                         <input
                           type="number"
-                          step="0.5"
+                          step="0.01"
                           min="0"
                           required
                           value={editingPack.price ?? 0}
-                          onChange={(e) =>
+                          onChange={(e) => {
+                            const val = parseFloat(e.target.value);
                             setEditingPack({
                               ...editingPack,
-                              price: parseFloat(e.target.value) || 0,
-                            })
-                          }
+                              price: isNaN(val) ? 0 : val,
+                            });
+                          }}
                           className="w-full px-3 py-2 text-sm font-mono font-bold rounded-xl border border-zinc-300 focus:outline-none focus:border-[#FF5500]"
                         />
+                        <p className="text-[10px] text-zinc-500">
+                          Prix saisi manuellement, jamais recalculé automatiquement.
+                        </p>
                       </div>
 
                       <div className="p-2.5 rounded-xl bg-white border border-zinc-200 flex flex-col justify-center">
@@ -827,10 +843,10 @@ export default function AdminPacksPage() {
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <label className="text-xs font-bold text-zinc-900 uppercase tracking-wider">
-                        Composants du Pack ({editingPack.items?.length || 0})
+                        Produits / versions inclus ({editingPack.items?.length || 0})
                       </label>
                       <span className="text-[11px] text-zinc-500">
-                        Composition fixe recommandée pour Noël 2026
+                        Sélection 100 % manuelle — l&apos;encart pack s&apos;affichera uniquement sur ces fiches
                       </span>
                     </div>
 
@@ -842,51 +858,73 @@ export default function AdminPacksPage() {
                         placeholder="Rechercher un produit du catalogue à ajouter au pack..."
                         value={productSearch}
                         onChange={(e) => setProductSearch(e.target.value)}
-                        className="w-full pl-9 pr-3 py-2.5 text-xs rounded-xl bg-white border border-zinc-300 focus:outline-none focus:border-[#FF5500]"
+                        className="w-full pl-9 pr-9 py-2.5 text-xs rounded-xl bg-white border border-zinc-300 focus:outline-none focus:border-[#FF5500]"
                       />
+                      {productSearch.trim().length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setProductSearch("")}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-700 cursor-pointer"
+                          title="Fermer la recherche"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
 
                       {productSearch.trim().length > 0 && (
-                        <div className="absolute top-full left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-white border border-zinc-200 rounded-xl shadow-xl z-20 divide-y divide-zinc-100">
+                        <div className="absolute top-full left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-white border border-zinc-200 rounded-xl shadow-xl z-20 divide-y divide-zinc-100">
                           {catalogProducts
                             .filter(
                               (p) =>
                                 p.name.toLowerCase().includes(productSearch.toLowerCase()) ||
                                 p.slug.toLowerCase().includes(productSearch.toLowerCase())
                             )
-                            .slice(0, 8)
-                            .map((p) => (
-                              <button
-                                key={p.id}
-                                type="button"
-                                onClick={() => handleAddComponent(p)}
-                                className="w-full text-left px-3 py-2 flex items-center justify-between hover:bg-zinc-50 transition-colors cursor-pointer"
-                              >
-                                <div className="flex items-center gap-2.5 min-w-0">
-                                  <div className="w-8 h-8 rounded-lg bg-zinc-100 border border-zinc-200 overflow-hidden relative shrink-0">
-                                    {p.image && (
-                                      <Image
-                                        src={p.image}
-                                        alt=""
-                                        fill
-                                        className="object-cover"
-                                        sizes="32px"
-                                      />
-                                    )}
-                                  </div>
-                                  <div className="min-w-0">
-                                    <div className="font-bold text-xs text-zinc-900 truncate">
-                                      {p.name}
+                            .slice(0, 12)
+                            .map((p) => {
+                              const existingItem = editingPack.items?.find((i) => i.productId === p.id);
+                              return (
+                                <button
+                                  key={p.id}
+                                  type="button"
+                                  onClick={() => handleAddComponent(p)}
+                                  className={`w-full text-left px-3 py-2 flex items-center justify-between transition-colors cursor-pointer ${
+                                    existingItem ? "bg-emerald-50/60 hover:bg-emerald-50" : "hover:bg-zinc-50"
+                                  }`}
+                                >
+                                  <div className="flex items-center gap-2.5 min-w-0">
+                                    <div className="w-8 h-8 rounded-lg bg-zinc-100 border border-zinc-200 overflow-hidden relative shrink-0">
+                                      {p.image && (
+                                        <Image
+                                          src={p.image}
+                                          alt=""
+                                          fill
+                                          className="object-cover"
+                                          sizes="32px"
+                                        />
+                                      )}
                                     </div>
-                                    <div className="text-[10px] font-mono text-zinc-500">
-                                      {p.price} € {p.stock !== undefined ? `• Stock : ${p.stock}` : ""}
+                                    <div className="min-w-0">
+                                      <div className="font-bold text-xs text-zinc-900 truncate">
+                                        {p.name}
+                                      </div>
+                                      <div className="text-[10px] font-mono text-zinc-500">
+                                        {p.price} € {p.stock !== undefined ? `• Stock : ${p.stock}` : ""}
+                                      </div>
                                     </div>
                                   </div>
-                                </div>
-                                <span className="text-xs font-bold text-[#FF5500] shrink-0">
-                                  + Ajouter
-                                </span>
-                              </button>
-                            ))}
+                                  {existingItem ? (
+                                    <span className="text-xs font-bold text-emerald-700 shrink-0 flex items-center gap-1">
+                                      <Check className="w-3.5 h-3.5" />
+                                      Dans le pack (x{existingItem.quantity}) · +1
+                                    </span>
+                                  ) : (
+                                    <span className="text-xs font-bold text-[#FF5500] shrink-0">
+                                      + Ajouter
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })}
                         </div>
                       )}
                     </div>
@@ -1025,15 +1063,21 @@ export default function AdminPacksPage() {
 
                     <div className="space-y-1">
                       <label className="text-xs font-bold text-zinc-700 uppercase tracking-wider">
-                        Catégorie / Opération commerciale
+                        Type / Catégorie de pack
                       </label>
-                      <input
-                        type="text"
-                        value={editingPack.category || "noel-2026"}
+                      <select
+                        value={
+                          ["pack-produit", "bundles", "noel-2026"].includes(editingPack.category || "")
+                            ? editingPack.category
+                            : "pack-produit"
+                        }
                         onChange={(e) => setEditingPack({ ...editingPack, category: e.target.value })}
-                        placeholder="Ex: noel-2026, bundles, decouverte"
                         className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-300 focus:outline-none focus:border-[#FF5500]"
-                      />
+                      >
+                        <option value="pack-produit">Pack Produit / Lot de versions</option>
+                        <option value="bundles">Coffret / Bundle général</option>
+                        <option value="noel-2026">Campagne Noël 2026</option>
+                      </select>
                     </div>
 
                     <div className="sm:col-span-2 space-y-1">
@@ -1091,9 +1135,59 @@ export default function AdminPacksPage() {
                   <div className="p-4 bg-orange-50 border border-orange-200 rounded-2xl flex items-center gap-3">
                     <Info className="w-5 h-5 text-[#FF5500] shrink-0" />
                     <p className="text-xs text-orange-900">
-                      Prévisualisation fidèle de la carte pack telle qu&apos;elle apparaîtra sur <strong>/noel</strong> et dans la boutique.
+                      Prévisualisation de l&apos;encart qui apparaîtra sur la fiche de chaque produit inclus dans ce pack.
                     </p>
                   </div>
+
+                  {/* PREVIEW ENCART FICHE PRODUIT */}
+                  {(() => {
+                    const previewCount = (editingPack.items || []).reduce((acc, it) => acc + (it.quantity || 1), 0);
+                    const fmt = (n: number) => n.toFixed(2).replace(/\.00$/, "").replace(".", ",") + " €";
+                    return (
+                      <div className="max-w-lg mx-auto bg-[#FAF9F6] rounded-2xl border border-[#E4E4E0] p-5 space-y-3.5 shadow-2xs">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-100 text-[#FF5500] border border-orange-200">
+                                Pack · {previewCount} {previewCount > 1 ? "objets" : "objet"}
+                              </span>
+                              {editingStats.savings > 0 && (
+                                <span className="inline-flex items-center text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                  Économise {fmt(editingStats.savings)}
+                                </span>
+                              )}
+                            </div>
+                            <h4 className="text-base font-extrabold text-zinc-950 leading-snug">
+                              {editingPack.name || "Nom du pack"}
+                            </h4>
+                            <p className="text-xs font-semibold text-zinc-600">
+                              {editingStats.savings > 0
+                                ? `Les ${previewCount} ${previewCount > 1 ? "objets" : "objet"} à ${fmt(editingPack.price || 0)} au lieu de ${fmt(editingStats.totalValue)}`
+                                : `Les ${previewCount} ${previewCount > 1 ? "objets" : "objet"} à ${fmt(editingPack.price || 0)}`}
+                            </p>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <div className="text-xl font-black font-mono text-zinc-950">
+                              {fmt(editingPack.price || 0)}
+                            </div>
+                            {editingStats.totalValue > (editingPack.price || 0) && (
+                              <div className="text-xs font-mono text-zinc-400 line-through">
+                                {fmt(editingStats.totalValue)}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled
+                          className="w-full py-2.5 px-4 rounded-xl font-extrabold text-xs bg-zinc-950 text-white opacity-90 cursor-not-allowed"
+                        >
+                          Ajouter les {previewCount} {previewCount > 1 ? "versions" : "version"} au panier - {fmt(editingPack.price || 0)}
+                        </button>
+                      </div>
+                    );
+                  })()}
 
                   <div className="max-w-md mx-auto bg-white rounded-3xl border border-[#E4E4E0] overflow-hidden shadow-sm p-5 space-y-4">
                     <div className="relative aspect-4/3 rounded-2xl overflow-hidden bg-zinc-100 border border-zinc-200">

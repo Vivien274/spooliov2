@@ -4,6 +4,8 @@ import { useEffect, useState, useRef, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Product } from "@/components/ProductCard";
+import { Pack } from "@/types/packs";
+import { resolveVariationsPack, ResolvedVariationsPack } from "@/lib/variationsPack";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import EnjeuBanner from "@/components/EnjeuBanner";
@@ -12,7 +14,7 @@ import { useCart } from "@/context/CartContext";
 import { parseNoiseLevel, formatNoiseLevelText } from "@/lib/sensoryUtils";
 import cartIconData from "@/components/shopping bag.json";
 import HandmadeProductView from "@/components/HandmadeProductView";
-import { Camera, Ruler, Mail, HelpCircle, X, ArrowLeft, ArrowRight, Minus, Plus, MapPin, Leaf, Gift, Truck, ShieldCheck } from "lucide-react";
+import { Camera, Ruler, Mail, HelpCircle, X, ArrowLeft, ArrowRight, Minus, Plus, MapPin, Leaf, Gift, Truck, ShieldCheck, Package, Check } from "lucide-react";
 
 interface ProductDetailClientProps {
   slug: string;
@@ -22,6 +24,7 @@ interface ProductDetailClientProps {
   initialReviews?: any[];
   breadcrumbItems?: { name: string; url: string }[];
   initialUnavailableColors?: string[];
+  initialProductPacks?: Pack[];
 }
 
 import {
@@ -42,10 +45,12 @@ export default function ProductDetailClient({
   initialReviews = [],
   breadcrumbItems = [],
   initialUnavailableColors = [],
+  initialProductPacks = [],
 }: ProductDetailClientProps) {
   const { locale, t } = useTranslation();
   const { addToCart } = useCart();
   const [product, setProduct] = useState<Product | null>(initialProduct);
+  const [addedPackId, setAddedPackId] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(!initialProduct);
   const [error, setError] = useState<string | null>(null);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
@@ -825,11 +830,11 @@ export default function ProductDetailClient({
 
     addToCart({
       productId: product.id,
-      name: isPack ? `PACK — ${product.name}` : product.name,
+      name: isPack ? product.name : product.name,
       slug: product.slug,
-      price: currentPrice,
+      price: currentPrice.toString(),
       selectedOptions: selectedOptions,
-      image: product.images[0]?.src || "",
+      image: product.images?.[0]?.src || "/images/hero_background.jpg",
       isPack: Boolean(isPack),
       packId: pack?.id || (isPack ? product.slug : undefined),
       packComponents: isPack && pack?.items ? pack.items.map((it: any) => ({
@@ -843,6 +848,60 @@ export default function ProductDetailClient({
     }, quantity);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 2000);
+  };
+
+  const handleAddPackOfferToCart = (pack: Pack) => {
+    if (pack.isAvailable === false) return;
+    addToCart(
+      {
+        productId: -2000 - (pack.displayOrder || 1),
+        name: pack.name,
+        slug: pack.slug,
+        price: pack.price.toFixed(2),
+        selectedOptions: {},
+        image: pack.image || product?.images?.[0]?.src || "/images/hero_background.jpg",
+        isPack: true,
+        packId: pack.id,
+        packComponents: pack.items.map((it) => ({
+          productId: it.productId,
+          name: it.productName || `Produit #${it.productId}`,
+          quantity: it.quantity,
+          variant: it.variant || null,
+          image: it.productImage,
+          slug: it.productSlug,
+        })),
+      },
+      1,
+      true
+    );
+    setAddedPackId(pack.id);
+    setTimeout(() => setAddedPackId(null), 2200);
+  };
+
+  const handleAddVariationsPackToCart = (vPack: ResolvedVariationsPack) => {
+    if (!vPack.isAvailable) return;
+    addToCart(
+      {
+        productId: -3000 - vPack.productId,
+        name: vPack.name,
+        slug: vPack.slug,
+        price: vPack.price.toFixed(2),
+        selectedOptions: {},
+        image: vPack.image || product?.images?.[0]?.src || "/images/hero_background.jpg",
+        isPack: true,
+        packId: vPack.packId,
+        packComponents: vPack.packComponents,
+      },
+      1,
+      true
+    );
+    setAddedPackId(vPack.packId);
+    setTimeout(() => setAddedPackId(null), 2200);
+  };
+
+  const formatEuroCompact = (amount: number) => {
+    const fixed = (Math.round(amount * 100) / 100).toFixed(2);
+    return `${fixed.replace(/\.00$/, "").replace(".", ",")} €`;
   };
 
   const rawProductAttrs = useMemo(() => {
@@ -2047,20 +2106,7 @@ export default function ProductDetailClient({
         </button>
       ) : (
         <button
-          onClick={() => {
-            if (!product) return;
-            addToCart({
-              productId: product.id,
-              name: product.name,
-              slug: product.slug,
-              price: currentPrice.toString(),
-              selectedOptions,
-              image: product.images?.[0]?.src || "/images/hero_background.jpg",
-            }, quantity);
-
-            setIsAdded(true);
-            setTimeout(() => setIsAdded(false), 2000);
-          }}
+          onClick={handleAddToCartClick}
           onMouseEnter={() => setIsButtonHovered(true)}
           onMouseLeave={() => setIsButtonHovered(false)}
           className={`flex-1 h-14 flex items-center justify-center gap-2 text-sm font-be-vietnam font-extrabold rounded-xl border-2 border-[#0D0D0D] transition-all duration-150 cursor-pointer text-center no-invert group ${
@@ -2084,6 +2130,214 @@ export default function ProductDetailClient({
       )}
     </div>
   );
+
+  const renderProductPacksOffer = () => {
+    const isCurrentPackPage = rawProductAttrs?.isPack || product?.productType === "pack";
+    if (isCurrentPackPage || !product) {
+      return null;
+    }
+
+    const variationsPack = resolveVariationsPack(product);
+    const hasManualPacks = initialProductPacks && initialProductPacks.length > 0;
+    if (!variationsPack && !hasManualPacks) {
+      return null;
+    }
+
+    return (
+      <div className="space-y-4 my-6 font-sans">
+        {/* Pack toutes les variations (configuré directement sur la fiche produit) */}
+        {variationsPack && (() => {
+          const isPackJustAdded = addedPackId === variationsPack.packId;
+          const isPackUnavailable = !variationsPack.isAvailable;
+
+          return (
+            <div
+              key={variationsPack.packId}
+              className="rounded-2xl bg-[#FAF9F6] border border-[#E4E4E0] p-4 sm:p-5 shadow-2xs space-y-3.5"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-100 text-[#FF5500] border border-orange-200/80">
+                      <Package className="w-3 h-3" />
+                      Pack · {variationsPack.count} versions
+                    </span>
+                    {variationsPack.savingsAmount > 0 && (
+                      <span className="inline-flex items-center text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Économise {formatEuroCompact(variationsPack.savingsAmount)}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="text-base font-extrabold text-zinc-950 leading-snug">
+                    {variationsPack.name}
+                  </h3>
+                  <p className="text-xs font-semibold text-zinc-600">
+                    {variationsPack.savingsAmount > 0 && variationsPack.totalUnitValue > variationsPack.price ? (
+                      <>
+                        Les {variationsPack.count} versions à{" "}
+                        <span className="text-zinc-950 font-bold">
+                          {formatEuroCompact(variationsPack.price)}
+                        </span>{" "}
+                        au lieu de{" "}
+                        <span className="line-through text-zinc-400">
+                          {formatEuroCompact(variationsPack.totalUnitValue)}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        Les {variationsPack.count} versions à{" "}
+                        <span className="text-zinc-950 font-bold">
+                          {formatEuroCompact(variationsPack.price)}
+                        </span>
+                      </>
+                    )}
+                  </p>
+                </div>
+
+                <div className="text-right shrink-0">
+                  <div className="text-xl font-black font-mono text-zinc-950 leading-none">
+                    {formatEuroCompact(variationsPack.price)}
+                  </div>
+                  {variationsPack.savingsAmount > 0 && variationsPack.totalUnitValue > variationsPack.price && (
+                    <div className="text-xs font-mono text-zinc-400 line-through mt-1">
+                      {formatEuroCompact(variationsPack.totalUnitValue)}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={isPackUnavailable}
+                onClick={() => handleAddVariationsPackToCart(variationsPack)}
+                className={`w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 ${
+                  isPackUnavailable
+                    ? "bg-zinc-200 text-zinc-500 cursor-not-allowed"
+                    : isPackJustAdded
+                    ? "bg-[#37F785] text-[#0D0D0D] border-2 border-[#0D0D0D] cursor-pointer"
+                    : "bg-zinc-950 hover:bg-[#FF5500] text-white border-2 border-zinc-950 hover:border-[#FF5500] cursor-pointer shadow-2xs"
+                }`}
+              >
+                {isPackUnavailable ? (
+                  <span>Pack temporairement indisponible</span>
+                ) : isPackJustAdded ? (
+                  <>
+                    <Check className="w-4 h-4 stroke-[3]" />
+                    <span>Pack ajouté au panier</span>
+                  </>
+                ) : (
+                  <>
+                    <Package className="w-4 h-4" />
+                    <span>
+                      Ajouter les {variationsPack.count} versions au panier - {formatEuroCompact(variationsPack.price)}
+                    </span>
+                  </>
+                )}
+              </button>
+            </div>
+          );
+        })()}
+
+        {/* Packs multi-produits éventuels */}
+        {(initialProductPacks || []).map((pack) => {
+          const totalItemsCount = pack.items.reduce((acc, it) => acc + (it.quantity || 1), 0);
+          const totalComponentsValue = pack.totalComponentsValue || 0;
+          const savingsAmount = pack.savingsAmount || 0;
+          const isPackJustAdded = addedPackId === pack.id;
+          const isPackUnavailable = pack.isAvailable === false;
+
+          return (
+            <div
+              key={pack.id}
+              className="rounded-2xl bg-[#FAF9F6] border border-[#E4E4E0] p-4 sm:p-5 shadow-2xs space-y-3.5"
+            >
+              {/* Header: Name + Savings + Price */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-100 text-[#FF5500] border border-orange-200/80">
+                      <Package className="w-3 h-3" />
+                      Pack · {totalItemsCount} {totalItemsCount > 1 ? "objets" : "objet"}
+                    </span>
+                    {savingsAmount > 0 && (
+                      <span className="inline-flex items-center text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Économise {formatEuroCompact(savingsAmount)}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="text-base font-extrabold text-zinc-950 leading-snug">
+                    {pack.name}
+                  </h3>
+                  <p className="text-xs font-semibold text-zinc-600">
+                    {savingsAmount > 0 && totalComponentsValue > pack.price ? (
+                      <>
+                        Les {totalItemsCount} {totalItemsCount > 1 ? "objets" : "objet"} à{" "}
+                        <span className="text-zinc-950 font-bold">
+                          {formatEuroCompact(pack.price)}
+                        </span>{" "}
+                        au lieu de{" "}
+                        <span className="line-through text-zinc-400">
+                          {formatEuroCompact(totalComponentsValue)}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        Les {totalItemsCount} {totalItemsCount > 1 ? "objets" : "objet"} à{" "}
+                        <span className="text-zinc-950 font-bold">
+                          {formatEuroCompact(pack.price)}
+                        </span>
+                      </>
+                    )}
+                  </p>
+                </div>
+
+                <div className="text-right shrink-0">
+                  <div className="text-xl font-black font-mono text-zinc-950 leading-none">
+                    {formatEuroCompact(pack.price)}
+                  </div>
+                  {savingsAmount > 0 && totalComponentsValue > pack.price && (
+                    <div className="text-xs font-mono text-zinc-400 line-through mt-1">
+                      {formatEuroCompact(totalComponentsValue)}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* CTA */}
+              <button
+                type="button"
+                disabled={isPackUnavailable}
+                onClick={() => handleAddPackOfferToCart(pack)}
+                className={`w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 ${
+                  isPackUnavailable
+                    ? "bg-zinc-200 text-zinc-500 cursor-not-allowed"
+                    : isPackJustAdded
+                    ? "bg-[#37F785] text-[#0D0D0D] border-2 border-[#0D0D0D] cursor-pointer"
+                    : "bg-zinc-950 hover:bg-[#FF5500] text-white border-2 border-zinc-950 hover:border-[#FF5500] cursor-pointer shadow-2xs"
+                }`}
+              >
+                {isPackUnavailable ? (
+                  <span>Pack temporairement indisponible</span>
+                ) : isPackJustAdded ? (
+                  <>
+                    <Check className="w-4 h-4 stroke-[3]" />
+                    <span>Pack ajouté au panier</span>
+                  </>
+                ) : (
+                  <>
+                    <Package className="w-4 h-4" />
+                    <span>
+                      Ajouter les {totalItemsCount} {totalItemsCount > 1 ? "versions" : "version"} au panier - {formatEuroCompact(pack.price)}
+                    </span>
+                  </>
+                )}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
 
   const renderSensoryCompassCard = (isEmbeddedInAccordion = false) => {
     if (!Boolean((product as any).show_in_sensory_compass || (product as any).showInSensoryCompass)) return null;
@@ -2466,6 +2720,7 @@ export default function ProductDetailClient({
               {renderDynamicOptions()}
               {renderPackComponentsBlock()}
               {renderAddToCartCta()}
+              {renderProductPacksOffer()}
               {renderReassuranceBadges(true)}
             </div>
 
@@ -2640,6 +2895,7 @@ export default function ProductDetailClient({
               <div className="mb-6">
                 {renderAddToCartCta()}
               </div>
+              {renderProductPacksOffer()}
               {renderSensoryCompassCard()}
               {renderReassuranceBadges(false)}
             </div>
