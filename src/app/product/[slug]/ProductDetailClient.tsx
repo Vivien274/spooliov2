@@ -1374,7 +1374,7 @@ export default function ProductDetailClient({
   );
 
   const renderTitleAndPrice = (isHero: boolean) => (
-    <div className="flex flex-col gap-3 pb-4 sm:pb-6 border-b border-[#E4E4E0] font-be-vietnam">
+    <div className="flex flex-col gap-3 pb-4 font-be-vietnam">
       <div className={`flex flex-col ${isHero ? "sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-4" : "gap-3"}`}>
         <div className="flex flex-col gap-2">
           {Array.isArray(product.categories) && product.categories.length > 0 && (
@@ -3192,7 +3192,7 @@ export default function ProductDetailClient({
               {renderTitleAndPrice(false)}
               {renderNoiseGauge()}
               <div
-                className="text-gray-400 text-sm leading-relaxed mb-8 border-b border-spoolio-border/40 pb-6 font-sans"
+                className="text-gray-400 text-sm leading-relaxed mb-6 font-sans"
                 dangerouslySetInnerHTML={{ __html: displayShortDesc || "<p>Aucune description disponible pour ce produit.</p>" }}
               />
               {renderDynamicOptions()}

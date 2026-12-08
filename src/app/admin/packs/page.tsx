@@ -455,7 +455,7 @@ export default function AdminPacksPage() {
                 {filteredPacks.map((pack) => {
                   const hasStockWarning = pack.items.some((it) => {
                     const prod = catalogProducts.find((p) => p.id === it.productId);
-                    return prod && typeof prod.stock === "number" && prod.stock <= 0;
+                    return prod && typeof prod.stock === "number" && (prod.stock === 0 || prod.stock === -2);
                   });
 
                   return (
@@ -908,7 +908,16 @@ export default function AdminPacksPage() {
                                         {p.name}
                                       </div>
                                       <div className="text-[10px] font-mono text-zinc-500">
-                                        {p.price} € {p.stock !== undefined ? `• Stock : ${p.stock}` : ""}
+                                        {p.price} €{" "}
+                                        {p.stock === -1
+                                          ? "• À la demande"
+                                          : p.stock === 0
+                                          ? "• Rupture"
+                                          : p.stock === -2
+                                          ? "• Indisponible"
+                                          : p.stock !== undefined
+                                          ? `• Stock : ${p.stock}`
+                                          : ""}
                                       </div>
                                     </div>
                                   </div>
@@ -938,7 +947,7 @@ export default function AdminPacksPage() {
                       <div className="space-y-2">
                         {editingPack.items.map((item, idx) => {
                           const prod = catalogProducts.find((p) => p.id === item.productId);
-                          const isOutOfStock = prod && typeof prod.stock === "number" && prod.stock <= 0;
+                          const isOutOfStock = prod && typeof prod.stock === "number" && (prod.stock === 0 || prod.stock === -2);
 
                           return (
                             <div
@@ -967,7 +976,7 @@ export default function AdminPacksPage() {
                                     <span>Prix unitaire : {prod ? prod.price : item.productPrice} €</span>
                                     {isOutOfStock && (
                                       <span className="text-rose-600 font-bold">
-                                        ⚠️ Rupture de stock ({prod?.stock})
+                                        {prod?.stock === -2 ? "⚠️ Indisponible" : "⚠️ Rupture de stock (0)"}
                                       </span>
                                     )}
                                   </div>

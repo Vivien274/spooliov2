@@ -158,14 +158,16 @@ export async function hydratePack(pack: Pack, allProducts?: Product[]): Promise<
 
     totalValue += itemPrice * itemQty;
 
-    // Availability check
+    // Availability check (stock === -1 means unlimited / print-on-demand)
     if (prod) {
-      if (typeof prod.stock === "number" && prod.stock >= 0) {
+      if (prod.stock === -2) {
+        allComponentsAvailable = false;
+      } else if (typeof prod.stock === "number" && prod.stock >= 0) {
         const componentCanMake = Math.floor(prod.stock / itemQty);
         if (componentCanMake < minPackStock) {
           minPackStock = componentCanMake;
         }
-        if (prod.stock <= 0) {
+        if (prod.stock === 0) {
           allComponentsAvailable = false;
         }
       }
