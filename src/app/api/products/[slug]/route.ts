@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import fs from 'fs';
 import path from 'path';
 import { invalidateProductsCache } from '../route';
-import { invalidateServerProductsCache, fetchProjectedProductImagesMap } from '@/lib/serverProducts';
+import { invalidateServerProductsCache, fetchProjectedProductImagesMap, sanitizeProductImageAlt } from '@/lib/serverProducts';
 import { isPreprodEnv } from '@/lib/env';
 
 import { revalidatePath } from 'next/cache';
@@ -31,8 +31,8 @@ function mapProduct(p: any) {
   const images = rawImages.map((img: any, idx: number) => ({
     id: img.id || idx,
     src: img.src || img.sourceUrl || img.source_url || "/images/figma_keychains.jpg",
-    name: decodeHtml(img.name || p.name),
-    alt: img.alt || p.name
+    name: sanitizeProductImageAlt(img.name, p.name),
+    alt: sanitizeProductImageAlt(img.alt, p.name)
   }));
 
   let tagsList: string[] = [];

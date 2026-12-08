@@ -77,13 +77,35 @@ export function slimProductForGrid(p: Product): Product {
   };
 }
 
+export function sanitizeProductImageAlt(
+  rawAlt: string | null | undefined,
+  productName: string
+): string {
+  const cleanProductName = decodeHtml(productName || "").trim();
+  const candidate = decodeHtml(rawAlt || "").trim();
+  if (!candidate) return cleanProductName;
+
+  // Detect raw camera / WooCommerce / upload filenames (e.g. "DSC3566 Spoolio Kit Festival 71",
+  // "Spoolio SupportSmartphonearticule industriel 9", "IMG_1234", "upload_1793...", "-scaled.webp")
+  const looksLikeFilename =
+    /\.(jpe?g|png|webp|gif|avif|heic)$/i.test(candidate) ||
+    /^(dsc|img|pxl|vid|mvimg|upload|screenshot|capture|whatsapp)[-_ ]?\d+/i.test(candidate) ||
+    /^spoolio[-_ ]+[a-z0-9]+/i.test(candidate) ||
+    /[_-]scaled\b/i.test(candidate) ||
+    /[a-z][A-Z][a-z]/.test(candidate) ||
+    /\s+\d{1,3}$/.test(candidate);
+
+  return looksLikeFilename ? cleanProductName : candidate;
+}
+
 export function mapRawProduct(p: any): Product {
   const rawImages = p.images || [];
+  const cleanProductName = decodeHtml(p.name || "");
   const images = rawImages.map((img: any, idx: number) => ({
     id: img.id || idx,
     src: resolveProductImageSrc(img),
-    name: decodeHtml(img.name || p.name),
-    alt: img.alt || p.name,
+    name: sanitizeProductImageAlt(img.name, cleanProductName),
+    alt: sanitizeProductImageAlt(img.alt, cleanProductName),
   }));
 
   let tagsList: string[] = [];

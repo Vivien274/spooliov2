@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { computeSeoScore } from '@/lib/seoUtils';
 import { isPreprodEnv } from '@/lib/env';
-import { resolveProductImageSrc, fetchProjectedProductImagesMap } from '@/lib/serverProducts';
+import { resolveProductImageSrc, fetchProjectedProductImagesMap, sanitizeProductImageAlt } from '@/lib/serverProducts';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,8 +43,8 @@ function mapProduct(p: any, viewCountMap: Record<string, number> = {}, isCompact
   const images = rawImages.map((img: any, idx: number) => ({
     id: img.id || idx,
     src: resolveProductImageSrc(img),
-    name: decodeHtml(img.name || p.name),
-    alt: img.alt || p.name
+    name: sanitizeProductImageAlt(img.name, p.name),
+    alt: sanitizeProductImageAlt(img.alt, p.name)
   }));
 
   let tagsList: string[] = [];

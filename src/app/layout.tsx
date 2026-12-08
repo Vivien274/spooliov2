@@ -132,22 +132,22 @@ export const metadata: Metadata = {
   alternates: {
     canonical: BUSINESS_CONFIG.siteUrl,
   },
-  title: "Fidgets Sensoriels & Objets 3D Biosourcés | Spoolio",
+  title: "Art toys & objets déco cools à collectionner | Spoolio",
   description:
-    "Boutique française de fidgets sensoriels, accessoires et objets imprimés en 3D à Comines en PLA biosourcé. Fabrication artisanale à la commande.",
+    "Art toys, fidgets et curiosités cools à collectionner, offrir ou exposer. Des objets tactiles et déco fabriqués en petites séries en France.",
   keywords: [
     "Spoolio",
+    "art toys",
+    "déco pop",
+    "objets à collectionner",
     "fidgets sensoriels",
-    "impression 3D France",
-    "porte-clés personnalisés",
-    "PLA biosourcé",
-    "objets 3D Comines",
-    "atelier impression 3D",
+    "objet sensoriel",
+    "atelier Comines",
   ],
   openGraph: {
-    title: "Fidgets Sensoriels & Objets 3D Biosourcés | Spoolio",
+    title: "Art toys & objets déco cools à collectionner | Spoolio",
     description:
-      "Boutique française de fidgets sensoriels, accessoires et objets imprimés en 3D à Comines en PLA biosourcé. Fabrication artisanale à la commande.",
+      "Art toys, fidgets et curiosités cools à collectionner, offrir ou exposer. Des objets tactiles et déco fabriqués en petites séries en France.",
     url: BUSINESS_CONFIG.siteUrl,
     siteName: "Spoolio",
     locale: "fr_FR",
@@ -157,15 +157,15 @@ export const metadata: Metadata = {
         url: `${BUSINESS_CONFIG.siteUrl}/images/imported/Spoolio_Kit-Festival-16-scaled.webp`,
         width: 1200,
         height: 630,
-        alt: "Spoolio - Fidgets Sensoriels & Objets 3D Biosourcés",
+        alt: "Spoolio - Art toys, déco pop et objets à collectionner",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Fidgets Sensoriels & Objets 3D Biosourcés | Spoolio",
+    title: "Art toys & objets déco cools à collectionner | Spoolio",
     description:
-      "Boutique française de fidgets sensoriels, accessoires et objets imprimés en 3D à Comines en PLA biosourcé. Fabrication artisanale à la commande.",
+      "Art toys, fidgets et curiosités cools à collectionner, offrir ou exposer. Des objets tactiles et déco fabriqués en petites séries en France.",
     images: [`${BUSINESS_CONFIG.siteUrl}/images/imported/Spoolio_Kit-Festival-16-scaled.webp`],
   },
   robots: {

@@ -74,7 +74,7 @@ export default function HomeSelectionGrid({ products }: HomeSelectionGridProps) 
               <div className="relative aspect-square w-full bg-[#FAF9F6] overflow-hidden border-b border-[#E4E4E0]">
                 <Image
                   src={imgSrc}
-                  alt={product.images?.[0]?.alt || product.name}
+                  alt={product.name}
                   fill
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
                   className="object-cover object-center group-hover:scale-[1.03] transition-transform duration-300 ease-out"

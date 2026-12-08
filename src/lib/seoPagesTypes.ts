@@ -8,9 +8,9 @@ export interface PageSeoConfig {
 
 export const DEFAULT_PAGES_SEO: Record<string, PageSeoConfig> = {
   home: {
-    title: "Spoolio | Art Toys, Objets Tactiles & Curiosités en Impression 3D",
-    description: "Objets design, art toys et curiosités tactiles fabriqués en petites séries dans notre atelier de Comines. Matière biosourcée & finitions soignées.",
-    keywords: "art toys 3d, objets tactiles, impression 3d france, spoolio, comines, clickers mecaniques",
+    title: "Art toys & objets déco cools à collectionner | Spoolio",
+    description: "Art toys, fidgets et curiosités cools à collectionner, offrir ou exposer. Des objets tactiles et déco fabriqués en petites séries en France.",
+    keywords: "art toy, déco pop, objets à collectionner, fidget, objet sensoriel, spoolio, comines",
     ogImage: "/images/seo-default-spoolio.png",
     noIndex: false
   },
