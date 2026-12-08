@@ -14,7 +14,7 @@ import { useCart } from "@/context/CartContext";
 import { parseNoiseLevel, formatNoiseLevelText } from "@/lib/sensoryUtils";
 import cartIconData from "@/components/shopping bag.json";
 import HandmadeProductView from "@/components/HandmadeProductView";
-import { Camera, Ruler, Mail, HelpCircle, X, ArrowLeft, ArrowRight, Minus, Plus, MapPin, Leaf, Gift, Truck, ShieldCheck, Package, Check } from "lucide-react";
+import { Camera, Ruler, Mail, HelpCircle, X, ArrowLeft, ArrowRight, Minus, Plus, MapPin, Leaf, Gift, Truck, ShieldCheck, Package, Check, Maximize2, ArrowDown } from "lucide-react";
 
 interface ProductDetailClientProps {
   slug: string;
@@ -2642,8 +2642,224 @@ export default function ProductDetailClient({
       {/* Sticky Header */}
       <Header />
 
+      {/* ================================================================= */}
+      {/* FULL-BLEED EDITORIAL HERO HEADER (mode Grand Format / Hero XXL)   */}
+      {/* ================================================================= */}
+      {isHeroLayout && (() => {
+        const heroImages = product.images && product.images.length > 0
+          ? product.images
+          : [{ id: 0, src: "/images/hero_background.jpg", name: displayName, alt: displayName }];
+        const activeMedia = heroImages[activeImageIndex] || heroImages[0];
+        const isHeroVideo = activeMedia?.src ? isVideoMedia(activeMedia.src) : false;
+        const isHeroYT = activeMedia?.src ? isYouTubeUrl(activeMedia.src) : false;
+        const plainShortDesc = (displayShortDesc || "")
+          .replace(/<[^>]+>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        const heroBreadcrumbs =
+          breadcrumbItems && breadcrumbItems.length > 0
+            ? breadcrumbItems
+            : [
+                { name: "Accueil", url: "/" },
+                { name: "Boutique", url: "/boutique" },
+                ...(Array.isArray(product.categories) && product.categories.length > 0
+                  ? [{ name: product.categories[0].name, url: "/boutique" }]
+                  : []),
+                { name: product.name, url: `/product/${slug}` },
+              ];
+        const numericPrice = parseFloat(String(currentPrice || "0").replace(",", "."));
+        const formattedHeroPrice = isNaN(numericPrice)
+          ? `${currentPrice} €`
+          : `${numericPrice.toFixed(2).replace(".", ",")} €`;
+        const numericRegular = product.regular_price
+          ? parseFloat(String(product.regular_price).replace(",", "."))
+          : NaN;
+        const showHeroStrike =
+          !isNaN(numericRegular) && !isNaN(numericPrice) && numericRegular > numericPrice;
+
+        return (
+          <section className="relative w-full h-[68vh] sm:h-[76vh] lg:h-[82vh] min-h-[480px] max-h-[820px] overflow-hidden bg-zinc-950 select-none no-invert">
+            {/* Full-Bleed Media */}
+            {isHeroVideo ? (
+              <div className="absolute inset-0">
+                {isHeroYT ? (
+                  <iframe
+                    src={getYouTubeEmbedUrl(activeMedia.src) || ""}
+                    title={displayName}
+                    className="w-full h-full object-cover pointer-events-none scale-125"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  />
+                ) : (
+                  <video
+                    src={activeMedia.src}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="w-full h-full object-cover object-center"
+                  />
+                )}
+              </div>
+            ) : (
+              <div
+                onClick={() => setIsLightboxOpen(true)}
+                className="absolute inset-0 cursor-zoom-in group/hero"
+              >
+                <Image
+                  src={activeMedia.src}
+                  alt={activeMedia.alt || displayName}
+                  fill
+                  priority
+                  sizes="100vw"
+                  className="object-cover object-center group-hover/hero:scale-[1.015] transition-transform duration-700 ease-out"
+                />
+              </div>
+            )}
+
+            {/* Top Vignette for Header contrast */}
+            <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/75 via-black/35 to-transparent pointer-events-none" />
+            {/* Bottom Gradient for Editorial Title legibility */}
+            <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/85 via-black/45 to-transparent pointer-events-none" />
+
+            {/* Top Floating Bar: Breadcrumb + Fullscreen Zoom */}
+            <div className="absolute top-20 sm:top-24 inset-x-0 px-4 sm:px-8 z-20 flex items-center justify-between gap-3 pointer-events-auto">
+              <nav
+                aria-label="Fil d'Ariane"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[11px] sm:text-xs font-semibold text-white overflow-x-auto scrollbar-none whitespace-nowrap max-w-[75vw]"
+              >
+                {heroBreadcrumbs.map((item, idx) => {
+                  const isLast = idx === heroBreadcrumbs.length - 1;
+                  return (
+                    <span key={`${item.url}-${idx}`} className="flex items-center gap-1.5 shrink-0">
+                      {idx > 0 && <span className="text-white/40">/</span>}
+                      {isLast ? (
+                        <span className="text-[#FF5500] font-bold max-w-[140px] sm:max-w-[260px] truncate">
+                          {item.name}
+                        </span>
+                      ) : (
+                        <Link href={item.url} className="text-white/80 hover:text-white transition-colors">
+                          {item.name}
+                        </Link>
+                      )}
+                    </span>
+                  );
+                })}
+              </nav>
+
+              <button
+                type="button"
+                onClick={() => setIsLightboxOpen(true)}
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/55 hover:bg-[#FF5500] backdrop-blur-md border border-white/15 text-xs font-bold text-white transition-all cursor-pointer shrink-0"
+                title="Agrandir en plein écran"
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Plein écran</span>
+              </button>
+            </div>
+
+            {/* Side Gallery Arrows (if multiple images) */}
+            {heroImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveImageIndex((prev) => (prev > 0 ? prev - 1 : heroImages.length - 1));
+                  }}
+                  aria-label="Photo précédente"
+                  className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/45 hover:bg-black/75 border border-white/15 backdrop-blur-md text-white flex items-center justify-center transition-all cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveImageIndex((prev) => (prev < heroImages.length - 1 ? prev + 1 : 0));
+                  }}
+                  aria-label="Photo suivante"
+                  className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/45 hover:bg-black/75 border border-white/15 backdrop-blur-md text-white flex items-center justify-center transition-all cursor-pointer"
+                >
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </>
+            )}
+
+            {/* Bottom Editorial Overlay */}
+            <div className="absolute inset-x-0 bottom-0 z-20 px-4 sm:px-8 lg:px-12 pb-7 sm:pb-11 max-w-7xl mx-auto flex flex-col justify-end">
+              {heroImages.length > 1 && (
+                <div className="mb-3 inline-flex items-center gap-1.5 text-[11px] font-mono text-white/75">
+                  <span>{activeImageIndex + 1} / {heroImages.length}</span>
+                </div>
+              )}
+
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.06] mb-3 max-w-4xl">
+                {displayName}
+              </h1>
+
+              {plainShortDesc && (
+                <p className="text-sm sm:text-base text-zinc-200 font-normal max-w-2xl leading-relaxed mb-5 line-clamp-2">
+                  {plainShortDesc}
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/15">
+                <div className="flex items-baseline gap-3">
+                  <span className={`text-2xl sm:text-4xl font-black tracking-tight ${isOutOfStock ? "text-zinc-400 line-through" : "text-white"}`}>
+                    {formattedHeroPrice}
+                  </span>
+                  {showHeroStrike && (
+                    <span className="text-base sm:text-lg text-white/50 line-through font-medium">
+                      {numericRegular.toFixed(2).replace(".", ",")} €
+                    </span>
+                  )}
+                  {isOutOfStock && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-red-500/25 text-red-200 border border-red-400/30 text-xs font-bold uppercase">
+                      Rupture de stock
+                    </span>
+                  )}
+                </div>
+
+                <div className="hidden md:flex items-center gap-4 text-xs font-medium text-white/80">
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#FF5500]" />
+                    Fait à Comines
+                  </span>
+                  <span className="text-white/30">·</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Leaf className="w-3.5 h-3.5 text-[#37F785]" />
+                    PLA biosourcé
+                  </span>
+                  <span className="text-white/30">·</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Truck className="w-3.5 h-3.5 text-white/80" />
+                    Expédié sous 24/48h
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById("hero-buy-section");
+                    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-[#FF5500] hover:bg-[#e64b00] text-white transition-all cursor-pointer shadow-lg"
+                >
+                  <span>{isOutOfStock ? "Voir les détails" : "Commander"}</span>
+                  <ArrowDown className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
+
       {/* Main Content */}
-      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 pt-[78px] sm:pt-24 lg:pt-32 pb-12 lg:pb-16">
+      <main
+        className={`flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 pb-12 lg:pb-16 ${
+          isHeroLayout ? "pt-8 sm:pt-12" : "pt-[78px] sm:pt-24 lg:pt-32"
+        }`}
+      >
         {isDraftPreview && (
           <div className="mb-4 sm:mb-6 bg-amber-50 border border-amber-300 rounded-2xl p-4 text-xs sm:text-sm flex items-center gap-3 shadow-xs">
             <span className="text-xl shrink-0 select-none">⚠️</span>
@@ -2658,8 +2874,8 @@ export default function ProductDetailClient({
           </div>
         )}
 
-        {/* Breadcrumb Navigation (Fil d'Ariane) - Spoolio V2.1 */}
-        {(() => {
+        {/* Breadcrumb Navigation (Fil d'Ariane) - uniquement en vue standard (déjà dans le Hero en Grand Format) */}
+        {!isHeroLayout && (() => {
           const items =
             breadcrumbItems && breadcrumbItems.length > 0
               ? breadcrumbItems
@@ -2703,176 +2919,265 @@ export default function ProductDetailClient({
           );
         })()}
 
-        {/* HERO XXL GRAND FORMAT (si activé sur ce produit) */}
-        {isHeroLayout && (
-          <div className="mb-8 lg:mb-10">
-            {renderGalleryBlock(true)}
-          </div>
-        )}
-
         {isHeroLayout ? (
-          /* --- LAYOUT HERO XXL : Colonne Pleine Largeur pour Titre + Variantes + Achat, puis accordéons dessous --- */
-          <div className="flex flex-col w-full gap-6 sm:gap-10 mb-12 sm:mb-16">
-            {/* Colonne Full Largeur : Titre + Prix + Variantes + Bouton Achat (épuré sans cadre lourd sur mobile) */}
-            <div className="w-full bg-transparent sm:bg-white border-0 sm:border sm:border-zinc-200/90 rounded-none sm:rounded-3xl p-0 sm:p-8 lg:p-10 shadow-none sm:shadow-xs space-y-5 sm:space-y-8">
-              {renderTitleAndPrice(true)}
-              {renderNoiseGauge()}
-              {renderDynamicOptions()}
-              {renderPackComponentsBlock()}
-              {renderAddToCartCta()}
-              {renderProductPacksOffer()}
-              {renderReassuranceBadges(true)}
-            </div>
-
-            {/* Accordéons Élégants : Descriptions, Spécifications, Boussole & Fabrication */}
-            <div className="flex flex-col gap-3 sm:gap-4 w-full">
-              {/* Accordéon 1 : Présentation de l'objet */}
-              <div className="rounded-2xl border border-zinc-200/90 bg-white overflow-hidden shadow-2xs">
-                <button
-                  type="button"
-                  onClick={() => toggleAccordion("description")}
-                  className="w-full flex items-center justify-between p-4 sm:p-5 text-left font-sans select-none hover:bg-zinc-50/70 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-lg">✨</span>
-                    <span className="text-sm sm:text-base font-black text-zinc-900 uppercase tracking-wide">
-                      Présentation de l'objet
+          /* --- LAYOUT GRAND FORMAT : Flux éditorial ouvert, zéro bento, thème clair --- */
+          <div className="flex flex-col w-full mb-12 sm:mb-16 text-zinc-900">
+            {/* 1. SECTION COMMANDE & CONFIGURATION (2 colonnes alignées, filet vertical propre) */}
+            <section
+              id="hero-buy-section"
+              className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pb-12 sm:pb-16 border-b border-[#E4E4E0] items-start"
+            >
+              {/* Colonne gauche : Variantes + CTA + Pack */}
+              <div className="lg:col-span-7 space-y-6">
+                <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-[#E4E4E0]">
+                  <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#FF5500]">
+                    Configurer &amp; Commander
+                  </span>
+                  <div className="flex items-baseline gap-2.5 shrink-0">
+                    <span className="text-2xl sm:text-3xl font-black tracking-tight text-zinc-950">
+                      {parseFloat(String(currentPrice || "0").replace(",", ".")).toFixed(2).replace(".", ",")} €
                     </span>
+                    {product.regular_price &&
+                      parseFloat(String(product.regular_price).replace(",", ".")) >
+                        parseFloat(String(currentPrice || "0").replace(",", ".")) && (
+                        <span className="text-sm text-zinc-400 line-through font-medium">
+                          {parseFloat(String(product.regular_price).replace(",", ".")).toFixed(2).replace(".", ",")} €
+                        </span>
+                      )}
                   </div>
-                  <svg
-                    className={`w-4 h-4 text-zinc-400 transition-transform duration-300 ${openAccordions.description ? "rotate-180 text-zinc-900" : ""}`}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-
-                {openAccordions.description && (
-                  <div className="p-4 sm:p-6 pt-2 border-t border-zinc-100 flex flex-col gap-4 font-sans text-sm leading-relaxed text-zinc-700">
-                    {displayShortDesc && (
-                      <div
-                        className="p-3.5 sm:p-4 rounded-xl bg-zinc-50/90 border border-zinc-200/70 text-zinc-800 font-medium"
-                        dangerouslySetInnerHTML={{ __html: displayShortDesc }}
-                      />
-                    )}
-                    <div
-                      className="prose text-zinc-700 max-w-none text-sm leading-relaxed font-sans flex flex-col gap-3"
-                      dangerouslySetInnerHTML={{
-                        __html: displayFullDesc || "<p>Création façonnée dans notre atelier à Comines. Chaque pièce est imprimée avec précision en PLA biosourcé, ébavurée et vérifiée à la main.</p><p>Matière issue de ressources végétales renouvelables. Conçu pour durer, résister aux manipulations du quotidien et apporter une présence singulière sur votre bureau.</p>"
-                      }}
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* Accordéon 2 : Spécifications techniques & Dimensions */}
-              <div className="rounded-2xl border border-zinc-200/90 bg-white overflow-hidden shadow-2xs">
-                <button
-                  type="button"
-                  onClick={() => toggleAccordion("specs")}
-                  className="w-full flex items-center justify-between p-4 sm:p-5 text-left font-sans select-none hover:bg-zinc-50/70 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-lg">📐</span>
-                    <span className="text-sm sm:text-base font-black text-zinc-900 uppercase tracking-wide">
-                      Caractéristiques &amp; Dimensions
-                    </span>
-                  </div>
-                  <svg
-                    className={`w-4 h-4 text-zinc-400 transition-transform duration-300 ${openAccordions.specs ? "rotate-180 text-zinc-900" : ""}`}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-
-                {openAccordions.specs && (
-                  <div className="p-4 sm:p-6 pt-2 border-t border-zinc-100">
-                    {renderTechnicalSpecsContent()}
-                  </div>
-                )}
-              </div>
-
-              {/* Accordéon 3 : Boussole sensorielle (si fidget) */}
-              {Boolean((product as any).show_in_sensory_compass || (product as any).showInSensoryCompass) && (
-                <div className="rounded-2xl border border-purple-200 bg-purple-50/40 overflow-hidden shadow-2xs">
-                  <button
-                    type="button"
-                    onClick={() => toggleAccordion("compass")}
-                    className="w-full flex items-center justify-between p-4 sm:p-5 text-left font-sans select-none hover:bg-purple-100/50 transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-lg">🧭</span>
-                      <span className="text-sm sm:text-base font-black text-purple-950 uppercase tracking-wide">
-                        Évaluation Sensorielle Spoolio
-                      </span>
-                    </div>
-                    <svg
-                      className={`w-4 h-4 text-purple-600 transition-transform duration-300 ${openAccordions.compass ? "rotate-180 text-purple-900" : ""}`}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </button>
-
-                  {openAccordions.compass && (
-                    <div className="p-4 sm:p-6 pt-2 border-t border-purple-200/70">
-                      {renderSensoryCompassCard(true)}
-                    </div>
-                  )}
                 </div>
-              )}
 
-              {/* Accordéon 4 : Fabrication, Livraison & Retours */}
-              <div className="rounded-2xl border border-zinc-200/90 bg-white overflow-hidden shadow-2xs">
-                <button
-                  type="button"
-                  onClick={() => toggleAccordion("shipping")}
-                  className="w-full flex items-center justify-between p-4 sm:p-5 text-left font-sans select-none hover:bg-zinc-50/70 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-lg">🚚</span>
-                    <span className="text-sm sm:text-base font-black text-zinc-900 uppercase tracking-wide">
-                      Fabrication, Livraison &amp; Retours
+                {renderNoiseGauge()}
+                {renderDynamicOptions()}
+                {renderPackComponentsBlock()}
+                {renderAddToCartCta()}
+                {renderProductPacksOffer()}
+              </div>
+
+              {/* Colonne droite : Repères atelier & livraison alignés, sobres, zéro doublon */}
+              <div className="lg:col-span-5 lg:border-l lg:border-[#E4E4E0] lg:pl-10 space-y-5">
+                <span className="text-xs font-mono font-bold uppercase tracking-widest text-zinc-400 block pb-3 border-b border-[#E4E4E0]">
+                  Infos atelier &amp; livraison
+                </span>
+
+                <ul className="space-y-4 text-sm">
+                  <li className="flex items-start gap-3">
+                    <Truck className="w-4 h-4 text-[#FF5500] shrink-0 mt-0.5" strokeWidth={2} />
+                    <div className="leading-snug">
+                      <p className="font-bold text-zinc-950">
+                        Livraison estimée : {getDeliveryDateRange().minStr} – {getDeliveryDateRange().maxStr}
+                      </p>
+                      <p className="text-xs text-zinc-500 mt-0.5">
+                        Expédié sous 24 à 48h ouvrées avec suivi, en emballage kraft protecteur.
+                      </p>
+                    </div>
+                  </li>
+
+                  <li className="flex items-start gap-3">
+                    <Leaf className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" strokeWidth={2} />
+                    <div className="leading-snug">
+                      <p className="font-bold text-zinc-950">
+                        Imprimé à la demande à Comines (59)
+                      </p>
+                      <p className="text-xs text-zinc-500 mt-0.5">
+                        PLA biosourcé issu de ressources végétales, ébavuré et vérifié à la main.
+                      </p>
+                    </div>
+                  </li>
+
+                  {Math.floor(parseFloat(String(currentPrice || "0")) / 2) > 0 && (
+                    <li className="flex items-start gap-3">
+                      <Gift className="w-4 h-4 text-zinc-700 shrink-0 mt-0.5" strokeWidth={2} />
+                      <div className="leading-snug">
+                        <p className="font-bold text-zinc-950">
+                          +{Math.floor(parseFloat(String(currentPrice || "0")) / 2)} pts fidélité Spoolio
+                        </p>
+                        <p className="text-xs text-zinc-500 mt-0.5">
+                          2 € = 1 point cumulé pour débloquer tes cadeaux d&apos;atelier.
+                        </p>
+                      </div>
+                    </li>
+                  )}
+
+                  <li className="flex items-start gap-3">
+                    <ShieldCheck className="w-4 h-4 text-zinc-700 shrink-0 mt-0.5" strokeWidth={2} />
+                    <div className="leading-snug">
+                      <p className="font-bold text-zinc-950">
+                        Retours simples sous 14 jours
+                      </p>
+                      <p className="text-xs text-zinc-500 mt-0.5">
+                        Paiement 100 % sécurisé 3D Secure.
+                      </p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </section>
+
+            {/* 2. PRÉSENTATION ÉDITORIALE OUVERTE (sans accordéon ni boîte) */}
+            <section className="py-12 sm:py-16 border-b border-[#E4E4E0] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-14">
+              <div className="lg:col-span-4">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#FF5500] block mb-2">
+                  L&apos;objet
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 tracking-tight leading-tight">
+                  Présentation
+                </h2>
+              </div>
+
+              <div className="lg:col-span-8 space-y-6">
+                {displayShortDesc && (
+                  <div
+                    className="text-base sm:text-lg text-zinc-900 font-medium leading-relaxed"
+                    dangerouslySetInnerHTML={{ __html: displayShortDesc }}
+                  />
+                )}
+                <div
+                  className="prose text-zinc-600 max-w-none text-sm sm:text-base leading-relaxed font-sans flex flex-col gap-4"
+                  dangerouslySetInnerHTML={{
+                    __html:
+                      displayFullDesc ||
+                      "<p>Création façonnée dans notre atelier à Comines. Chaque pièce est imprimée avec précision en PLA biosourcé, ébavurée et vérifiée à la main.</p><p>Matière issue de ressources végétales renouvelables. Conçu pour durer, résister aux manipulations du quotidien et apporter une présence singulière sur votre bureau.</p>",
+                  }}
+                />
+              </div>
+            </section>
+
+            {/* 3. GALERIE D'IMAGES (en fin de présentation, juste avant la fiche technique) */}
+            {product.images && product.images.length > 0 && (
+              <section className="py-12 sm:py-16 border-b border-[#E4E4E0] space-y-6">
+                <div className="flex items-end justify-between gap-4">
+                  <div>
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#FF5500] block mb-1">
+                      En images
                     </span>
+                    <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 tracking-tight">
+                      Galerie
+                    </h2>
                   </div>
-                  <svg
-                    className={`w-4 h-4 text-zinc-400 transition-transform duration-300 ${openAccordions.shipping ? "rotate-180 text-zinc-900" : ""}`}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
+                  <span className="text-xs font-mono text-zinc-400">
+                    {product.images.length} {product.images.length > 1 ? "visuels" : "visuel"} · Cliquer pour agrandir
+                  </span>
+                </div>
 
-                {openAccordions.shipping && (
-                  <div className="p-4 sm:p-6 pt-2 border-t border-zinc-100 font-sans text-xs sm:text-sm text-zinc-700 space-y-3 leading-relaxed">
-                    <p>
-                      🏭 <strong>Atelier de fabrication :</strong> Toutes nos pièces sont imprimées avec soin en 3D dans notre atelier à <strong>Comines (Hauts-de-France)</strong>.
-                    </p>
-                    <p>
-                      🌱 <strong>Matière végétale :</strong> Nous utilisons exclusivement du filament PLA certifié issu de ressources renouvelables (amidon de maïs, sans dérivés pétroliers toxiques).
-                    </p>
-                    <p>
-                      🎁 <strong>Emballage &amp; Déballage :</strong> Chaque création est calée et emballée avec soin à l&apos;Atelier dans du papier kraft recyclable et protecteur, prête à s&apos;offrir ou à se faire plaisir au déballage.
-                    </p>
-                    <p>
-                      📦 <strong>Délais d'expédition :</strong> Commande expédiée sous 24h à 48h ouvrées avec numéro de suivi (Colissimo ou Mondial Relay selon votre choix au paiement).
-                    </p>
-                    <p>
-                      🔄 <strong>Retours simples :</strong> Vous disposez de 14 jours après réception pour nous renvoyer l'objet s'il ne vous convient pas.
-                    </p>
+                <div
+                  className={`grid gap-4 sm:gap-5 ${
+                    product.images.length === 1
+                      ? "grid-cols-1 max-w-3xl"
+                      : product.images.length === 2
+                      ? "grid-cols-1 sm:grid-cols-2"
+                      : "grid-cols-2 sm:grid-cols-3"
+                  }`}
+                >
+                  {product.images.map((img, idx) => {
+                    const isVid = isVideoMedia(img.src);
+                    return (
+                      <div
+                        key={img.id || idx}
+                        onClick={() => {
+                          setActiveImageIndex(idx);
+                          setIsLightboxOpen(true);
+                        }}
+                        className={`relative w-full overflow-hidden rounded-xl bg-zinc-100 cursor-zoom-in group ${
+                          product.images.length === 1 ? "aspect-[16/10]" : "aspect-[4/3]"
+                        }`}
+                      >
+                        {isVid && !isYouTubeUrl(img.src) ? (
+                          <video
+                            src={img.src}
+                            muted
+                            loop
+                            playsInline
+                            autoPlay
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <Image
+                            src={isVid && isYouTubeUrl(img.src) ? getYouTubeThumbnail(img.src) || img.src : img.src}
+                            alt={img.alt || `${displayName} — vue ${idx + 1}`}
+                            fill
+                            sizes={
+                              product.images.length === 1
+                                ? "(max-width: 768px) 100vw, 768px"
+                                : product.images.length === 2
+                                ? "(max-width: 640px) 100vw, 50vw"
+                                : "(max-width: 640px) 50vw, 33vw"
+                            }
+                            className="object-cover group-hover:scale-[1.02] transition-transform duration-500 ease-out"
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            {/* 4. SPÉCIFICATIONS TECHNIQUES EN LISTE PLATE (zéro bento) */}
+            <section className="py-12 sm:py-16 border-b border-[#E4E4E0] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-14">
+              <div className="lg:col-span-4">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#FF5500] block mb-2">
+                  Fiche technique
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 tracking-tight leading-tight">
+                  Caractéristiques
+                </h2>
+              </div>
+
+              <div className="lg:col-span-8 space-y-6">
+                {hasAnyTechnicalSpecs ? (
+                  <dl className="divide-y divide-[#E4E4E0] border-y border-[#E4E4E0] text-sm">
+                    {hasDimensions && (
+                      <div className="py-3.5 flex justify-between gap-4">
+                        <dt className="text-zinc-500 font-medium">Dimensions</dt>
+                        <dd className="font-bold text-zinc-950 text-right">{technicalSpecs.dimensions}</dd>
+                      </div>
+                    )}
+                    {hasWeight && (
+                      <div className="py-3.5 flex justify-between gap-4">
+                        <dt className="text-zinc-500 font-medium">Poids</dt>
+                        <dd className="font-bold text-zinc-950 text-right">{technicalSpecs.weight}</dd>
+                      </div>
+                    )}
+                    {hasMaterial && (
+                      <div className="py-3.5 flex justify-between gap-4">
+                        <dt className="text-zinc-500 font-medium">Matière</dt>
+                        <dd className="font-bold text-zinc-950 text-right">{technicalSpecs.material}</dd>
+                      </div>
+                    )}
+                    {colorAttr?.options && colorAttr.options.length > 0 && (
+                      <div className="py-3.5 flex justify-between gap-4">
+                        <dt className="text-zinc-500 font-medium">Coloris disponibles</dt>
+                        <dd className="font-bold text-zinc-950 text-right">{colorAttr.options.length} options</dd>
+                      </div>
+                    )}
+                    {hasOther && (
+                      <div className="py-3.5 flex flex-col sm:flex-row sm:justify-between gap-2">
+                        <dt className="text-zinc-500 font-medium shrink-0">Conseils d&apos;usage</dt>
+                        <dd className="text-zinc-800 sm:text-right whitespace-pre-line">{technicalSpecs.other}</dd>
+                      </div>
+                    )}
+                  </dl>
+                ) : (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-y border-[#E4E4E0] text-sm text-zinc-600">
+                    <span>Besoin des dimensions exactes ou d&apos;un détail technique ?</span>
+                    <Link
+                      href={`/contact?subject=specs&product=${encodeURIComponent(displayName)}&message=${encodeURIComponent(
+                        `Bonjour, je souhaiterais connaître les caractéristiques techniques détaillées du produit "${displayName}". Merci !`
+                      )}`}
+                      className="inline-flex items-center gap-2 font-bold text-[#FF5500] hover:underline shrink-0"
+                    >
+                      <Mail className="w-4 h-4" />
+                      <span>Demander à l&apos;atelier</span>
+                    </Link>
                   </div>
                 )}
+
+                {Boolean((product as any).show_in_sensory_compass || (product as any).showInSensoryCompass) && (
+                  <div className="pt-2">{renderSensoryCompassCard()}</div>
+                )}
               </div>
-            </div>
+            </section>
           </div>
         ) : (
           /* --- LAYOUT STANDARD : 2 Colonnes classiques --- */
