@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { verifySession } from "@/lib/auth";
 import { cookies } from "next/headers";
@@ -53,11 +54,16 @@ export async function POST(request: Request) {
 
     const payload = await request.json();
 
+    const parsedThreshold = parseFloat(payload.freeShippingThreshold);
+    const parsedRelay = parseFloat(payload.relayShippingCost);
+    const parsedHome = parseFloat(payload.homeShippingCost);
+    const parsedPickup = parseFloat(payload.pickupShippingCost);
+
     const configToSave: ShippingConfig = {
-      freeShippingThreshold: Math.max(0, parseFloat(payload.freeShippingThreshold) || DEFAULT_SHIPPING_CONFIG.freeShippingThreshold),
-      relayShippingCost: Math.max(0, parseFloat(payload.relayShippingCost) || DEFAULT_SHIPPING_CONFIG.relayShippingCost),
-      homeShippingCost: Math.max(0, parseFloat(payload.homeShippingCost) || DEFAULT_SHIPPING_CONFIG.homeShippingCost),
-      pickupShippingCost: Math.max(0, parseFloat(payload.pickupShippingCost) ?? DEFAULT_SHIPPING_CONFIG.pickupShippingCost),
+      freeShippingThreshold: Math.max(0, Number.isFinite(parsedThreshold) ? parsedThreshold : DEFAULT_SHIPPING_CONFIG.freeShippingThreshold),
+      relayShippingCost: Math.max(0, Number.isFinite(parsedRelay) ? parsedRelay : DEFAULT_SHIPPING_CONFIG.relayShippingCost),
+      homeShippingCost: Math.max(0, Number.isFinite(parsedHome) ? parsedHome : DEFAULT_SHIPPING_CONFIG.homeShippingCost),
+      pickupShippingCost: Math.max(0, Number.isFinite(parsedPickup) ? parsedPickup : DEFAULT_SHIPPING_CONFIG.pickupShippingCost),
       enablePromoFreeShipping: Boolean(payload.enablePromoFreeShipping),
       shippingNotice: (payload.shippingNotice || DEFAULT_SHIPPING_CONFIG.shippingNotice).trim(),
     };
@@ -76,6 +82,10 @@ export async function POST(request: Request) {
         status: "publish",
       },
     });
+
+    revalidatePath("/api/shipping-config");
+    revalidatePath("/panier");
+    revalidatePath("/boutique");
 
     return NextResponse.json({
       success: true,

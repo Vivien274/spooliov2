@@ -104,7 +104,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   // Fetch dynamic shipping config from API
   useEffect(() => {
-    fetch("/api/shipping-config")
+    fetch("/api/shipping-config", { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
         if (data && data.config) {
