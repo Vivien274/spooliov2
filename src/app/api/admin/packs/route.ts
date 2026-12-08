@@ -53,11 +53,18 @@ export async function GET(request: Request) {
       categories: p.categories,
     }));
 
-    return NextResponse.json({
-      success: true,
-      packs,
-      products: catalogSummary,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        packs,
+        products: catalogSummary,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store, max-age=0",
+        },
+      }
+    );
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : "Erreur serveur";
     console.error("[API Admin Packs GET Error]:", msg);

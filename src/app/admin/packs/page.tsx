@@ -53,7 +53,7 @@ export default function AdminPacksPage() {
 
   const fetchPacksData = async () => {
     try {
-      const res = await fetch("/api/admin/packs");
+      const res = await fetch("/api/admin/packs", { cache: "no-store" });
       const data = await res.json();
       if (data.success) {
         setPacks(data.packs || []);
@@ -68,7 +68,7 @@ export default function AdminPacksPage() {
 
   useEffect(() => {
     let isSubscribed = true;
-    fetch("/api/admin/packs")
+    fetch("/api/admin/packs", { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
         if (isSubscribed && data.success) {
