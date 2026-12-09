@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { verifySession } from "@/lib/auth";
 import { cookies } from "next/headers";
+import {
+  DEFAULT_HERO_MANIFESTE,
+  normalizeHeroManifesteConfig,
+} from "@/lib/heroManifesteConfig";
 
 export const dynamic = "force-dynamic";
 
@@ -104,6 +109,7 @@ const DEFAULT_HERO = {
   imageUrl: "/images/clicker_gallery_2.jpg",
   imagePosition: "center center",
   slides: DEFAULT_SLIDES,
+  manifeste: DEFAULT_HERO_MANIFESTE,
 };
 
 // GET: Retrieve hero configuration
@@ -143,6 +149,7 @@ export async function GET() {
         if (!config.slides || !Array.isArray(config.slides) || config.slides.length === 0) {
           config.slides = DEFAULT_SLIDES;
         }
+        config.manifeste = normalizeHeroManifesteConfig(parsed.manifeste);
       } catch {
         config = DEFAULT_HERO;
       }
@@ -171,31 +178,55 @@ export async function POST(request: Request) {
 
     const payload = await request.json();
 
+    // Load existing config so partial updates (manifeste-only vs slides-only) preserve the other section
+    let existingConfig: Record<string, any> = {};
+    try {
+      const existingPage = await prisma.page.findUnique({
+        where: { slug: "config-hero" },
+      });
+      if (existingPage?.content) {
+        existingConfig = JSON.parse(existingPage.content);
+      }
+    } catch {
+      existingConfig = {};
+    }
+
     const slidesToSave = payload.resetToDefault
       ? DEFAULT_SLIDES
       : Array.isArray(payload.slides) && payload.slides.length > 0
       ? payload.slides
+      : Array.isArray(existingConfig.slides) && existingConfig.slides.length > 0
+      ? existingConfig.slides
       : DEFAULT_SLIDES;
+
+    const manifesteToSave = payload.resetManifesteToDefault
+      ? DEFAULT_HERO_MANIFESTE
+      : payload.manifeste
+      ? normalizeHeroManifesteConfig(payload.manifeste)
+      : normalizeHeroManifesteConfig(existingConfig.manifeste);
 
     const firstSlide = slidesToSave[0] || DEFAULT_SLIDES[0];
 
     const configObj = {
-      topBadgeText: payload.resetToDefault ? DEFAULT_HERO.topBadgeText : (payload.topBadgeText || DEFAULT_HERO.topBadgeText),
-      title: firstSlide.title || payload.title || DEFAULT_HERO.title,
-      subtitle: firstSlide.subtitle || payload.subtitle || "",
-      buttonText: firstSlide.buttonText || payload.buttonText || DEFAULT_HERO.buttonText,
-      buttonLink: firstSlide.buttonLink || payload.buttonLink || DEFAULT_HERO.buttonLink,
-      secondaryButtonText: payload.secondaryButtonText || DEFAULT_HERO.secondaryButtonText,
-      secondaryButtonLink: payload.secondaryButtonLink || DEFAULT_HERO.secondaryButtonLink,
-      cardBadge: payload.cardBadge || DEFAULT_HERO.cardBadge,
-      cardTitle: payload.cardTitle || DEFAULT_HERO.cardTitle,
-      cardPrice: payload.cardPrice || DEFAULT_HERO.cardPrice,
-      cardTags: payload.cardTags || DEFAULT_HERO.cardTags,
-      cardLink: payload.cardLink || DEFAULT_HERO.cardLink,
-      cardImage: payload.cardImage || DEFAULT_HERO.cardImage,
-      imageUrl: firstSlide.image || payload.imageUrl || DEFAULT_HERO.imageUrl,
-      imagePosition: payload.imagePosition || "center center",
-      slides: slidesToSave
+      ...DEFAULT_HERO,
+      ...existingConfig,
+      topBadgeText: payload.resetToDefault ? DEFAULT_HERO.topBadgeText : (payload.topBadgeText || existingConfig.topBadgeText || DEFAULT_HERO.topBadgeText),
+      title: firstSlide.title || payload.title || existingConfig.title || DEFAULT_HERO.title,
+      subtitle: firstSlide.subtitle || payload.subtitle || existingConfig.subtitle || "",
+      buttonText: firstSlide.buttonText || payload.buttonText || existingConfig.buttonText || DEFAULT_HERO.buttonText,
+      buttonLink: firstSlide.buttonLink || payload.buttonLink || existingConfig.buttonLink || DEFAULT_HERO.buttonLink,
+      secondaryButtonText: payload.secondaryButtonText || existingConfig.secondaryButtonText || DEFAULT_HERO.secondaryButtonText,
+      secondaryButtonLink: payload.secondaryButtonLink || existingConfig.secondaryButtonLink || DEFAULT_HERO.secondaryButtonLink,
+      cardBadge: payload.cardBadge || existingConfig.cardBadge || DEFAULT_HERO.cardBadge,
+      cardTitle: payload.cardTitle || existingConfig.cardTitle || DEFAULT_HERO.cardTitle,
+      cardPrice: payload.cardPrice || existingConfig.cardPrice || DEFAULT_HERO.cardPrice,
+      cardTags: payload.cardTags || existingConfig.cardTags || DEFAULT_HERO.cardTags,
+      cardLink: payload.cardLink || existingConfig.cardLink || DEFAULT_HERO.cardLink,
+      cardImage: payload.cardImage || existingConfig.cardImage || DEFAULT_HERO.cardImage,
+      imageUrl: firstSlide.image || payload.imageUrl || existingConfig.imageUrl || DEFAULT_HERO.imageUrl,
+      imagePosition: payload.imagePosition || existingConfig.imagePosition || "center center",
+      slides: slidesToSave,
+      manifeste: manifesteToSave,
     };
 
     const configString = JSON.stringify(configObj);
@@ -213,13 +244,23 @@ export async function POST(request: Request) {
       }
     });
 
-    console.log("[Admin Update] Configuration Hero Slider mise à jour !");
+    try {
+      revalidatePath("/");
+    } catch {
+      // Non-fatal in environments without ISR cache
+    }
+
+    console.log("[Admin Update] Configuration Hero mise à jour !");
 
     return NextResponse.json({
       success: true,
       config: configObj,
-      message: payload.resetToDefault
+      message: payload.resetManifesteToDefault
+        ? "Hero Manifeste réinitialisé par défaut."
+        : payload.resetToDefault
         ? "Slides réinitialisés par défaut."
+        : payload.manifeste
+        ? "Configuration du Hero Manifeste enregistrée."
         : "Configuration du Slider Hero enregistrée.",
     });
   } catch (e: any) {

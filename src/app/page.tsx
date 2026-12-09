@@ -26,6 +26,11 @@ import fs from "fs";
 import path from "path";
 import { getPageSeoMetadata } from "@/lib/seoPages";
 import { getPublishedProducts } from "@/lib/serverProducts";
+import {
+  DEFAULT_HERO_MANIFESTE,
+  HeroManifesteConfig,
+  normalizeHeroManifesteConfig,
+} from "@/lib/heroManifesteConfig";
 
 export const revalidate = 3600;
 
@@ -106,16 +111,11 @@ function getSeededProduct(products: string[], seed: number) {
 
 export default async function HomePage() {
   let hero: any = null;
+  let manifesteConfig: HeroManifesteConfig = DEFAULT_HERO_MANIFESTE;
   try {
-    const isPreprod =
-      process.env.VERCEL_GIT_COMMIT_REF === "preprod" ||
-      process.env.NODE_ENV === "development" ||
-      process.env.NEXT_PUBLIC_VERCEL_ENV === "preview";
-    const heroSlug = isPreprod ? "config-hero-preprod" : "config-hero";
-
     const page = (await Promise.race([
       prisma.page.findUnique({
-        where: { slug: heroSlug },
+        where: { slug: "config-hero" },
       }),
       new Promise<null>((_, reject) => setTimeout(() => reject(new Error("Hero DB Timeout")), 2000)),
     ])) as any;
@@ -123,6 +123,7 @@ export default async function HomePage() {
     if (page) {
       const config = JSON.parse(page.content);
       hero = { ...DEFAULT_HERO, ...config };
+      manifesteConfig = normalizeHeroManifesteConfig(config.manifeste);
     }
   } catch (e) {
     // Silent fallback
@@ -274,7 +275,7 @@ export default async function HomePage() {
   return (
     <div className="relative min-h-screen bg-white text-[#0D0D0D] font-be-vietnam flex flex-col items-center selection:bg-[#FF5500] selection:text-white overflow-x-hidden">
       {/* 1. Hero (HeroManifeste) + bandeau défilant */}
-      <HeroVariantSwitch classicHeroProps={hero as any} />
+      <HeroVariantSwitch classicHeroProps={hero as any} manifesteConfig={manifesteConfig} />
 
       <div className="w-full flex flex-col items-center gap-16 sm:gap-24 py-16 sm:py-24">
         {/* 2. Bloc Drop (OVERSIZED — branché sur l'état réel du moteur de drops) */}

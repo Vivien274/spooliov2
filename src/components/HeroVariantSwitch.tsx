@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import AnimatedHero from "@/components/AnimatedHero";
 import HeroMarqueeBanner from "@/components/HeroMarqueeBanner";
 import HeroManifeste from "@/components/HeroManifeste";
+import type { HeroManifesteConfig } from "@/lib/heroManifesteConfig";
 
 export type HeroVariant = "manifeste" | "classic";
 
@@ -16,9 +17,10 @@ export const HERO_VARIANT: HeroVariant = "manifeste";
 
 interface HeroVariantSwitchProps {
   classicHeroProps: Record<string, any>;
+  manifesteConfig?: HeroManifesteConfig;
 }
 
-function HeroVariantResolver({ classicHeroProps }: HeroVariantSwitchProps) {
+function HeroVariantResolver({ classicHeroProps, manifesteConfig }: HeroVariantSwitchProps) {
   const searchParams = useSearchParams();
   const param = searchParams.get("hero");
   const activeVariant: HeroVariant =
@@ -33,10 +35,13 @@ function HeroVariantResolver({ classicHeroProps }: HeroVariantSwitchProps) {
     );
   }
 
-  return <HeroManifeste />;
+  return <HeroManifeste config={manifesteConfig} />;
 }
 
-export default function HeroVariantSwitch({ classicHeroProps }: HeroVariantSwitchProps) {
+export default function HeroVariantSwitch({
+  classicHeroProps,
+  manifesteConfig,
+}: HeroVariantSwitchProps) {
   const fallback =
     HERO_VARIANT === "classic" ? (
       <>
@@ -44,12 +49,15 @@ export default function HeroVariantSwitch({ classicHeroProps }: HeroVariantSwitc
         <HeroMarqueeBanner />
       </>
     ) : (
-      <HeroManifeste />
+      <HeroManifeste config={manifesteConfig} />
     );
 
   return (
     <Suspense fallback={fallback}>
-      <HeroVariantResolver classicHeroProps={classicHeroProps} />
+      <HeroVariantResolver
+        classicHeroProps={classicHeroProps}
+        manifesteConfig={manifesteConfig}
+      />
     </Suspense>
   );
 }

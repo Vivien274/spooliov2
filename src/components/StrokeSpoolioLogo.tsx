@@ -52,7 +52,7 @@ export default function StrokeSpoolioLogo({
             key={idx}
             d={d}
             stroke="#FFFFFF"
-            strokeWidth={2}
+            strokeWidth={1.25}
             vectorEffect="non-scaling-stroke"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -61,7 +61,7 @@ export default function StrokeSpoolioLogo({
             animate={{
               pathLength: 1,
               fillOpacity: 1,
-              strokeOpacity: 0.9,
+              strokeOpacity: 0,
             }}
             transition={{
               pathLength: {
@@ -75,8 +75,9 @@ export default function StrokeSpoolioLogo({
                 ease: "easeOut",
               },
               strokeOpacity: {
-                duration: 0.4,
-                delay: fillDelay,
+                duration: 0.35,
+                delay: fillDelay + 0.1,
+                ease: "easeOut",
               },
             }}
           />

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import React from "react";
 import { useAdminTheme } from "../AdminThemeContext";
+import HeroManifesteEditor from "@/components/admin/HeroManifesteEditor";
 
 function renderFormattedText(text: string) {
   if (!text) return null;
@@ -107,6 +108,7 @@ interface CatalogProduct {
 
 export default function HeroCustomizerPage() {
   const { cls, theme } = useAdminTheme();
+  const [activeTab, setActiveTab] = useState<"manifeste" | "classic">("manifeste");
   const [slides, setSlides] = useState<HeroSlide[]>(DEFAULT_SLIDES);
   const [catalogProducts, setCatalogProducts] = useState<CatalogProduct[]>([]);
   const [loadingProducts, setLoadingProducts] = useState<boolean>(true);
@@ -369,36 +371,70 @@ export default function HeroCustomizerPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <Link href="/admin" className={`text-xs ${cls.textMuted} hover:text-white transition-colors`}>
+            <Link href="/admin" className={`text-xs ${cls.textMuted} hover:text-[#FF5500] transition-colors`}>
               &larr; Retour Dashboard
             </Link>
           </div>
           <h1 className={`text-3xl font-black font-antonio uppercase tracking-tight ${cls.textMain}`}>
-            Gestion du Carrousel Slider Hero 🎬
+            {activeTab === "manifeste" ? "Design du Hero d'Accueil" : "Carrousel Slider Hero (Classique)"}
           </h1>
           <p className={`text-sm ${cls.textMuted} mt-1`}>
-            Gérez les slides de la bannière d'accueil : ajoutez, modifiez, réordonnez et changez les visuels.
+            {activeTab === "manifeste"
+              ? "Personnalisez la phrase, les mots colorés, l'alignement et l'image du header principal de la page d'accueil."
+              : "Gérez les slides de l'ancien carrousel d'accueil (mode ?hero=classic)."}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={handleResetDefaults}
-            disabled={savingHero}
-            className={`h-11 px-4 border ${cls.border} ${cls.cardBg} ${cls.textMain} hover:border-[#ff4f00] hover:text-[#ff4f00] text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50`}
-          >
-            <span>Réinitialiser par défaut</span>
-          </button>
-          <button
-            onClick={handleAddSlide}
-            className="h-11 px-5 bg-gradient-to-r from-[#ff4f00] to-[#FF7700] hover:from-[#e04500] hover:to-[#ff4f00] text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-lg cursor-pointer flex items-center justify-center gap-2 shrink-0"
-          >
-            <span>+ Ajouter une Slide</span>
-          </button>
+          <div className="flex items-center gap-1 p-1 rounded-2xl bg-[#FAF9F6] border border-[#E4E4E0]">
+            <button
+              type="button"
+              onClick={() => setActiveTab("manifeste")}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                activeTab === "manifeste"
+                  ? "bg-[#121212] text-white shadow-sm"
+                  : "text-zinc-600 hover:text-[#121212]"
+              }`}
+            >
+              Hero Manifeste (Actif)
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("classic")}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                activeTab === "classic"
+                  ? "bg-[#121212] text-white shadow-sm"
+                  : "text-zinc-600 hover:text-[#121212]"
+              }`}
+            >
+              Carrousel Classique
+            </button>
+          </div>
+
+          {activeTab === "classic" && (
+            <>
+              <button
+                type="button"
+                onClick={handleResetDefaults}
+                disabled={savingHero}
+                className={`h-11 px-4 border ${cls.border} ${cls.cardBg} ${cls.textMain} hover:border-[#ff4f00] hover:text-[#ff4f00] text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50`}
+              >
+                <span>Réinitialiser par défaut</span>
+              </button>
+              <button
+                onClick={handleAddSlide}
+                className="h-11 px-5 bg-gradient-to-r from-[#ff4f00] to-[#FF7700] hover:from-[#e04500] hover:to-[#ff4f00] text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-lg cursor-pointer flex items-center justify-center gap-2 shrink-0"
+              >
+                <span>+ Ajouter une Slide</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
 
+      {activeTab === "manifeste" ? (
+        <HeroManifesteEditor />
+      ) : (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
         {/* LEFT PANEL: SLIDE TABS & EDIT FORM (7 Columns) */}
@@ -913,6 +949,7 @@ export default function HeroCustomizerPage() {
         </div>
 
       </div>
+      )}
     </div>
   );
 }
