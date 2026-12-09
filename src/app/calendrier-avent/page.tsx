@@ -3,6 +3,8 @@ import CalendrierAventClient from "./CalendrierAventClient";
 import { getPageSeoMetadata } from "@/lib/seoPages";
 import { getAdventDataAction } from "@/app/actions/aventActions";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   return getPageSeoMetadata("calendrier-avent");
 }
