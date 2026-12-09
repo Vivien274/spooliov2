@@ -14,6 +14,7 @@ import { useCart } from "@/context/CartContext";
 import { parseNoiseLevel, formatNoiseLevelText } from "@/lib/sensoryUtils";
 import cartIconData from "@/components/shopping bag.json";
 import HandmadeProductView from "@/components/HandmadeProductView";
+import ColorSwatchSelector from "@/components/ColorSwatchSelector";
 import { Camera, Ruler, Mail, HelpCircle, X, ArrowLeft, ArrowRight, Minus, Plus, MapPin, Leaf, Gift, Truck, ShieldCheck, Package, Check, Maximize2, ArrowDown } from "lucide-react";
 
 interface ProductDetailClientProps {
@@ -1601,194 +1602,22 @@ export default function ProductDetailClient({
 
                   const isChips = controlType === "chips";
 
-                  // 1. COLORS SELECTOR (Circle Swatches)
+                  // 1. COLORS SELECTOR (Featured Swatches + Expandable Grouped Grid)
                   if (isColor) {
-                    const getCssColor = (colorName: string) => {
-                      if (!colorName) return "#ff4f00"; // safety guard
-                      const cName = colorName.toLowerCase().trim();
-                      const colorMap: Record<string, string> = {
-                        "arc en ciel": "conic-gradient(#ff0000 0deg, #ff7f00 45deg, #ffff00 90deg, #00ff00 135deg, #0000ff 180deg, #4b0082 225deg, #8b00ff 270deg, #ff0000 360deg)",
-                        "bicolore bleu-rose": "linear-gradient(135deg, #58a6ff 50%, #ff66cc 50%)",
-                        "bicolore bleu clair – rose": "linear-gradient(135deg, #58a6ff 50%, #ff66cc 50%)",
-                        "bicolore bleu-vert": "linear-gradient(135deg, #2563eb 50%, #2ebd59 50%)",
-                        "bicolore bleu-violet mat": "linear-gradient(135deg, #2c3e50 50%, #8e44ad 50%)",
-                        "bicolore bleu-violet": "linear-gradient(135deg, #00c6ff 50%, #a32eff 50%)",
-                        "bicolore or-rouge": "linear-gradient(135deg, #ffd700 50%, #ff2a2a 50%)",
-                        "bicolore or-argent": "linear-gradient(135deg, #ffd700 50%, #cfd9df 50%)",
-                        "bicolore rose-violet": "linear-gradient(135deg, #ff66cc 50%, #a32eff 50%)",
-                        "bicolore": "linear-gradient(to right, #ff4f00 50%, #a32eff 50%)",
-                        "rouge feu (dégradé)": "linear-gradient(to bottom, #ff4f00, #dc2626)",
-                        "feu": "radial-gradient(circle, #facc15 0%, #f97316 60%, #dc2626 100%)",
-                        "noir pailleté": "linear-gradient(135deg, #151518 0%, #35353a 100%)",
-                        "gris pailleté": "linear-gradient(135deg, #7f8c8d 0%, #a5b1b2 100%)",
-                        "vert foncé pailleté": "linear-gradient(135deg, #114220 0%, #246d3a 100%)",
-                        "argenté (reflets métal)": "linear-gradient(135deg, #bdc3c7 0%, #2c3e50 100%)",
-                        "argenté": "linear-gradient(135deg, #bdc3c7 0%, #2c3e50 100%)",
-                        "argent": "linear-gradient(135deg, #bdc3c7 0%, #2c3e50 100%)",
-                        "bois (imitation chêne)": "#a0785a",
-                        "bois": "#a0785a",
-                        "imitation roche": "#8c8c82",
-                        "roche": "#8c8c82",
-                        "marbre": "#f5f6f8",
-                        "phosphorescent": "#e0ffe0",
-                        "transparent": "rgba(255, 255, 255, 0.15)",
-                        "blanc": "#ffffff",
-                        "noir": "#121214",
-                        "gris": "#7f8c8d",
-                        "beige (cacahuète)": "#c8a87a",
-                        "beige": "#c8a87a",
-                        "jaune soleil": "#f59e0b",
-                        "jaune": "#facc15",
-                        "orange pêche": "#ffb085",
-                        "orange translucide": "rgba(249, 115, 22, 0.4)",
-                        "orange": "#ff4f00",
-                        "rose poudré": "#ffb7c5",
-                        "rose pâle": "#ffd1dc",
-                        "rose": "#ff66cc",
-                        "rouge brique": "#9b2335",
-                        "rouge": "#ff2a2a",
-                        "vert fluo / pomme": "#66ff33",
-                        "vert fluo": "#66ff33",
-                        "vert foncé": "#134e1e",
-                        "vert pâle": "#86efac",
-                        "vert": "#2ebd59",
-                        "violet": "#a32eff",
-                        "bleu canard": "#008080",
-                        "bleu marine": "#0d1b2a",
-                        "bleu turquoise": "#06b6d4",
-                        "bleu clair": "#58a6ff",
-                        "bleu": "#005cff",
-                        "marron clair": "#a0785a",
-                        "marron moyen": "#7d4f35",
-                        "marron foncé": "#5c3d2e",
-                      };
-                      for (const key of Object.keys(colorMap)) {
-                        if (cName === key || cName.includes(key)) return colorMap[key];
-                      }
-                      return "#ff4f00"; // fallback
-                    };
-
                     const showPaletteLink = name === firstColorAttributeName;
 
                     return (
-                      <div key={name} className="relative flex flex-col gap-2 w-full">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-700 font-sans">
-                              {decodedName}
-                            </label>
-                            {isManyOptions && (
-                              <span className="text-[10px] text-zinc-400 font-normal lowercase font-sans">
-                                (coup de cœur en ❤️)
-                              </span>
-                            )}
-                          </div>
-                          {showPaletteLink && (
-                            <Link 
-                              href="/palette-couleurs" 
-                              target="_blank" 
-                              className="text-[11px] text-[#ff4f00] hover:text-[#ff4f00]/80 underline font-semibold transition-colors flex items-center gap-1 font-sans"
-                            >
-                              🎨 Palette de couleurs
-                            </Link>
-                          )}
-                        </div>
-                        
-                        <div className="relative">
-                          <button
-                            onClick={() => setActiveDropdown(activeDropdown === name ? null : name)}
-                            type="button"
-                            className={`w-full h-12 px-4 rounded-xl bg-white border transition-all cursor-pointer text-left flex items-center justify-between focus:outline-none select-none ${
-                              activeDropdown === name ? "border-[#ff4f00] ring-2 ring-[#ff4f00]/20 shadow-sm" : "border-zinc-200 hover:border-zinc-300"
-                            }`}
-                          >
-                            <div className="flex items-center gap-3 min-w-0">
-                              {/* Pastille de la couleur sélectionnée (+30% plus grande, sans point noir) */}
-                              <div 
-                                style={{ background: getCssColor(selectedVal) }} 
-                                className="w-8 h-8 rounded-full border border-black/15 relative shrink-0 shadow-xs ring-1 ring-black/5"
-                              />
-                              <span className={`text-sm font-bold truncate max-w-[180px] md:max-w-xs ${selectedVal ? "text-zinc-900" : "text-zinc-400 font-normal"}`}>
-                                {selectedVal || "Choisir une couleur..."}
-                              </span>
-                              {selectedVal && isManyOptions && selectedVal.toLowerCase().trim() === favoriteOption.toLowerCase().trim() && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
-                                  ❤️ Coup de cœur
-                                </span>
-                              )}
-                              {selectedVal && (attr.defaultOption || attr.photoOption) && (attr.defaultOption || attr.photoOption).toLowerCase().trim() === selectedVal.toLowerCase().trim() && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-200/80 shrink-0">
-                                  <Camera className="w-2.5 h-2.5 text-amber-600" />
-                                  En photo
-                                </span>
-                              )}
-                            </div>
-                            <svg 
-                              className={`w-4 h-4 text-zinc-400 transition-transform duration-300 ${activeDropdown === name ? "rotate-180 text-zinc-900" : ""}`} 
-                              fill="none" 
-                              viewBox="0 0 24 24" 
-                              stroke="currentColor"
-                            >
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-                            </svg>
-                          </button>
-
-                          {/* Dropdown Options List */}
-                          {activeDropdown === name && (
-                            <>
-                              {/* Background overlay to catch click-away events */}
-                              <div className="fixed inset-0 z-40" onClick={() => setActiveDropdown(null)} />
-                              
-                              <div className="absolute left-0 right-0 mt-2 max-h-60 overflow-y-auto bg-white border border-zinc-200 rounded-xl shadow-2xl z-50 divide-y divide-zinc-100/90 no-scrollbar">
-                                {options.map((opt: string) => {
-                                  const isOptionSelected = selectedVal === opt;
-                                  const isPhotoOption = (attr.defaultOption || attr.photoOption || "").toLowerCase().trim() === opt.toLowerCase().trim();
-                                  const isFavorite = isManyOptions && opt.toLowerCase().trim() === favoriteOption.toLowerCase().trim();
-                                  const optionBg = getCssColor(opt);
-                                  return (
-                                    <button
-                                      key={opt}
-                                      onClick={() => {
-                                        handleSelect(opt);
-                                        setActiveDropdown(null);
-                                      }}
-                                      type="button"
-                                      className={`w-full px-4 py-3 flex items-center justify-between gap-3 transition-colors hover:bg-zinc-50 cursor-pointer text-left ${
-                                        isOptionSelected ? "bg-orange-50/50" : ""
-                                      }`}
-                                    >
-                                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                                        {/* Pastille de l'option (+30% plus grande, sans point noir) */}
-                                        <div 
-                                          style={{ background: optionBg }} 
-                                          className="w-7 h-7 rounded-full border border-black/15 relative shrink-0 shadow-2xs ring-1 ring-black/5"
-                                        />
-                                        <span className={`text-xs truncate ${isOptionSelected ? "text-[#ff4f00] font-black" : "text-zinc-700 font-medium"}`}>
-                                          {opt}
-                                        </span>
-                                        {isFavorite && (
-                                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200 shrink-0 shadow-2xs">
-                                            ❤️ Coup de cœur
-                                          </span>
-                                        )}
-                                        {isPhotoOption && !isFavorite && (
-                                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300/60 shrink-0">
-                                            <Camera className="w-2.5 h-2.5 text-amber-700" />
-                                            En photo
-                                          </span>
-                                        )}
-                                      </div>
-                                      {isOptionSelected && (
-                                        <span className="text-xs text-[#ff4f00] font-black select-none shrink-0">✓</span>
-                                      )}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </>
-                          )}
-                        </div>
-                      </div>
+                      <ColorSwatchSelector
+                        key={name}
+                        label={decodedName}
+                        options={options}
+                        selectedVal={selectedVal}
+                        onSelect={handleSelect}
+                        favoriteOption={favoriteOption}
+                        photoOption={attr.defaultOption || attr.photoOption || ""}
+                        isManyOptions={isManyOptions}
+                        showPaletteLink={showPaletteLink}
+                      />
                     );
                   }
 
