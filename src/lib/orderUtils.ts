@@ -91,6 +91,8 @@ export function generateOrderPackingSlipHtml(order: {
   const shippingText =
     order.shippingMethod === "pickup"
       ? "Retrait Atelier (Click & Collect)"
+      : order.shippingMethod === "denmark"
+      ? "Livraison Internationale (Danemark)"
       : order.shippingMethod === "relay"
       ? "Mondial Relay"
       : "Colissimo Domicile";

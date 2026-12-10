@@ -67,6 +67,8 @@ export async function sendOrderConfirmationEmail({
     const shippingLabel = 
       shippingMethod === "pickup" 
         ? "Retrait à l'Atelier (Comines)" 
+        : shippingMethod === "denmark"
+        ? "Livraison Internationale (Danemark 🇩🇰)"
         : (shippingMethod === "relay" ? "Livraison Point Relais (Mondial Relay)" : "Livraison Colissimo Domicile");
 
     const relayInfoHtml = 
@@ -212,6 +214,8 @@ export async function sendOrderShippedEmail({
     const shippingLabel = 
       shippingMethod === "pickup" 
         ? "Retrait à l'Atelier (Comines)" 
+        : shippingMethod === "denmark"
+        ? "Livraison Internationale (Danemark 🇩🇰)"
         : (shippingMethod === "relay" ? "Livraison Point Relais (Mondial Relay)" : "Livraison Colissimo Domicile");
 
     const relayInfoHtml = 
@@ -493,7 +497,7 @@ export async function sendAdminOrderNotificationEmail({
           <div style="background-color: #f0f4ff; padding: 15px; border-radius: 8px; margin: 20px 0; font-size: 14px;">
             <strong>Commande ID :</strong> ${orderId}<br/>
             <strong>Client :</strong> ${customerName} (<a href="mailto:${customerEmail}">${customerEmail}</a>)<br/>
-            <strong>Mode de livraison :</strong> ${shippingMethod === "pickup" ? "Retrait Atelier" : (shippingMethod === "relay" ? "Mondial Relay" : "Colissimo Domicile")}<br/>
+            <strong>Mode de livraison :</strong> ${shippingMethod === "pickup" ? "Retrait Atelier" : shippingMethod === "denmark" ? "International Danemark 🇩🇰" : (shippingMethod === "relay" ? "Mondial Relay" : "Colissimo Domicile")}<br/>
             <strong>Montant total payé :</strong> <span style="font-weight: bold; color: #ff4f00;">${total.toFixed(2)}€</span>
           </div>
 

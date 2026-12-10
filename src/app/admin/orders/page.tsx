@@ -1149,7 +1149,7 @@ export default function AdminOrdersPage() {
                                   return (
                                     <div className="space-y-1">
                                       <span className="block font-semibold text-gray-900 text-xs">
-                                        {o.shippingMethod === "pickup" ? "Retrait Atelier 📅" : (o.shippingMethod === "relay" ? "Mondial Relay 📦" : "Colissimo Domicile 🚚")}
+                                        {o.shippingMethod === "pickup" ? "Retrait Atelier 📅" : o.shippingMethod === "denmark" ? "Danemark 🇩🇰" : (o.shippingMethod === "relay" ? "Mondial Relay 📦" : "Colissimo Domicile 🚚")}
                                       </span>
                                       {o.relayDetails && (
                                         <span className="block text-[10px] text-gray-500 font-medium">
@@ -1317,6 +1317,11 @@ export default function AdminOrdersPage() {
                   <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-extrabold text-xs shadow-2xs">
                     <Package className="w-4 h-4 text-blue-600 shrink-0" />
                     <span>EXPÉDITION — Point Relais Mondial Relay</span>
+                  </div>
+                ) : selectedOrder.shippingMethod === "denmark" ? (
+                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 font-extrabold text-xs shadow-2xs">
+                    <Truck className="w-4 h-4 text-rose-600 shrink-0" />
+                    <span>EXPÉDITION — International Danemark 🇩🇰</span>
                   </div>
                 ) : (
                   <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-950 font-extrabold text-xs shadow-2xs">

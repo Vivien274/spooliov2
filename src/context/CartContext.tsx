@@ -69,8 +69,8 @@ interface CartContextType {
   clearCart: () => void;
   cartCount: number;
   cartTotal: number;
-  shippingMethod: "pickup" | "relay" | "home";
-  setShippingMethod: (method: "pickup" | "relay" | "home") => void;
+  shippingMethod: "pickup" | "relay" | "home" | "denmark";
+  setShippingMethod: (method: "pickup" | "relay" | "home" | "denmark") => void;
   selectedRelay: SelectedRelay | null;
   setSelectedRelay: (relay: SelectedRelay | null) => void;
   shippingCost: number;
@@ -82,6 +82,8 @@ interface CartContextType {
   giftCardDiscount: number;
   giftCardError: string | null;
   shippingConfig: ShippingConfig;
+  isDenmarkUnlocked: boolean;
+  unlockDenmark: () => void;
   applyPromoCode: (code: string) => Promise<{ success: boolean; error?: string; message?: string }>;
   removePromoCode: () => void;
   applyGiftCardCode: (code: string) => Promise<{ success: boolean; error?: string; message?: string }>;
@@ -93,7 +95,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
-  const [shippingMethod, setShippingMethod] = useState<"pickup" | "relay" | "home">("home");
+  const [shippingMethod, setShippingMethod] = useState<"pickup" | "relay" | "home" | "denmark">("home");
   const [selectedRelay, setSelectedRelay] = useState<SelectedRelay | null>(null);
   const [appliedPromo, setAppliedPromo] = useState<AppliedPromo | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
@@ -101,6 +103,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [giftCardError, setGiftCardError] = useState<string | null>(null);
   const [initialized, setInitialized] = useState<boolean>(false);
   const [shippingConfig, setShippingConfig] = useState<ShippingConfig>(DEFAULT_SHIPPING_CONFIG);
+  const [isDenmarkUnlocked, setIsDenmarkUnlocked] = useState<boolean>(false);
 
   // Fetch dynamic shipping config from API
   useEffect(() => {
@@ -121,8 +124,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (savedCart) {
         setCartItems(JSON.parse(savedCart));
       }
+      const denmarkUnlocked = localStorage.getItem("spoolio_denmark_unlocked") === "true";
+      if (denmarkUnlocked) {
+        setIsDenmarkUnlocked(true);
+      }
+
       const savedMethod = localStorage.getItem("spoolio_shipping_method");
-      if (savedMethod && ["pickup", "relay", "home"].includes(savedMethod)) {
+      if (
+        savedMethod &&
+        (["pickup", "relay", "home"].includes(savedMethod) ||
+          (savedMethod === "denmark" && denmarkUnlocked))
+      ) {
         setShippingMethod(savedMethod as any);
       }
       const savedRelay = localStorage.getItem("spoolio_selected_relay");
@@ -305,6 +317,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const shippingCost =
     shippingMethod === "pickup"
       ? shippingConfig.pickupShippingCost
+      : shippingMethod === "denmark"
+      ? 10
       : isFreeShipping
       ? 0
       : shippingMethod === "relay"
@@ -322,6 +336,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const cartTotalWithShipping = Math.max(0, totalBeforeGiftCard - giftCardDiscount);
 
+  const unlockDenmark = () => {
+    setIsDenmarkUnlocked(true);
+    setShippingMethod("denmark");
+    setSelectedRelay(null);
+    try {
+      localStorage.setItem("spoolio_denmark_unlocked", "true");
+      localStorage.setItem("spoolio_shipping_method", "denmark");
+      localStorage.removeItem("spoolio_selected_relay");
+    } catch (e) {}
+  };
+
   const applyPromoCode = async (
     code: string
   ): Promise<{ success: boolean; error?: string; message?: string }> => {
@@ -330,6 +355,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const err = "Veuillez entrer un code promo.";
       setPromoError(err);
       return { success: false, error: err };
+    }
+
+    if (cleanCode === "DANEMARK" || cleanCode === "DENMARK") {
+      unlockDenmark();
+      setPromoError(null);
+      return {
+        success: true,
+        message: "Livraison Danemark (10,00 € fixe) débloquée et sélectionnée ! 🇩🇰",
+      };
     }
 
     try {
@@ -431,6 +465,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         giftCardDiscount,
         giftCardError,
         shippingConfig,
+        isDenmarkUnlocked,
+        unlockDenmark,
         applyPromoCode,
         removePromoCode,
         applyGiftCardCode,

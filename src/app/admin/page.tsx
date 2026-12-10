@@ -652,7 +652,7 @@ export default function AdminDashboard() {
                             <td className="py-4 px-4">
                               <div className="space-y-1">
                                 <span className={`block font-bold ${cls.textMain}`}>
-                                  {o.shippingMethod === "pickup" ? "Retrait Atelier 📅" : (o.shippingMethod === "relay" ? "Point Relais 📦" : "Colissimo Domicile 🚚")}
+                                  {o.shippingMethod === "pickup" ? "Retrait Atelier 📅" : o.shippingMethod === "denmark" ? "Danemark 🇩🇰" : (o.shippingMethod === "relay" ? "Point Relais 📦" : "Colissimo Domicile 🚚")}
                                 </span>
                                 <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${pkg.bgClass} ${pkg.borderClass} ${pkg.textClass}`}>
                                   {pkg.badgeTitle}

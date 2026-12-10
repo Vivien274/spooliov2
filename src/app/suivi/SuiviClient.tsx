@@ -333,7 +333,7 @@ function SuiviContent() {
                 {order.status === "expedie" && (
                   <p>🚚 {order.shippingMethod === "pickup"
                     ? <span>✨ <strong className="text-zinc-950">Disponible !</strong> Votre commande est prête. Vous pouvez venir la récupérer directement à notre atelier de Comines dès aujourd&apos;hui.</span>
-                    : <span>✨ <strong className="text-zinc-950">Expédié !</strong> Votre colis a été remis au transporteur via Boxtal ({order.shippingMethod === "relay" ? "Mondial Relay" : "Colissimo Domicile"}). Vous recevrez un e-mail de suivi contenant les informations de transport incessamment.</span>
+                    : <span>✨ <strong className="text-zinc-950">Expédié !</strong> Votre colis a été remis au transporteur ({order.shippingMethod === "relay" ? "Mondial Relay" : order.shippingMethod === "denmark" ? "International Danemark" : "Colissimo Domicile"}). Vous recevrez un e-mail de suivi contenant les informations de transport incessamment.</span>
                   }</p>
                 )}
               </div>
@@ -376,7 +376,7 @@ function SuiviContent() {
                 })}
 
                 <div className="flex items-center justify-between text-xs text-zinc-500 border-t border-zinc-200 pt-4 mt-2">
-                  <span>Frais d&apos;envoi ({order.shippingMethod === "pickup" ? "Retrait" : (order.shippingMethod === "relay" ? "Relais" : "Domicile")})</span>
+                  <span>Frais d&apos;envoi ({order.shippingMethod === "pickup" ? "Retrait" : order.shippingMethod === "denmark" ? "Danemark" : (order.shippingMethod === "relay" ? "Relais" : "Domicile")})</span>
                   <span>{order.shippingCost === 0 ? "Offert" : `${order.shippingCost.toFixed(2)}€`}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm font-bold text-zinc-950 mt-1">

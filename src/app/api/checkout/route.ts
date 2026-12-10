@@ -222,6 +222,8 @@ export async function POST(request: Request) {
         ? 0
         : shippingMethod === "pickup"
         ? (shippingConfig.pickupShippingCost || 0)
+        : shippingMethod === "denmark"
+        ? 10
         : isFreeShipping
         ? 0
         : shippingMethod === "relay"
@@ -340,7 +342,20 @@ export async function POST(request: Request) {
 
     // Add shipping cost line item to Stripe Checkout if applicable
     let computedShippingCost = 0;
-    if (!isPureDonation && shippingMethod !== "pickup" && !isFreeShipping) {
+    if (!isPureDonation && shippingMethod === "denmark") {
+      computedShippingCost = 10;
+      lineItems.push({
+        price_data: {
+          currency: "eur",
+          product_data: {
+            name: "Frais de livraison - International Danemark",
+            images: [],
+          },
+          unit_amount: 1000, // 10.00 EUR fixed
+        },
+        quantity: 1,
+      });
+    } else if (!isPureDonation && shippingMethod !== "pickup" && !isFreeShipping) {
       const isRelay = shippingMethod === "relay";
       const shippingLabel = isRelay
         ? "Frais de livraison - Point Relais Mondial Relay (Boxtal)"
@@ -408,8 +423,12 @@ export async function POST(request: Request) {
 
     // Append billing & shipping address collection if delivery is required
     if (!isPureDonation && shippingMethod !== "pickup") {
-      body.append("shipping_address_collection[allowed_countries][0]", "FR");
-      body.append("shipping_address_collection[allowed_countries][1]", "BE");
+      if (shippingMethod === "denmark") {
+        body.append("shipping_address_collection[allowed_countries][0]", "DK");
+      } else {
+        body.append("shipping_address_collection[allowed_countries][0]", "FR");
+        body.append("shipping_address_collection[allowed_countries][1]", "BE");
+      }
       body.append("phone_number_collection[enabled]", "true");
     }
 

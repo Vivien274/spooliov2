@@ -27,7 +27,14 @@ export function extractAddressFromStripeSession(
     const zipCity = [addr.postal_code || "", addr.city || ""].filter(Boolean).join(" ");
     const state = addr.state || "";
     const countryCode = addr.country || "FR";
-    const countryName = countryCode === "FR" ? "France" : (countryCode === "BE" ? "Belgique" : countryCode);
+    const countryName =
+      countryCode === "FR"
+        ? "France"
+        : countryCode === "BE"
+        ? "Belgique"
+        : countryCode === "DK"
+        ? "Danemark"
+        : countryCode;
 
     return [
       name,
@@ -59,7 +66,14 @@ export function extractBillingAddressFromStripeSession(
     const zipCity = [addr.postal_code || "", addr.city || ""].filter(Boolean).join(" ");
     const state = addr.state || "";
     const countryCode = addr.country || "FR";
-    const countryName = countryCode === "FR" ? "France" : (countryCode === "BE" ? "Belgique" : countryCode);
+    const countryName =
+      countryCode === "FR"
+        ? "France"
+        : countryCode === "BE"
+        ? "Belgique"
+        : countryCode === "DK"
+        ? "Danemark"
+        : countryCode;
 
     return [name, line1, line2, zipCity, state, countryName].filter(Boolean).join("\n");
   }

@@ -211,6 +211,8 @@ export async function POST(request: Request) {
           ? shippingCostFromLineItem
           : shippingMethod === "pickup"
           ? 0
+          : shippingMethod === "denmark"
+          ? 10
           : shippingMethod === "relay"
           ? 3.9
           : 4.9;
