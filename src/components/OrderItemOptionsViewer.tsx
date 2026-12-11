@@ -72,12 +72,12 @@ export function parseClickerOptions(options: string[]) {
       if (match) {
         const kNum = parseInt(match[1], 10);
         const detailStr = match[2].trim();
-        const dashIdx = detailStr.indexOf("-");
+        const dashIdx = detailStr.indexOf(" - ");
         let color = "";
         let val = detailStr;
         if (dashIdx !== -1) {
           color = detailStr.substring(0, dashIdx).trim();
-          val = detailStr.substring(dashIdx + 1).trim();
+          val = detailStr.substring(dashIdx + 3).trim();
         }
         keys.push({
           keyNum: kNum,

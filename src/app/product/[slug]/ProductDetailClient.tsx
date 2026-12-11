@@ -55,6 +55,8 @@ export default function ProductDetailClient({
   const [loading, setLoading] = useState<boolean>(!initialProduct);
   const [error, setError] = useState<string | null>(null);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
+  const [customKeyTexts, setCustomKeyTexts] = useState<Record<number, string>>({});
+  const [customKeyError, setCustomKeyError] = useState<string | null>(null);
   const [quantity, setQuantity] = useState<number>(1);
   const [isButtonHovered, setIsButtonHovered] = useState(false);
   const [includeNfcBadge, setIncludeNfcBadge] = useState(false);
@@ -647,6 +649,17 @@ export default function ProductDetailClient({
        !nameLower.includes("taille"));
   })?.name;
 
+  // Detect keyboard keychain products with "Nombre de touches" attribute so we can require custom text per key
+  const nombreTouchesAttr = attributesList?.find(
+    (attr: any) => decodeHtml(attr.name || "").toLowerCase().trim() === "nombre de touches"
+  );
+  const selectedNombreTouches = nombreTouchesAttr ? selectedOptions[nombreTouchesAttr.name] : undefined;
+  const customKeyCount = (() => {
+    if (!nombreTouchesAttr || !selectedNombreTouches) return 0;
+    const match = String(selectedNombreTouches).match(/(\d+)/);
+    return match ? Math.min(Math.max(parseInt(match[1], 10), 1), 12) : 0;
+  })();
+
   // Active variation price calculation
   const getActivePriceInfo = () => {
     if (!product) return { price: "0", isVariation: false };
@@ -826,6 +839,34 @@ export default function ProductDetailClient({
 
   const handleAddToCartClick = () => {
     if (!product || isNotAvailableToBuy) return;
+
+    // Require custom text for each key on customizable keyboard keychains
+    const finalSelectedOptions: Record<string, string> = { ...selectedOptions };
+    if (customKeyCount > 0) {
+      const missingKeys: number[] = [];
+      for (let i = 0; i < customKeyCount; i++) {
+        const val = (customKeyTexts[i] || "").trim();
+        if (!val) {
+          missingKeys.push(i + 1);
+        } else {
+          finalSelectedOptions[`Touche #${i + 1}`] = val.replace(/[()]/g, "").replace(/,/g, " ");
+        }
+      }
+      if (missingKeys.length > 0) {
+        setCustomKeyError(
+          missingKeys.length === 1
+            ? `Merci d'indiquer le contenu souhaité pour la touche #${missingKeys[0]} avant d'ajouter au panier.`
+            : `Merci d'indiquer le contenu souhaité pour les touches ${missingKeys.map((n) => `#${n}`).join(", ")} avant d'ajouter au panier.`
+        );
+        const sectionEl = document.getElementById("custom-keys-section");
+        if (sectionEl) {
+          sectionEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        return;
+      }
+      setCustomKeyError(null);
+    }
+
     const isPack = rawProductAttrs?.isPack || product.productType === "pack";
     const pack = rawProductAttrs?.pack;
 
@@ -834,7 +875,7 @@ export default function ProductDetailClient({
       name: isPack ? product.name : product.name,
       slug: product.slug,
       price: currentPrice.toString(),
-      selectedOptions: selectedOptions,
+      selectedOptions: finalSelectedOptions,
       image: product.images?.[0]?.src || "/images/hero_background.jpg",
       isPack: Boolean(isPack),
       packId: pack?.id || (isPack ? product.slug : undefined),
@@ -1808,6 +1849,97 @@ export default function ProductDetailClient({
                     </div>
                   );
                 })}
+
+                {/* Champs obligatoires pour le contenu des touches (Porte-clés clavier mécanique) */}
+                {customKeyCount > 0 && (
+                  <div className="flex flex-col gap-4">
+                    <div
+                      id="custom-keys-section"
+                      className={`rounded-2xl p-4 sm:p-5 bg-white border transition-colors ${
+                        customKeyError
+                          ? "border-red-400 ring-2 ring-red-100"
+                          : "border-[#E4E4E0]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <label className="text-xs font-extrabold uppercase tracking-wider text-zinc-900 flex items-center gap-1.5 font-sans">
+                          <span>⌨️</span>
+                          <span>
+                            Contenu des touches ({customKeyCount} touche{customKeyCount > 1 ? "s" : ""})
+                          </span>
+                        </label>
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-50 text-[#FF5500] border border-orange-200 shrink-0">
+                          Obligatoire
+                        </span>
+                      </div>
+                      <p className="text-xs text-zinc-500 mb-3.5 leading-relaxed font-sans">
+                        Indiquez la lettre, le chiffre, le mot court ou le symbole souhaité sur chaque touche.
+                      </p>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {Array.from({ length: customKeyCount }).map((_, idx) => {
+                          const val = customKeyTexts[idx] || "";
+                          const isMissing = Boolean(customKeyError) && !val.trim();
+                          return (
+                            <div key={idx} className="flex flex-col gap-1">
+                              <div className="relative flex items-center">
+                                <span className="absolute left-3 text-[11px] font-mono font-black text-[#FF5500] select-none">
+                                  #{idx + 1}
+                                </span>
+                                <input
+                                  type="text"
+                                  maxLength={24}
+                                  value={val}
+                                  onChange={(e) => {
+                                    setCustomKeyTexts((prev) => ({ ...prev, [idx]: e.target.value }));
+                                    if (customKeyError) setCustomKeyError(null);
+                                  }}
+                                  placeholder={`Touche ${idx + 1} (ex: A, ♥, PLAY…)`}
+                                  aria-label={`Contenu de la touche ${idx + 1}`}
+                                  className={`w-full h-11 pl-10 pr-3 text-xs font-bold bg-[#FAFAFA] border rounded-xl text-zinc-900 placeholder:text-zinc-400 placeholder:font-medium focus:bg-white focus:outline-none transition-colors font-sans ${
+                                    isMissing
+                                      ? "border-red-400 focus:border-red-500"
+                                      : "border-[#E4E4E0] focus:border-[#FF5500]"
+                                  }`}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {customKeyError && (
+                        <p className="mt-3 text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2 font-sans">
+                          ⚠️ {customKeyError}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Encart mis en avant vers le Créateur de Clicker 3D sur-mesure */}
+                    <div className="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-[#FFF7F3] via-white to-[#FAF9F6] border border-[#FF5500]/30 shadow-2xs flex flex-col gap-3 font-sans">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="space-y-1">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FF5500]/10 border border-[#FF5500]/25 text-[10px] font-mono font-black uppercase tracking-wider text-[#FF5500]">
+                            ✨ Configurateur 3D Interactif
+                          </span>
+                          <h4 className="text-sm font-extrabold text-zinc-900 leading-snug">
+                            Envie d&apos;un clicker 100% sur-mesure en 3D ?
+                          </h4>
+                          <p className="text-xs text-zinc-600 leading-relaxed">
+                            Choisissez votre forme (1 à 9 touches), une couleur différente par touche, vos switchs (cliquy ou silencieux), vos symboles et textures avec aperçu 3D en direct.
+                          </p>
+                        </div>
+                      </div>
+                      <Link
+                        href="/createur-cliqueur"
+                        className="inline-flex items-center justify-center gap-2 w-full sm:w-fit px-4 py-2.5 rounded-xl bg-[#FF5500] hover:bg-[#e64a00] text-white text-xs font-extrabold uppercase tracking-wider transition-all shadow-sm"
+                      >
+                        <span>Créer mon clicker sur-mesure en 3D</span>
+                        <span>→</span>
+                      </Link>
+                    </div>
+                  </div>
+                )}
               </div>
             );
           
