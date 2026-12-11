@@ -211,6 +211,104 @@ export default function AdminOrdersPage() {
   const [savingAddressLoading, setSavingAddressLoading] = useState<boolean>(false);
   const [billingAddress, setBillingAddress] = useState<string | null>(null);
   const [loadingBillingAddress, setLoadingBillingAddress] = useState<boolean>(false);
+  const [catalogProducts, setCatalogProducts] = useState<
+    { id: number; name: string; slug: string; image: string | null; normName: string }[]
+  >([]);
+
+  const normalizeProductName = (str: string) =>
+    (str || "")
+      .replace(/&amp;/g, "&")
+      .replace(/&quot;/g, '"')
+      .replace(/&#0?39;/g, "'")
+      .replace(/&rsquo;|&lsquo;|&rdquo;|&ldquo;/g, "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/["'«»“”‘’]/g, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/products?status=all&compact=true")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        const list = Array.isArray(data) ? data : data.products || [];
+        const mapped = list
+          .filter((p: any) => p && p.slug)
+          .map((p: any) => ({
+            id: p.id,
+            name: p.name || "",
+            slug: p.slug,
+            image: p.images?.[0]?.src || null,
+            normName: normalizeProductName(p.name || ""),
+          }));
+        setCatalogProducts(mapped);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const resolveOrderItemProduct = (item: OrderItem, mainName: string) => {
+    const fallbackUrl = getItemProductUrl(item);
+    const isCustomClicker = Boolean(
+      (item as any)._configUrl ||
+      (item as any).configUrl ||
+      item.name.includes("_configUrl:") ||
+      mainName.toLowerCase().includes("clicker mécanique sur-mesure")
+    );
+    const lowerMain = mainName.toLowerCase();
+    const isSpecialRoute =
+      isCustomClicker ||
+      lowerMain.includes("frais de livraison") ||
+      lowerMain.includes("don de soutien") ||
+      lowerMain.includes("arrondi solidaire") ||
+      lowerMain.includes("tombola") ||
+      lowerMain.includes("ticket") ||
+      lowerMain.includes("calendrier de l'avent") ||
+      lowerMain.includes("pochette surprise");
+
+    let matched: { id: number; name: string; slug: string; image: string | null; normName: string } | null = null;
+
+    if (!isSpecialRoute && catalogProducts.length > 0) {
+      const itemSlug = (item as any).slug ? String((item as any).slug).trim() : "";
+      if (itemSlug) {
+        matched = catalogProducts.find((p) => p.slug === itemSlug) || null;
+      }
+      const normMain = normalizeProductName(mainName);
+      if (!matched && normMain) {
+        matched = catalogProducts.find((p) => p.normName === normMain) || null;
+      }
+      if (!matched && fallbackUrl?.startsWith("/product/")) {
+        const guessedSlug = fallbackUrl.replace("/product/", "");
+        matched = catalogProducts.find((p) => p.slug === guessedSlug) || null;
+      }
+      if (!matched && normMain.length >= 6) {
+        const candidates = catalogProducts.filter(
+          (p) =>
+            p.normName.length >= 6 &&
+            (normMain.includes(p.normName) || p.normName.includes(normMain))
+        );
+        if (candidates.length > 0) {
+          candidates.sort((a, b) => b.normName.length - a.normName.length);
+          matched = candidates[0];
+        }
+      }
+    }
+
+    const url = isCustomClicker
+      ? fallbackUrl
+      : matched
+      ? `/product/${matched.slug}`
+      : fallbackUrl;
+
+    const image = (item as any).image || matched?.image || null;
+
+    return { url, image, matched };
+  };
 
   useEffect(() => {
     if (!selectedOrder) {
@@ -1086,7 +1184,7 @@ export default function AdminOrdersPage() {
                                   const isDonation = mainName.toLowerCase().includes("don de soutien");
                                   const isTombola = mainName.toLowerCase().includes("tombola") || mainName.toLowerCase().includes("ticket");
                                   const isPack = Boolean((item as any).isPack || mainName.toLowerCase().startsWith("pack"));
-                                  const productUrl = getItemProductUrl(item);
+                                  const { url: productUrl } = resolveOrderItemProduct(item, mainName);
 
                                   return (
                                     <div key={idx} className="flex flex-col gap-0.5">
@@ -1103,7 +1201,7 @@ export default function AdminOrdersPage() {
                                           x{item.quantity}
                                         </span>
                                         {productUrl ? (
-                                          <Link
+                                          <a
                                             href={productUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
@@ -1117,7 +1215,7 @@ export default function AdminOrdersPage() {
                                               {mainName}
                                             </span>
                                             <span className="text-[10px] text-gray-400 group-hover:text-[#ff4f00]">↗</span>
-                                          </Link>
+                                          </a>
                                         ) : (
                                           <span className="font-bold text-gray-900 text-xs truncate max-w-[220px]" title={mainName}>
                                             {isDonation && "❤️ "}
@@ -1917,7 +2015,7 @@ export default function AdminOrdersPage() {
                         const isTombola = mainName.toLowerCase().includes("tombola") || mainName.toLowerCase().includes("ticket");
                         const unitPrice = item.price ? parseFloat(String(item.price)) : null;
                         const totalPrice = unitPrice ? unitPrice * item.quantity : null;
-                        const productUrl = getItemProductUrl(item);
+                        const { url: productUrl, image: productImage } = resolveOrderItemProduct(item, mainName);
                         const isCustomClicker = Boolean(
                           (item as any)._configUrl ||
                           (item as any).configUrl ||
@@ -1941,22 +2039,54 @@ export default function AdminOrdersPage() {
                                 x{item.quantity}
                               </div>
 
+                              {/* Miniature photo produit */}
+                              {productImage ? (
+                                productUrl ? (
+                                  <a
+                                    href={productUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="w-14 h-14 rounded-xl overflow-hidden bg-white border border-gray-200 hover:border-[#ff4f00] transition-colors shrink-0 shadow-2xs block"
+                                    title={`Voir ${mainName} sur le site`}
+                                  >
+                                    <img
+                                      src={productImage}
+                                      alt={mainName}
+                                      className="w-full h-full object-cover"
+                                      loading="lazy"
+                                    />
+                                  </a>
+                                ) : (
+                                  <div className="w-14 h-14 rounded-xl overflow-hidden bg-white border border-gray-200 shrink-0 shadow-2xs">
+                                    <img
+                                      src={productImage}
+                                      alt={mainName}
+                                      className="w-full h-full object-cover"
+                                      loading="lazy"
+                                    />
+                                  </div>
+                                )
+                              ) : (
+                                <div className="w-14 h-14 rounded-xl bg-white border border-gray-200 shrink-0 flex items-center justify-center text-xl select-none shadow-2xs">
+                                  {isDonation ? "❤️" : isTombola ? "🎟️" : isCustomClicker ? "⌨️" : "📦"}
+                                </div>
+                              )}
+
                               <div className="space-y-1.5 min-w-0 flex-1 w-full">
                                 <div className="text-sm font-extrabold text-gray-900 flex items-center gap-1.5 flex-wrap">
-                                  {isDonation && "❤️"}
-                                  {isTombola && "🎟️"}
-                                  {!isDonation && !isTombola && "📦"}
                                   {productUrl ? (
-                                    <Link
+                                    <a
                                       href={productUrl}
                                       target="_blank"
                                       rel="noopener noreferrer"
+                                      onClick={(e) => e.stopPropagation()}
                                       className="hover:text-[#ff4f00] hover:underline transition-colors inline-flex items-center gap-1.5 group text-gray-950 font-bold"
                                       title="Ouvrir la fiche produit sur le site"
                                     >
                                       <span>{mainName}</span>
-                                      <ExternalLink className="w-3.5 h-3.5 text-gray-400 group-hover:text-[#ff4f00] transition-colors" />
-                                    </Link>
+                                      <ExternalLink className="w-3.5 h-3.5 text-gray-400 group-hover:text-[#ff4f00] transition-colors shrink-0" />
+                                    </a>
                                   ) : (
                                     <span className="text-gray-950 font-bold">{mainName}</span>
                                   )}

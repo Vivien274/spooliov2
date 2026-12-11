@@ -445,6 +445,12 @@ export function getItemProductUrl(item: { name: string; slug?: string; _configUr
   if (lowerName.includes("vide poche")) return "/product/vide-poche-coussin";
   if (lowerName.includes("support de téléphone") || lowerName.includes("support de telephone")) return "/product/support-de-telephone-coussin";
   if (lowerName.includes("serpent articulé") || lowerName.includes("serpent articule")) return "/product/serpent-articule";
+  if (lowerName.includes("dérouleur de scotch") || lowerName.includes("derouleur de scotch")) return "/product/derouleur-de-scotch";
+  if (lowerName.includes("clavier mécanique") || lowerName.includes("clavier mecanique")) {
+    return lowerName.includes("premium")
+      ? "/product/porte-cles-clavier-mecanique-premium"
+      : "/product/porte-cle-clavier-mecanique";
+  }
 
   // 6. Generic cleaned slug fallback
   const cleanName = rawName.replace(/\|.*$/g, "").replace(/\(.*?\)/g, "").trim();
