@@ -826,7 +826,9 @@ export default function AdminOrdersPage() {
       case "emballe":
         return "Emballé / Prêt 📦";
       case "expedie":
-        return "Expédié / Clôturé ✓";
+        return "Expédié 🚚";
+      case "livre":
+        return "Livré ✅";
       default:
         return status;
     }
@@ -1067,7 +1069,8 @@ export default function AdminOrdersPage() {
                 { id: "attente_impression", label: "À imprimer 🛠️" },
                 { id: "impression", label: "En impression ⏳" },
                 { id: "emballe", label: "Emballées 📦" },
-                { id: "expedie", label: "Clôturées ✓" }
+                { id: "expedie", label: "Expédiées 🚚" },
+                { id: "livre", label: "Livrées ✅" }
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -1364,12 +1367,14 @@ export default function AdminOrdersPage() {
                     selectedOrder.status === "impression" ? "bg-blue-100 text-blue-900 border-blue-300" :
                     selectedOrder.status === "emballe" ? "bg-purple-100 text-purple-900 border-purple-300" :
                     selectedOrder.status === "expedie" ? "bg-emerald-100 text-emerald-900 border-emerald-300" :
+                    selectedOrder.status === "livre" ? "bg-teal-100 text-teal-900 border-teal-300" :
                     "bg-gray-100 text-gray-800 border-gray-300"
                   }`}>
                     {selectedOrder.status === "attente_impression" ? "⏳ En attente" :
                      selectedOrder.status === "impression" ? "🛠️ En cours d'impression" :
                      selectedOrder.status === "emballe" ? "📦 Emballée" :
-                     selectedOrder.status === "expedie" ? "🚚 Expédiée" : selectedOrder.status}
+                     selectedOrder.status === "expedie" ? "🚚 Expédiée" :
+                     selectedOrder.status === "livre" ? "✅ Livrée" : selectedOrder.status}
                   </span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-black font-antonio text-gray-950 tracking-wide">
@@ -2274,6 +2279,7 @@ export default function AdminOrdersPage() {
                       <option value="impression">En cours d&apos;impression</option>
                       <option value="emballe">Emballée</option>
                       <option value="expedie">Expédiée</option>
+                      <option value="livre">Livrée</option>
                     </select>
 
                     <button

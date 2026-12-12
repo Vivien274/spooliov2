@@ -128,6 +128,8 @@ function SuiviContent() {
         return 3;
       case "expedie":
         return 4;
+      case "livre":
+        return 5;
       default:
         return 1;
     }
@@ -143,6 +145,8 @@ function SuiviContent() {
         return "Emballé à l'atelier 📦";
       case "expedie":
         return "Expédié / Prêt au retrait 🚚";
+      case "livre":
+        return "Livré ✅";
       default:
         return "Statut inconnu";
     }
@@ -250,16 +254,17 @@ function SuiviContent() {
                 <div
                   className="absolute left-[15px] sm:left-0 sm:top-[18px] w-[2px] sm:h-[2px] bg-emerald-500 z-0 transition-all duration-500"
                   style={{
-                    height: typeof window !== "undefined" && window.innerWidth < 640 ? `${((activeStep - 1) / 3) * 100}%` : "2px",
-                    width: typeof window !== "undefined" && window.innerWidth >= 640 ? `${((activeStep - 1) / 3) * 100}%` : "2px",
+                    height: typeof window !== "undefined" && window.innerWidth < 640 ? `${((activeStep - 1) / 4) * 100}%` : "2px",
+                    width: typeof window !== "undefined" && window.innerWidth >= 640 ? `${((activeStep - 1) / 4) * 100}%` : "2px",
                   }}
                 />
 
                 {[
                   { step: 1, label: "Payé", desc: "Paiement validé" },
-                  { step: 2, label: "Impression 3D", desc: "Berthe & Ursule impriment" },
+                  { step: 2, label: "Imprimé", desc: "Berthe & Ursule impriment" },
                   { step: 3, label: "Emballé", desc: "Colis prêt avec amour" },
-                  { step: 4, label: "Livré", desc: order.shippingMethod === "pickup" ? "Prêt au retrait" : "En cours de livraison" },
+                  { step: 4, label: "Expédié", desc: order.shippingMethod === "pickup" ? "Prêt au retrait" : "Remis au transporteur" },
+                  { step: 5, label: "Livré", desc: order.shippingMethod === "pickup" ? "Retiré à l'atelier" : "Colis réceptionné" },
                 ].map((s) => {
                   const isDone = activeStep >= s.step;
                   const isCurrent = activeStep === s.step;
@@ -336,6 +341,9 @@ function SuiviContent() {
                     : <span>✨ <strong className="text-zinc-950">Expédié !</strong> Votre colis a été remis au transporteur ({order.shippingMethod === "relay" ? "Mondial Relay" : order.shippingMethod === "denmark" ? "International Danemark" : "Colissimo Domicile"}). Vous recevrez un e-mail de suivi contenant les informations de transport incessamment.</span>
                   }</p>
                 )}
+                {order.status === "livre" && (
+                  <p>✅ <strong className="text-zinc-950">Livré !</strong> Votre commande a bien été {order.shippingMethod === "pickup" ? "retirée à l'atelier" : "livrée"}. Merci pour votre confiance et amusez-vous bien avec vos créations Spoolio !</p>
+                )}
               </div>
             </div>
 
@@ -343,7 +351,9 @@ function SuiviContent() {
             <div className="bg-white border border-[#E4E4E0] rounded-3xl p-6 shadow-xs">
               <h3 className="text-xs font-black text-zinc-950 uppercase tracking-wider mb-4">Récapitulatif des objets</h3>
               <div className="flex flex-col gap-3 font-sans">
-                {order.items.map((item, idx) => {
+                {order.items
+                  .filter((item) => !String(item.name || "").toLowerCase().trim().startsWith("frais de livraison"))
+                  .map((item, idx) => {
                   const itemUrl = getItemProductUrl(item);
                   const { mainName, options } = parseItemName(item.name);
                   return (
@@ -369,7 +379,7 @@ function SuiviContent() {
                         <span className="font-extrabold text-zinc-800">{(parseFloat(item.price) * item.quantity).toFixed(2)}€</span>
                       </div>
                       {options.length > 0 && (
-                        <OrderItemOptionsViewer options={options} />
+                        <OrderItemOptionsViewer options={options} isLight={true} />
                       )}
                     </div>
                   );

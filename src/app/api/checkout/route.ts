@@ -358,8 +358,8 @@ export async function POST(request: Request) {
     } else if (!isPureDonation && shippingMethod !== "pickup" && !isFreeShipping) {
       const isRelay = shippingMethod === "relay";
       const shippingLabel = isRelay
-        ? "Frais de livraison - Point Relais Mondial Relay (Boxtal)"
-        : "Frais de livraison - Colissimo Domicile (Boxtal)";
+        ? "Frais de livraison - Point Relais Mondial Relay"
+        : "Frais de livraison - Colissimo Domicile";
       const shippingAmount = isRelay ? shippingConfig.relayShippingCost : shippingConfig.homeShippingCost;
       computedShippingCost = shippingAmount;
 
