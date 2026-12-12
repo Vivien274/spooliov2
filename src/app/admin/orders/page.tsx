@@ -8,6 +8,7 @@ import { getItemProductUrl, parseItemName, printOrderPackingSlip } from "@/lib/o
 import { recommendPackaging } from "@/lib/packagingUtils";
 import OrderItemOptionsViewer from "@/components/OrderItemOptionsViewer";
 import ProductionColorBatcher from "@/components/ProductionColorBatcher";
+import SendcloudLabelPanel from "@/components/admin/SendcloudLabelPanel";
 
 const ADMIN_BLUE = "#2F3CD9";
 
@@ -1905,6 +1906,35 @@ export default function AdminOrdersPage() {
                             </div>
                           </div>
                         )}
+
+                        {/* Génération d'étiquette Sendcloud en 2 clics */}
+                        <SendcloudLabelPanel
+                          orderId={selectedOrder.id}
+                          shippingMethod={selectedOrder.shippingMethod}
+                          existingTrackingNumber={selectedOrder.trackingNumber}
+                          onLabelCreated={({ trackingNumber, markAsShipped }) => {
+                            setSelectedOrder((prev) =>
+                              prev
+                                ? {
+                                    ...prev,
+                                    trackingNumber: trackingNumber || prev.trackingNumber,
+                                    status: markAsShipped ? "expedie" : prev.status,
+                                  }
+                                : null
+                            );
+                            setOrders((prev) =>
+                              prev.map((o) =>
+                                o.id === selectedOrder.id
+                                  ? {
+                                      ...o,
+                                      trackingNumber: trackingNumber || o.trackingNumber,
+                                      status: markAsShipped ? "expedie" : o.status,
+                                    }
+                                  : o
+                              )
+                            );
+                          }}
+                        />
                       </div>
                     ) : (
                       <div className="space-y-2">
