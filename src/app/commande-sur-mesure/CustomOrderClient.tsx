@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import type { CustomOrderPayload } from "@/lib/customOrderToken";
 
@@ -12,7 +12,6 @@ export default function CustomOrderClient({
   payload: CustomOrderPayload;
   token: string;
 }) {
-  const router = useRouter();
   const { addToCart } = useCart();
   const addedRef = useRef(false);
 
@@ -20,52 +19,71 @@ export default function CustomOrderClient({
     if (addedRef.current) return;
     addedRef.current = true;
 
+    const selectedOptions: Record<string, string> = payload.note
+      ? { Précision: payload.note }
+      : {};
+
+    const customItem = {
+      id: `custom-${payload.id}`,
+      productId: -5000,
+      name: payload.name,
+      slug: payload.id,
+      price: payload.price.toFixed(2),
+      quantity: payload.qty || 1,
+      selectedOptions,
+      image: "",
+      isCustomOrder: true,
+      customOrderToken: token,
+    };
+
     try {
       const existingRaw = localStorage.getItem("spoolio_cart");
       const existingItems = existingRaw ? JSON.parse(existingRaw) : [];
-      const alreadyInCart =
-        Array.isArray(existingItems) &&
-        existingItems.some((it: any) => it.customOrderToken === token);
+      const list = Array.isArray(existingItems) ? existingItems : [];
+      const alreadyInCart = list.some(
+        (it: any) => it.customOrderToken === token || it.id === customItem.id
+      );
 
       if (!alreadyInCart) {
+        localStorage.setItem("spoolio_cart", JSON.stringify([...list, customItem]));
         addToCart(
           {
-            productId: -5000,
-            name: payload.name,
-            slug: payload.id,
-            price: payload.price.toFixed(2),
-            selectedOptions: payload.note ? { "Précision": payload.note } : {},
-            image: "",
+            productId: customItem.productId,
+            name: customItem.name,
+            slug: customItem.slug,
+            price: customItem.price,
+            selectedOptions: customItem.selectedOptions,
+            image: customItem.image,
             isCustomOrder: true,
             customOrderToken: token,
           },
-          payload.qty || 1,
+          customItem.quantity,
           false
         );
       }
     } catch {
       addToCart(
         {
-          productId: -5000,
-          name: payload.name,
-          slug: payload.id,
-          price: payload.price.toFixed(2),
-          selectedOptions: payload.note ? { "Précision": payload.note } : {},
-          image: "",
+          productId: customItem.productId,
+          name: customItem.name,
+          slug: customItem.slug,
+          price: customItem.price,
+          selectedOptions: customItem.selectedOptions,
+          image: customItem.image,
           isCustomOrder: true,
           customOrderToken: token,
         },
-        payload.qty || 1,
+        customItem.quantity,
         false
       );
     }
 
-    const timer = setTimeout(() => {
-      router.replace("/panier");
-    }, 350);
-
-    return () => clearTimeout(timer);
-  }, [addToCart, payload, token, router]);
+    // Redirect cleanly to /panier without being cancelled by context re-renders
+    window.setTimeout(() => {
+      window.location.replace("/panier");
+    }, 300);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-zinc-900 flex items-center justify-center p-6 font-sans">
@@ -89,6 +107,12 @@ export default function CustomOrderClient({
         <p className="text-xs text-zinc-500">
           Redirection vers votre panier en cours…
         </p>
+        <Link
+          href="/panier"
+          className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#FF5500] hover:bg-[#e64a00] text-white text-xs font-extrabold uppercase tracking-wider transition-colors"
+        >
+          Accéder à mon panier →
+        </Link>
       </div>
     </div>
   );
