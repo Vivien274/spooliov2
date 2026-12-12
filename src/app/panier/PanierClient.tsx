@@ -472,6 +472,8 @@ export default function PanierClient() {
                     <span className="select-none">🌾</span>
                   ) : item.productId === -2 ? (
                     <span className="select-none">☕</span>
+                  ) : item.isCustomOrder ? (
+                    <span className="select-none">✨</span>
                   ) : (item.slug === "clicker-mecanique-sur-mesure" || !item.image) && (!item.image || item.image.includes("clicker-sur-mesure-thumb.jpg")) ? (
                     <span className="select-none">⌨️</span>
                   ) : item.image ? (
@@ -505,6 +507,13 @@ export default function PanierClient() {
                         </span>
                         <span>{item.name}</span>
                       </Link>
+                    ) : item.isCustomOrder ? (
+                      <span className="text-zinc-900 dark:text-white flex items-center gap-1.5 flex-wrap">
+                        <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-orange-100 text-[#ff4f00]">
+                          ✨ Sur-mesure
+                        </span>
+                        <span>{item.name}</span>
+                      </span>
                     ) : item.productId < 0 ? (
                       <span className="text-zinc-900 dark:text-white">{item.name}</span>
                     ) : (
@@ -552,7 +561,7 @@ export default function PanierClient() {
 
                   {/* Quantity controls */}
                   <div className="flex items-center justify-between mt-3 pt-3 border-t border-zinc-200 dark:border-white/5">
-                    {item.productId < 0 && !item.isPack ? (
+                    {item.productId < 0 && !item.isPack && !item.isCustomOrder ? (
                       <span className="text-[10px] font-black text-zinc-500 uppercase tracking-widest bg-zinc-200 dark:bg-white/5 px-2.5 py-1 rounded-md">
                         Soutien Libre
                       </span>

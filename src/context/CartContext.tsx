@@ -16,6 +16,8 @@ export interface CartItem {
   loyaltyCardId?: string;
   isPack?: boolean;
   packId?: string;
+  isCustomOrder?: boolean;
+  customOrderToken?: string;
   packComponents?: {
     productId: number;
     name: string;
@@ -213,12 +215,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     productId: number,
     selectedOptions: Record<string, string>,
     isPack?: boolean,
-    packId?: string
+    packId?: string,
+    isCustomOrder?: boolean,
+    slug?: string
   ) => {
     const optionsKey = Object.entries(selectedOptions)
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([k, v]) => `${k}:${v}`)
       .join("-");
+    if (isCustomOrder && slug) {
+      return `custom-${slug}`;
+    }
     if (isPack && packId) {
       return `pack-${packId}-${optionsKey}`;
     }
@@ -230,7 +237,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     quantity: number = 1,
     openCart: boolean = true
   ) => {
-    const id = getComboId(item.productId, item.selectedOptions, item.isPack, item.packId);
+    const id = getComboId(
+      item.productId,
+      item.selectedOptions,
+      item.isPack,
+      item.packId,
+      item.isCustomOrder,
+      item.slug
+    );
 
     setCartItems((prevItems) => {
       if (item.productId === -3) {
@@ -279,7 +293,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const cartCount = cartItems
-    .filter((item) => item.productId > 0 || item.isPack)
+    .filter((item) => item.productId > 0 || item.isPack || item.isCustomOrder)
     .reduce((acc, item) => acc + item.quantity, 0);
 
   const cartTotal = cartItems.reduce(
@@ -288,7 +302,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 
   const cartTotalNormal = cartItems
-    .filter((item) => (item.productId > 0 || item.isPack) && !item.isLoyaltyReward)
+    .filter((item) => (item.productId > 0 || item.isPack || item.isCustomOrder) && !item.isLoyaltyReward)
     .reduce((acc, item) => acc + parseFloat(item.price) * item.quantity, 0);
 
   let discountAmount = 0;

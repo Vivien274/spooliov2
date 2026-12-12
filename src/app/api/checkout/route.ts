@@ -4,6 +4,7 @@ import { validatePromoCodeAction } from "@/app/actions/promoActions";
 import { prisma } from "@/lib/prisma";
 import { getPackById, getPackBySlug } from "@/lib/serverPacks";
 import { resolveVariationsPack } from "@/lib/variationsPack";
+import { verifyCustomOrderToken } from "@/lib/customOrderToken";
 import { DEFAULT_SHIPPING_CONFIG, ShippingConfig } from "@/types/shipping";
 import fs from "fs";
 import path from "path";
@@ -41,6 +42,24 @@ export async function POST(request: Request) {
     const resolvedItems = [];
     const checkoutPackIds: string[] = [];
     for (const rawItem of items) {
+      if (rawItem.isCustomOrder) {
+        const verified = verifyCustomOrderToken(String(rawItem.customOrderToken || ""));
+        if (!verified) {
+          return NextResponse.json(
+            { error: `L'article sur-mesure "${rawItem.name || "sélectionné"}" n'est plus valide.` },
+            { status: 400 }
+          );
+        }
+        resolvedItems.push({
+          ...rawItem,
+          name: verified.name,
+          slug: verified.id,
+          price: verified.price.toFixed(2),
+          selectedOptions: verified.note ? { "Précision": verified.note } : {},
+          isCustomOrder: true,
+        });
+        continue;
+      }
       if (rawItem.isPack) {
         const rawPackId = rawItem.packId ? String(rawItem.packId) : "";
 
@@ -113,7 +132,7 @@ export async function POST(request: Request) {
 
     // Server-side verification: prevent checkout if any product or pack component is out of stock (stock === 0)
     const directProductIds = resolvedItems
-      .filter((item: any) => !item.isPack)
+      .filter((item: any) => !item.isPack && !item.isCustomOrder)
       .map((item: any) => item.productId || item.id)
       .filter((id: any) => typeof id === "number" && id > 0);
 
@@ -163,7 +182,7 @@ export async function POST(request: Request) {
 
     // Compute normal items total for promo & shipping thresholds
     const normalTotal = resolvedItems
-      .filter((item: any) => item.productId > 0 || item.isPack || (typeof item.id === "number" && item.id > 0))
+      .filter((item: any) => item.productId > 0 || item.isPack || item.isCustomOrder || (typeof item.id === "number" && item.id > 0))
       .reduce((acc: number, item: any) => acc + parseFloat(item.price) * item.quantity, 0);
 
     const fullCartTotal = resolvedItems.reduce(

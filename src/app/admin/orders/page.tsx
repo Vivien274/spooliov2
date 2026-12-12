@@ -345,6 +345,44 @@ export default function AdminOrdersPage() {
   const [showNoteModal, setShowNoteModal] = useState<boolean>(false);
   const [noteText, setNoteText] = useState<string>("");
   const [sendingNoteLoading, setSendingNoteLoading] = useState<boolean>(false);
+  const [showCustomLinkModal, setShowCustomLinkModal] = useState<boolean>(false);
+  const [customItemName, setCustomItemName] = useState<string>("");
+  const [customItemPrice, setCustomItemPrice] = useState<string>("");
+  const [customItemQty, setCustomItemQty] = useState<string>("1");
+  const [customItemNote, setCustomItemNote] = useState<string>("");
+  const [customLinkLoading, setCustomLinkLoading] = useState<boolean>(false);
+  const [generatedCustomUrl, setGeneratedCustomUrl] = useState<string>("");
+  const [customLinkError, setCustomLinkError] = useState<string | null>(null);
+  const [customLinkCopied, setCustomLinkCopied] = useState<boolean>(false);
+
+  const handleGenerateCustomLink = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCustomLinkLoading(true);
+    setCustomLinkError(null);
+    setGeneratedCustomUrl("");
+    setCustomLinkCopied(false);
+    try {
+      const res = await fetch("/api/admin/custom-order-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: customItemName,
+          price: customItemPrice,
+          quantity: customItemQty,
+          note: customItemNote,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || "Impossible de générer le lien.");
+      }
+      setGeneratedCustomUrl(data.url);
+    } catch (err: any) {
+      setCustomLinkError(err.message || "Erreur lors de la génération du lien.");
+    } finally {
+      setCustomLinkLoading(false);
+    }
+  };
   const [copiedFieldKey, setCopiedFieldKey] = useState<string | null>(null);
   const [resyncingStripe, setResyncingStripe] = useState<boolean>(false);
 
@@ -904,6 +942,18 @@ export default function AdminOrdersPage() {
           </p>
         </div>
         <div className="flex gap-2 flex-wrap items-center">
+          <button
+            onClick={() => {
+              setShowCustomLinkModal(true);
+              setGeneratedCustomUrl("");
+              setCustomLinkError(null);
+              setCustomLinkCopied(false);
+            }}
+            className="text-xs px-4 py-2 border border-[#ff4f00]/30 bg-[#ff4f00] text-white hover:bg-[#e64600] rounded-xl font-bold transition-all cursor-pointer shadow-sm flex items-center gap-1.5"
+          >
+            <span>🔗</span>
+            <span>Lien commande sur-mesure</span>
+          </button>
           <button
             onClick={() => setShowCreateModal(true)}
             className="text-xs px-4 py-2 border border-emerald-500/40 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500 hover:text-black rounded-xl font-bold transition-all cursor-pointer shadow-md flex items-center gap-1.5"
@@ -2499,6 +2549,153 @@ export default function AdminOrdersPage() {
                   className="flex-1 py-3 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-amber-950 font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-lg flex items-center justify-center gap-2"
                 >
                   {sendingNoteLoading ? "Envoi en cours..." : "Envoyer l'e-mail 📧"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modale Générateur de Lien de Commande Sur-Mesure */}
+      {showCustomLinkModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setShowCustomLinkModal(false)}
+        >
+          <div
+            className="bg-white border border-gray-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-5 font-sans"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-[10px] font-mono font-black uppercase tracking-wider text-[#ff4f00] mb-1.5">
+                  ✨ Hors-catalogue
+                </span>
+                <h3 className="text-xl font-black font-antonio uppercase tracking-tight text-gray-950">
+                  Lien de commande sur-mesure
+                </h3>
+                <p className="text-xs text-gray-500 mt-1">
+                  Génère un lien privé signé qui ajoute cet article au panier de la cliente (choix Mondial Relay / Colissimo + paiement Stripe normal).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCustomLinkModal(false)}
+                className="w-8 h-8 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center font-bold cursor-pointer shrink-0"
+              >
+                &times;
+              </button>
+            </div>
+
+            <form onSubmit={handleGenerateCustomLink} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-gray-700 uppercase block">
+                  Nom de l&apos;article <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={customItemName}
+                  onChange={(e) => setCustomItemName(e.target.value)}
+                  placeholder="Ex: Support de manette sur-mesure"
+                  className="w-full h-11 px-3.5 bg-gray-50 border border-gray-300 rounded-xl text-xs font-semibold text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#ff4f00] focus:bg-white"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-700 uppercase block">
+                    Prix unitaire (€) <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.50"
+                    required
+                    value={customItemPrice}
+                    onChange={(e) => setCustomItemPrice(e.target.value)}
+                    placeholder="15.00"
+                    className="w-full h-11 px-3.5 bg-gray-50 border border-gray-300 rounded-xl text-xs font-bold text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#ff4f00] focus:bg-white font-mono"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-700 uppercase block">
+                    Quantité
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="99"
+                    value={customItemQty}
+                    onChange={(e) => setCustomItemQty(e.target.value)}
+                    className="w-full h-11 px-3.5 bg-gray-50 border border-gray-300 rounded-xl text-xs font-bold text-gray-900 focus:outline-none focus:border-[#ff4f00] focus:bg-white font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-gray-700 uppercase block">
+                  Précision / couleur (optionnel)
+                </label>
+                <input
+                  type="text"
+                  value={customItemNote}
+                  onChange={(e) => setCustomItemNote(e.target.value)}
+                  placeholder="Ex: Couleur Noir Mat — Manette PS5"
+                  className="w-full h-11 px-3.5 bg-gray-50 border border-gray-300 rounded-xl text-xs font-medium text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#ff4f00] focus:bg-white"
+                />
+              </div>
+
+              {customLinkError && (
+                <div className="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
+                  ⚠️ {customLinkError}
+                </div>
+              )}
+
+              {generatedCustomUrl && (
+                <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-2.5">
+                  <div className="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5">
+                    <Check className="w-4 h-4 text-emerald-600" />
+                    <span>Lien privé prêt à envoyer !</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      readOnly
+                      value={generatedCustomUrl}
+                      onFocus={(e) => e.currentTarget.select()}
+                      className="flex-1 h-9 px-3 bg-white border border-emerald-200 rounded-lg text-[11px] font-mono text-gray-800 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(generatedCustomUrl);
+                        setCustomLinkCopied(true);
+                        setTimeout(() => setCustomLinkCopied(false), 2500);
+                      }}
+                      className="h-9 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
+                    >
+                      {customLinkCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{customLinkCopied ? "Copié !" : "Copier"}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div className="pt-2 flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowCustomLinkModal(false)}
+                  className="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer"
+                >
+                  Fermer
+                </button>
+                <button
+                  type="submit"
+                  disabled={customLinkLoading || !customItemName.trim() || !customItemPrice}
+                  className="flex-1 py-3 bg-[#ff4f00] hover:bg-[#e64600] disabled:opacity-50 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-md"
+                >
+                  {customLinkLoading ? "Génération..." : "Générer le lien 🔗"}
                 </button>
               </div>
             </form>
