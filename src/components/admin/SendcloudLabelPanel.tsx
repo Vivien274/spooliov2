@@ -4,11 +4,10 @@ import React, { useState, useEffect } from "react";
 import { Printer, Truck, Loader2, CheckCircle2, AlertCircle, ExternalLink, RefreshCw } from "lucide-react";
 
 interface SendcloudMethod {
-  id: number;
+  code: string;
   name: string;
   carrier: string;
-  minWeight: number;
-  maxWeight: number;
+  lastMile: string;
   price: number | null;
   countryIso: string;
 }
@@ -77,7 +76,7 @@ export default function SendcloudLabelPanel({
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [methods, setMethods] = useState<SendcloudMethod[]>([]);
-  const [selectedMethodId, setSelectedMethodId] = useState<number | null>(null);
+  const [selectedOptionCode, setSelectedOptionCode] = useState<string>("");
   const [servicePoint, setServicePoint] = useState<SendcloudServicePoint | null>(null);
   const [recipientSummary, setRecipientSummary] = useState<string>("");
   const [markAsShipped, setMarkAsShipped] = useState<boolean>(true);
@@ -87,7 +86,7 @@ export default function SendcloudLabelPanel({
     setExpanded(false);
     setError(null);
     setMethods([]);
-    setSelectedMethodId(null);
+    setSelectedOptionCode("");
     setServicePoint(null);
     setCreatedLabel(loadStoredLabel(orderId));
   }, [orderId]);
@@ -107,7 +106,7 @@ export default function SendcloudLabelPanel({
         throw new Error(data.error || "Sendcloud non configuré.");
       }
       setMethods(data.methods || []);
-      setSelectedMethodId(data.recommendedMethodId || data.methods?.[0]?.id || null);
+      setSelectedOptionCode(data.recommendedOptionCode || data.methods?.[0]?.code || "");
       setServicePoint(data.servicePoint || null);
       if (data.recipient) {
         setRecipientSummary(
@@ -132,7 +131,7 @@ export default function SendcloudLabelPanel({
   };
 
   const handleCreateLabel = async () => {
-    if (!selectedMethodId) return;
+    if (!selectedOptionCode) return;
     setCreating(true);
     setError(null);
     try {
@@ -141,7 +140,7 @@ export default function SendcloudLabelPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           orderId,
-          shippingMethodId: selectedMethodId,
+          shippingOptionCode: selectedOptionCode,
           weightKg,
           servicePointId: shippingMethod === "relay" ? servicePoint?.id || null : null,
           markAsShipped,
@@ -174,7 +173,7 @@ export default function SendcloudLabelPanel({
     }
   };
 
-  const selectedMethod = methods.find((m) => m.id === selectedMethodId) || null;
+  const selectedMethod = methods.find((m) => m.code === selectedOptionCode) || null;
 
   return (
     <div className="pt-3 mt-3 border-t border-gray-200 space-y-2.5">
@@ -332,12 +331,12 @@ export default function SendcloudLabelPanel({
                     Transporteur & tarif Sendcloud
                   </label>
                   <select
-                    value={selectedMethodId || ""}
-                    onChange={(e) => setSelectedMethodId(Number(e.target.value))}
+                    value={selectedOptionCode}
+                    onChange={(e) => setSelectedOptionCode(e.target.value)}
                     className="w-full h-9 px-2.5 rounded-lg bg-white border border-gray-300 text-xs font-bold text-gray-900 focus:outline-none focus:border-[#ff4f00] cursor-pointer"
                   >
                     {methods.map((m) => (
-                      <option key={m.id} value={m.id}>
+                      <option key={m.code} value={m.code}>
                         {m.name} {m.price !== null ? `— ${m.price.toFixed(2).replace(".", ",")} €` : ""}
                       </option>
                     ))}
@@ -371,7 +370,7 @@ export default function SendcloudLabelPanel({
               <button
                 type="button"
                 onClick={handleCreateLabel}
-                disabled={creating || !selectedMethodId || (shippingMethod === "relay" && !servicePoint)}
+                disabled={creating || !selectedOptionCode || (shippingMethod === "relay" && !servicePoint)}
                 className="w-full py-2.5 px-3.5 rounded-xl bg-[#ff4f00] hover:bg-[#e64600] disabled:bg-gray-300 text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer disabled:cursor-not-allowed"
               >
                 {creating ? (

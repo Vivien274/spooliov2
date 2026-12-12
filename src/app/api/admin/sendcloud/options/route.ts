@@ -4,7 +4,7 @@ import { verifySession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
   isSendcloudConfigured,
-  getSendcloudShippingMethods,
+  getSendcloudShippingOptionsV3,
   findSendcloudServicePoint,
   parseOrderRecipientAddress,
 } from "@/lib/sendcloud";
@@ -95,7 +95,7 @@ export async function GET(request: Request) {
       }
     }
 
-    const { methods, recommendedMethodId } = await getSendcloudShippingMethods({
+    const { methods, recommendedOptionCode } = await getSendcloudShippingOptionsV3({
       toCountry: recipient.country,
       weightKg,
       isServicePoint: isRelay,
@@ -109,7 +109,7 @@ export async function GET(request: Request) {
       recipient,
       servicePoint,
       methods,
-      recommendedMethodId,
+      recommendedOptionCode,
     });
   } catch (e: any) {
     console.error("[Sendcloud Options Error]:", e);

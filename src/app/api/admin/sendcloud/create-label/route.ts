@@ -4,7 +4,7 @@ import { verifySession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
   isSendcloudConfigured,
-  createSendcloudParcel,
+  createSendcloudShipmentV3,
   parseOrderRecipientAddress,
 } from "@/lib/sendcloud";
 import { sendOrderShippedEmail } from "@/lib/email";
@@ -33,16 +33,16 @@ export async function POST(request: Request) {
     const body = await request.json();
     const {
       orderId,
-      shippingMethodId,
+      shippingOptionCode,
       weightKg = 0.25,
       servicePointId = null,
       markAsShipped = true,
       sendEmail = true,
     } = body;
 
-    if (!orderId || !shippingMethodId) {
+    if (!orderId || !shippingOptionCode) {
       return NextResponse.json(
-        { error: "orderId et shippingMethodId sont requis." },
+        { error: "orderId et shippingOptionCode sont requis." },
         { status: 400 }
       );
     }
@@ -78,10 +78,10 @@ export async function POST(request: Request) {
 
     const recipient = parseOrderRecipientAddress(order);
 
-    const created = await createSendcloudParcel({
+    const created = await createSendcloudShipmentV3({
       orderId: order.id,
       recipient,
-      shippingMethodId: Number(shippingMethodId),
+      shippingOptionCode: String(shippingOptionCode),
       weightKg: parseFloat(String(weightKg)) || 0.25,
       servicePointId: servicePointId ? Number(servicePointId) : null,
     });

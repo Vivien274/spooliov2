@@ -1,19 +1,19 @@
 /**
- * Sendcloud API v2 Client Helper
+ * Sendcloud API v3 Client Helper
  * Real integration for automated Mondial Relay, Colissimo & international shipping labels.
  */
 
-const SENDCLOUD_API_BASE = "https://panel.sendcloud.sc/api/v2";
+const SENDCLOUD_V2_BASE = "https://panel.sendcloud.sc/api/v2";
+const SENDCLOUD_V3_BASE = "https://panel.sendcloud.sc/api/v3";
 const SENDCLOUD_SP_BASE = "https://servicepoints.sendcloud.sc/api/v2";
 
-export interface SendcloudShippingMethod {
-  id: number;
+export interface SendcloudShippingOption {
+  code: string;
   name: string;
   carrier: string;
-  minWeight: number;
-  maxWeight: number;
-  servicePointInput: "none" | "required" | "optional" | string;
+  lastMile: string;
   price: number | null;
+  currency: string;
   countryIso: string;
 }
 
@@ -27,6 +27,19 @@ export interface SendcloudServicePoint {
   city: string;
   country: string;
   carrier: string;
+}
+
+export interface SendcloudSenderAddress {
+  id: number;
+  company_name: string;
+  contact_name: string;
+  email: string;
+  telephone: string;
+  street: string;
+  house_number: string;
+  postal_code: string;
+  city: string;
+  country: string;
 }
 
 export interface ParsedRecipientAddress {
@@ -59,142 +72,139 @@ function getAuthHeader(): string {
   return `Basic ${Buffer.from(`${pub}:${sec}`).toString("base64")}`;
 }
 
-// Simple in-memory caches
-let cachedSenderAddressId: { id: number; ts: number } | null = null;
-const methodsCache = new Map<string, { methods: SendcloudShippingMethod[]; ts: number }>();
+let cachedSenderAddress: { addr: SendcloudSenderAddress; ts: number } | null = null;
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
-export async function getSendcloudSenderAddressId(): Promise<number | null> {
-  if (cachedSenderAddressId && Date.now() - cachedSenderAddressId.ts < CACHE_TTL_MS) {
-    return cachedSenderAddressId.id;
+export async function getSendcloudSenderAddress(): Promise<SendcloudSenderAddress | null> {
+  if (cachedSenderAddress && Date.now() - cachedSenderAddress.ts < CACHE_TTL_MS) {
+    return cachedSenderAddress.addr;
   }
-  const res = await fetch(`${SENDCLOUD_API_BASE}/user/addresses/sender`, {
+  const res = await fetch(`${SENDCLOUD_V2_BASE}/user/addresses/sender`, {
     headers: { Authorization: getAuthHeader() },
     cache: "no-store",
   });
-  if (!res.ok) {
-    return null;
-  }
+  if (!res.ok) return null;
   const data = await res.json();
   const first = Array.isArray(data?.sender_addresses) ? data.sender_addresses[0] : null;
   if (first?.id) {
-    cachedSenderAddressId = { id: Number(first.id), ts: Date.now() };
-    return cachedSenderAddressId.id;
+    const addr: SendcloudSenderAddress = {
+      id: Number(first.id),
+      company_name: String(first.company_name || "Spoolio.fr"),
+      contact_name: String(first.contact_name || "Vivien Bocquelet"),
+      email: String(first.email || "contact@spoolio.fr"),
+      telephone: String(first.telephone || "+33634725513"),
+      street: String(first.street || "rue du Hoccart"),
+      house_number: String(first.house_number || "40"),
+      postal_code: String(first.postal_code || "59560"),
+      city: String(first.city || "Comines"),
+      country: String(first.country || "FR"),
+    };
+    cachedSenderAddress = { addr, ts: Date.now() };
+    return addr;
   }
   return null;
 }
 
-export async function getSendcloudShippingMethods(params: {
+export async function getSendcloudShippingOptionsV3(params: {
   toCountry: string;
   weightKg: number;
   isServicePoint: boolean;
   isLocker?: boolean;
-  senderAddressId?: number | null;
 }): Promise<{
-  methods: SendcloudShippingMethod[];
-  recommendedMethodId: number | null;
+  methods: SendcloudShippingOption[];
+  recommendedOptionCode: string | null;
 }> {
   const country = (params.toCountry || "FR").toUpperCase();
-  const senderId = params.senderAddressId ?? (await getSendcloudSenderAddressId());
-  const cacheKey = `${senderId || "default"}:${country}`;
+  const weightVal = Math.max(0.05, Number(params.weightKg) || 0.25);
 
-  let allForCountry: SendcloudShippingMethod[] = [];
-  const cached = methodsCache.get(cacheKey);
+  const res = await fetch(`${SENDCLOUD_V3_BASE}/fetch-shipping-options`, {
+    method: "POST",
+    headers: {
+      Authorization: getAuthHeader(),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from_country_code: "FR",
+      to_country_code: country,
+      weight: {
+        value: weightVal,
+        unit: "kg",
+      },
+    }),
+    cache: "no-store",
+  });
 
-  if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
-    allForCountry = cached.methods;
-  } else {
-    const url = new URL(`${SENDCLOUD_API_BASE}/shipping_methods`);
-    if (senderId) url.searchParams.set("sender_address", String(senderId));
-    url.searchParams.set("to_country", country);
-
-    const res = await fetch(url.toString(), {
-      headers: { Authorization: getAuthHeader() },
-      cache: "no-store",
-    });
-
-    if (!res.ok) {
-      const txt = await res.text().catch(() => "");
-      throw new Error(`Sendcloud shipping_methods HTTP ${res.status}: ${txt.slice(0, 200)}`);
-    }
-
-    const data = await res.json();
-    const rawList = Array.isArray(data?.shipping_methods) ? data.shipping_methods : [];
-    allForCountry = rawList
-      .filter((m: any) => m.carrier !== "test_carrier" && m.carrier !== "sendcloud")
-      .map((m: any) => {
-        const cEntry = Array.isArray(m.countries)
-          ? m.countries.find((c: any) => String(c.iso_2).toUpperCase() === country)
-          : null;
-        return {
-          id: Number(m.id),
-          name: String(m.name || ""),
-          carrier: String(m.carrier || ""),
-          minWeight: parseFloat(m.min_weight) || 0,
-          maxWeight: parseFloat(m.max_weight) || 30,
-          servicePointInput: String(m.service_point_input || "none"),
-          price: cEntry && cEntry.price !== undefined ? parseFloat(cEntry.price) : null,
-          countryIso: country,
-        };
-      });
-
-    methodsCache.set(cacheKey, { methods: allForCountry, ts: Date.now() });
+  if (!res.ok) {
+    const txt = await res.text().catch(() => "");
+    throw new Error(`Sendcloud v3 fetch-shipping-options HTTP ${res.status}: ${txt.slice(0, 250)}`);
   }
 
-  const w = Math.max(0.05, Number(params.weightKg) || 0.25);
+  const data = await res.json();
+  const rawList = Array.isArray(data?.data) ? data.data : [];
 
-  const filtered = allForCountry
-    .filter((m) => {
-      const weightOk = w >= m.minWeight - 0.001 && w <= m.maxWeight + 0.001;
-      if (!weightOk) return false;
-      if (params.isServicePoint) {
-        return m.servicePointInput === "required";
-      }
-      return m.servicePointInput === "none";
+  const allOptions: SendcloudShippingOption[] = rawList
+    .filter((o: any) => {
+      const c = String(o.carrier?.code || "");
+      return c !== "test_carrier" && c !== "sendcloud";
     })
-    .filter((m) => !m.name.toLowerCase().includes(" qr "))
-    .sort((a, b) => {
-      const pa = a.price ?? 9999;
-      const pb = b.price ?? 9999;
-      return pa - pb;
+    .map((o: any) => {
+      const qPrice = o.quotes?.[0]?.price?.total?.value;
+      const qCurr = o.quotes?.[0]?.price?.total?.currency || "EUR";
+      return {
+        code: String(o.code || ""),
+        name: String(o.name || o.code || ""),
+        carrier: String(o.carrier?.code || ""),
+        lastMile: String(o.functionalities?.last_mile || "home_delivery"),
+        price: qPrice !== undefined && qPrice !== null ? parseFloat(String(qPrice)) : null,
+        currency: String(qCurr),
+        countryIso: country,
+      };
     });
 
-  // Pick smart default
-  let recommended: SendcloudShippingMethod | undefined;
+  const filtered = allOptions
+    .filter((o) => {
+      const nameLower = o.name.toLowerCase();
+      if (nameLower.includes(" qr") || o.code.includes("labelless") || o.code.includes("service_point_qr")) {
+        return false;
+      }
+      if (params.isServicePoint) {
+        return (
+          o.lastMile === "service_point" ||
+          o.lastMile === "locker" ||
+          o.lastMile === "locker_or_service_point"
+        );
+      }
+      return o.lastMile === "home_delivery" || o.lastMile === "mailbox";
+    })
+    .sort((a, b) => (a.price ?? 9999) - (b.price ?? 9999));
+
+  let recommended: SendcloudShippingOption | undefined;
   if (params.isServicePoint) {
     if (params.isLocker) {
       recommended = filtered.find(
-        (m) =>
-          m.carrier === "mondial_relay" &&
-          m.name.toLowerCase().includes("locker") &&
-          !m.name.toLowerCase().includes("qr")
+        (o) => o.carrier === "mondial_relay" && o.lastMile === "locker"
       );
     }
     if (!recommended) {
       recommended = filtered.find(
-        (m) =>
-          m.carrier === "mondial_relay" &&
-          m.name.toLowerCase().includes("point relais") &&
-          !m.name.toLowerCase().includes("qr")
+        (o) => o.carrier === "mondial_relay" && o.lastMile === "service_point"
       );
     }
     if (!recommended) {
-      recommended = filtered.find((m) => m.carrier === "mondial_relay") || filtered[0];
+      recommended = filtered.find((o) => o.carrier === "mondial_relay") || filtered[0];
     }
   } else {
-    // Home delivery: prefer Colissimo Home (without signature) if available, else cheapest
     recommended =
       filtered.find(
-        (m) =>
-          m.carrier === "colissimo" &&
-          m.name.toLowerCase().includes("home") &&
-          !m.name.toLowerCase().includes("signature")
+        (o) =>
+          o.carrier === "colissimo" &&
+          !o.name.toLowerCase().includes("signature")
       ) || filtered[0];
   }
 
   return {
-    methods: filtered.slice(0, 30),
-    recommendedMethodId: recommended ? recommended.id : null,
+    methods: filtered,
+    recommendedOptionCode: recommended ? recommended.code : null,
   };
 }
 
@@ -235,7 +245,6 @@ export async function findSendcloudServicePoint(params: {
   const rawCodeDigits = (params.relayCode || "").replace(/\D/g, "").replace(/^0+/, "");
   const normTargetName = normalizeStr(params.relayName || "");
 
-  // 1. Exact numeric code match (e.g. MR-021866 -> 21866 matches FR021866 / FR21866)
   let match = rawCodeDigits
     ? list.find((sp: any) => {
         const spDigits = String(sp.code || "").replace(/\D/g, "").replace(/^0+/, "");
@@ -243,12 +252,10 @@ export async function findSendcloudServicePoint(params: {
       })
     : null;
 
-  // 2. Exact normalized name match
   if (!match && normTargetName) {
     match = list.find((sp: any) => normalizeStr(sp.name || "") === normTargetName);
   }
 
-  // 3. Partial name overlap match
   if (!match && normTargetName) {
     const tokens = normTargetName.split(" ").filter((t) => t.length >= 3);
     let bestScore = 0;
@@ -263,7 +270,6 @@ export async function findSendcloudServicePoint(params: {
     if (bestScore === 0) match = null;
   }
 
-  // 4. Fallback to closest point in that postal code
   if (!match) {
     match = list[0];
   }
@@ -301,8 +307,6 @@ export function parseOrderRecipientAddress(order: {
     } catch {}
   }
 
-  // For relay orders, prefer billingAddress if stored (so recipient's real street/postal is passed alongside service_point),
-  // otherwise fall back to shippingAddress / relayDetails.address
   const rawAddress =
     order.shippingMethod === "relay" && relayObj?.billingAddress
       ? String(relayObj.billingAddress)
@@ -333,7 +337,6 @@ export function parseOrderRecipientAddress(order: {
 
   const bodyLines = countryLineUsed ? lines.slice(0, -1) : [...lines];
 
-  // Drop first line if it matches customerName
   const normCust = normalizeStr(order.customerName || "");
   if (bodyLines.length > 1 && normCust && normalizeStr(bodyLines[0]) === normCust) {
     bodyLines.shift();
@@ -344,7 +347,6 @@ export function parseOrderRecipientAddress(order: {
   let streetLine = "";
   let address2 = "";
 
-  // Find zip + city line (supports 5-digit FR or 4-digit BE/DK)
   let zipLineIdx = -1;
   for (let i = bodyLines.length - 1; i >= 0; i--) {
     const m = bodyLines[i].match(/\b(\d{4,5})\b\s+(.+)/);
@@ -358,7 +360,6 @@ export function parseOrderRecipientAddress(order: {
 
   if (zipLineIdx !== -1) {
     const beforeZip = bodyLines.slice(0, zipLineIdx);
-    // Also handle "183 RUE ATHENA, 38490 AOSTE" single-line format
     const zipLinePrefix = bodyLines[zipLineIdx]
       .replace(new RegExp(`[,\\s]*\\b${postalCode}\\b.*$`), "")
       .trim();
@@ -375,7 +376,6 @@ export function parseOrderRecipientAddress(order: {
     address2 = bodyLines.slice(1).join(", ");
   }
 
-  // Split house number from street if leading digits (e.g. "40 rue du Hoccart" -> houseNumber: "40", street: "rue du Hoccart")
   let houseNumber = "";
   let street = streetLine;
   const leadingNumMatch = streetLine.match(/^(\d+[A-Za-z]?(?:\s*(?:bis|ter|quater))?)[,\s]+(.+)$/i);
@@ -397,82 +397,129 @@ export function parseOrderRecipientAddress(order: {
   };
 }
 
-export async function createSendcloudParcel(params: {
+export async function createSendcloudShipmentV3(params: {
   orderId: string;
   recipient: ParsedRecipientAddress;
-  shippingMethodId: number;
+  shippingOptionCode: string;
   weightKg: number;
   servicePointId?: number | null;
-  senderAddressId?: number | null;
 }): Promise<{
   parcelId: number;
   trackingNumber: string;
   trackingUrl: string;
   carrierCode: string;
-  labelNormalPrinter: string[];
-  labelPrinter10x15: string | null;
 }> {
-  const senderId = params.senderAddressId ?? (await getSendcloudSenderAddressId());
+  const sender = await getSendcloudSenderAddress();
 
-  const parcelPayload: Record<string, any> = {
-    name: params.recipient.name,
-    address: params.recipient.street,
-    house_number: params.recipient.houseNumber || "",
-    address_2: params.recipient.address2 || "",
-    city: params.recipient.city,
+  const fromAddress = sender
+    ? {
+        name: sender.contact_name || "Vivien Bocquelet",
+        company_name: sender.company_name || "Spoolio.fr",
+        address_line_1: [sender.house_number, sender.street].filter(Boolean).join(" ").trim(),
+        postal_code: sender.postal_code,
+        city: sender.city,
+        country_code: sender.country.toUpperCase(),
+        email: sender.email,
+        phone_number: sender.telephone,
+      }
+    : {
+        name: "Vivien Bocquelet",
+        company_name: "Spoolio.fr",
+        address_line_1: "40 rue du Hoccart",
+        postal_code: "59560",
+        city: "Comines",
+        country_code: "FR",
+        email: "contact@spoolio.fr",
+        phone_number: "+33634725513",
+      };
+
+  const toAddressLine1 = [params.recipient.houseNumber, params.recipient.street]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+
+  const toAddress: Record<string, any> = {
+    name: params.recipient.name || "Client Spoolio",
+    address_line_1: toAddressLine1 || "Adresse non précisée",
     postal_code: params.recipient.postalCode,
-    country: params.recipient.country.toUpperCase(),
-    email: params.recipient.email,
-    telephone: params.recipient.phone || "",
+    city: params.recipient.city,
+    country_code: params.recipient.country.toUpperCase(),
+  };
+  if (params.recipient.address2) {
+    toAddress.address_line_2 = params.recipient.address2;
+  }
+  if (params.recipient.email) {
+    toAddress.email = params.recipient.email;
+  }
+  if (params.recipient.phone) {
+    toAddress.phone_number = params.recipient.phone;
+  }
+
+  const payload: Record<string, any> = {
     order_number: params.orderId,
-    weight: Math.max(0.05, Number(params.weightKg) || 0.25).toFixed(3),
-    shipment: {
-      id: Number(params.shippingMethodId),
+    from_address: fromAddress,
+    to_address: toAddress,
+    ship_with: {
+      type: "shipping_option_code",
+      properties: {
+        shipping_option_code: params.shippingOptionCode,
+      },
     },
-    request_label: true,
+    parcels: [
+      {
+        weight: {
+          value: Math.max(0.05, Number(params.weightKg) || 0.25),
+          unit: "kg",
+        },
+      },
+    ],
   };
 
-  if (senderId) {
-    parcelPayload.from_address = senderId;
-  }
-
   if (params.servicePointId) {
-    parcelPayload.to_service_point = Number(params.servicePointId);
+    payload.to_service_point = {
+      id: Number(params.servicePointId),
+    };
   }
 
-  const res = await fetch(`${SENDCLOUD_API_BASE}/parcels`, {
+  const res = await fetch(`${SENDCLOUD_V3_BASE}/shipments/announce`, {
     method: "POST",
     headers: {
       Authorization: getAuthHeader(),
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ parcel: parcelPayload }),
+    body: JSON.stringify(payload),
   });
 
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    const errMsg =
-      data?.error?.message ||
-      (typeof data?.error === "string" ? data.error : null) ||
-      JSON.stringify(data).slice(0, 300);
+    let errMsg = `HTTP ${res.status}`;
+    if (Array.isArray(data?.errors) && data.errors.length > 0) {
+      errMsg = data.errors
+        .map((e: any) =>
+          e.source?.pointer ? `${e.source.pointer}: ${e.detail}` : e.detail || e.title || JSON.stringify(e)
+        )
+        .join(" | ");
+    } else if (data?.error?.message) {
+      errMsg = data.error.message;
+    } else if (typeof data?.detail === "string") {
+      errMsg = data.detail;
+    }
     throw new Error(`Erreur Sendcloud (${res.status}) : ${errMsg}`);
   }
 
-  const parcel = data?.parcel;
-  if (!parcel?.id) {
-    throw new Error("Réponse Sendcloud incomplète (parcel.id manquant).");
+  const shipment = data?.data || data;
+  const firstParcel = Array.isArray(shipment?.parcels) ? shipment.parcels[0] : null;
+
+  if (!firstParcel?.id) {
+    throw new Error("Réponse Sendcloud v3 incomplète (parcel.id manquant).");
   }
 
   return {
-    parcelId: Number(parcel.id),
-    trackingNumber: String(parcel.tracking_number || ""),
-    trackingUrl: String(parcel.tracking_url || ""),
-    carrierCode: String(parcel.carrier?.code || ""),
-    labelNormalPrinter: Array.isArray(parcel.label?.normal_printer)
-      ? parcel.label.normal_printer
-      : [],
-    labelPrinter10x15: parcel.label?.label_printer || null,
+    parcelId: Number(firstParcel.id),
+    trackingNumber: String(firstParcel.tracking_number || ""),
+    trackingUrl: String(firstParcel.tracking_url || ""),
+    carrierCode: String(shipment?.carrier?.code || params.shippingOptionCode.split(":")[0] || ""),
   };
 }
 
@@ -480,12 +527,10 @@ export async function fetchSendcloudLabelPdf(
   parcelId: number,
   format: "a4" | "a6" = "a4"
 ): Promise<ArrayBuffer> {
-  const endpoint =
-    format === "a6"
-      ? `${SENDCLOUD_API_BASE}/labels/label_printer/${parcelId}`
-      : `${SENDCLOUD_API_BASE}/labels/normal_printer/${parcelId}?start_from=0`;
+  const paperSize = format === "a6" ? "A6" : "A4";
+  const v3Url = `${SENDCLOUD_V3_BASE}/parcels/${parcelId}/documents/label?paper_size=${paperSize}`;
 
-  const res = await fetch(endpoint, {
+  const res = await fetch(v3Url, {
     headers: {
       Authorization: getAuthHeader(),
       Accept: "application/pdf",
@@ -493,10 +538,28 @@ export async function fetchSendcloudLabelPdf(
     cache: "no-store",
   });
 
-  if (!res.ok) {
+  if (res.ok) {
+    return res.arrayBuffer();
+  }
+
+  // Fallback to v2 label download endpoint if v3 document route returns an error
+  const v2Url =
+    format === "a6"
+      ? `${SENDCLOUD_V2_BASE}/labels/label_printer/${parcelId}`
+      : `${SENDCLOUD_V2_BASE}/labels/normal_printer/${parcelId}?start_from=0`;
+
+  const fallbackRes = await fetch(v2Url, {
+    headers: {
+      Authorization: getAuthHeader(),
+      Accept: "application/pdf",
+    },
+    cache: "no-store",
+  });
+
+  if (!fallbackRes.ok) {
     const txt = await res.text().catch(() => "");
     throw new Error(`Impossible de télécharger le PDF Sendcloud (${res.status}): ${txt.slice(0, 200)}`);
   }
 
-  return res.arrayBuffer();
+  return fallbackRes.arrayBuffer();
 }
