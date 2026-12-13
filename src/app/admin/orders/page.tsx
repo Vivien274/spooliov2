@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Copy, Check, ExternalLink, Calendar, Store, Truck, Package } from "lucide-react";
+import { Copy, Check, ExternalLink, Calendar, Store, Truck, Package, LayoutGrid, List } from "lucide-react";
 import { useAdminTheme } from "../AdminThemeContext";
 import { getItemProductUrl, parseItemName, printOrderPackingSlip } from "@/lib/orderUtils";
 import OrderItemOptionsViewer from "@/components/OrderItemOptionsViewer";
@@ -191,6 +191,7 @@ export default function AdminOrdersPage() {
   const [statusChangeLoading, setStatusChangeLoading] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [activeTab, setActiveTab] = useState<"active" | "archived" | "production">("active");
+  const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [sortBy, setSortBy] = useState<"id" | "date" | "client" | "articles" | "shipping" | "total" | "status">("date");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
@@ -1133,24 +1134,321 @@ export default function AdminOrdersPage() {
                   <span>{tab.label}</span>
                 </button>
               ))}
+
+              {/* View Mode Switcher (Cartes / Tableau) */}
+              <div className="inline-flex items-center bg-white border border-gray-200 rounded-xl p-0.5 ml-1 shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("cards")}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                    viewMode === "cards"
+                      ? "bg-[#ff4f00] text-white shadow-2xs"
+                      : "text-gray-600 hover:text-gray-950"
+                  }`}
+                  title="Affichage en cartes"
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Cartes</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("table")}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                    viewMode === "table"
+                      ? "bg-[#ff4f00] text-white shadow-2xs"
+                      : "text-gray-600 hover:text-gray-950"
+                  }`}
+                  title="Affichage en tableau"
+                >
+                  <List className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Tableau</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Orders Table */}
-          <div className="bg-white border border-gray-200 rounded-3xl overflow-hidden shadow-xs">
-            {loading ? (
-              <div className="py-12 text-center text-xs text-gray-500 font-bold uppercase tracking-widest font-sans animate-pulse">
-                Chargement de l'historique des commandes...
-              </div>
-            ) : error ? (
-              <div className="py-12 text-center text-xs text-red-600 font-bold font-sans">
-                ⚠️ {error}
-              </div>
-            ) : filteredOrders.length === 0 ? (
-              <div className="py-12 text-center text-xs text-gray-500 font-medium font-sans">
-                Aucune commande ne correspond aux critères sélectionnés.
-              </div>
-            ) : (
+          {/* Orders List (Cards or Table) */}
+          {loading ? (
+            <div className="bg-white border border-gray-200 rounded-3xl py-16 text-center text-xs text-gray-500 font-bold uppercase tracking-widest font-sans animate-pulse shadow-xs">
+              Chargement de l&apos;historique des commandes...
+            </div>
+          ) : error ? (
+            <div className="bg-white border border-gray-200 rounded-3xl py-16 text-center text-xs text-red-600 font-bold font-sans shadow-xs">
+              ⚠️ {error}
+            </div>
+          ) : filteredOrders.length === 0 ? (
+            <div className="bg-white border border-gray-200 rounded-3xl py-16 text-center text-xs text-gray-500 font-medium font-sans shadow-xs">
+              Aucune commande ne correspond aux critères sélectionnés.
+            </div>
+          ) : viewMode === "cards" ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {filteredOrders.map((o) => {
+                const tombolaInfo = getTombolaOrderDetails(o);
+                const visibleItems = (o.items || []).filter(
+                  (it) => !String(it.name || "").toLowerCase().trim().startsWith("frais de livraison")
+                );
+                const totalQty = visibleItems.reduce((acc, it) => acc + (it.quantity || 1), 0);
+
+                return (
+                  <div
+                    key={o.id}
+                    onClick={() => setSelectedOrder(o)}
+                    className="bg-white border border-[#E4E4E0] hover:border-[#ff4f00]/60 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-2xs hover:shadow-md transition-all cursor-pointer group"
+                  >
+                    {/* Card Header: Order ID + Date + Status */}
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="font-mono font-extrabold text-xs bg-gray-100 border border-gray-200 text-gray-900 px-2.5 py-1 rounded-lg shrink-0">
+                            {o.id}
+                          </span>
+                          <span className="text-[11px] font-semibold text-gray-500 truncate">
+                            {new Date(o.createdAt).toLocaleDateString("fr-FR", {
+                              day: "numeric",
+                              month: "short",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </span>
+                        </div>
+
+                        <span
+                          className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border shrink-0 ${
+                            o.status === "attente_impression"
+                              ? "bg-amber-50 text-amber-900 border-amber-300"
+                              : o.status === "impression"
+                              ? "bg-blue-50 text-blue-900 border-blue-300 animate-pulse"
+                              : o.status === "emballe"
+                              ? "bg-purple-50 text-purple-900 border-purple-300"
+                              : o.status === "livre"
+                              ? "bg-teal-50 text-teal-900 border-teal-300"
+                              : "bg-emerald-50 text-emerald-900 border-emerald-300"
+                          }`}
+                        >
+                          {getStatusLabel(o.status)}
+                        </span>
+                      </div>
+
+                      {/* Client + Shipping Row */}
+                      <div className="flex items-start justify-between gap-3 bg-[#FAF9F6] border border-[#E4E4E0]/80 rounded-xl p-3">
+                        <div className="min-w-0 flex-1">
+                          <div className="text-sm font-extrabold text-gray-950 truncate">
+                            {o.customerName || "Client sans nom"}
+                          </div>
+                          <div className="text-[11px] text-gray-500 font-mono truncate">
+                            {o.email}
+                          </div>
+                        </div>
+
+                        <div className="text-right shrink-0">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-gray-200 text-[11px] font-bold text-gray-800 shadow-2xs">
+                            {tombolaInfo
+                              ? "🎟️ Tombola"
+                              : o.shippingMethod === "pickup"
+                              ? "📅 Retrait"
+                              : o.shippingMethod === "denmark"
+                              ? "🇩🇰 Danemark"
+                              : o.shippingMethod === "relay"
+                              ? "📦 Relais"
+                              : "🚚 Colissimo"}
+                          </span>
+                          {o.trackingNumber && (
+                            <span className="block font-mono text-[9px] font-bold text-emerald-700 mt-1 truncate max-w-[125px]">
+                              ✓ {o.trackingNumber}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Relay or Pickup highlight */}
+                      {!tombolaInfo && o.relayDetails && (
+                        <div className="text-[11px] text-gray-600 flex items-center gap-1.5 px-1 truncate">
+                          <span className="shrink-0">🏪</span>
+                          <span className="font-semibold text-gray-800 truncate">
+                            {o.relayDetails.name}
+                          </span>
+                          {o.relayDetails.zip && (
+                            <span className="text-gray-400 shrink-0">({o.relayDetails.zip})</span>
+                          )}
+                        </div>
+                      )}
+                      {!tombolaInfo && o.shippingMethod === "pickup" && (
+                        <div className="text-[11px] font-bold px-1 text-orange-700 truncate">
+                          📅 Créneau : {formatPickupSlot(o.pickupSlotConfirmed || o.pickupSlotRequested)}
+                        </div>
+                      )}
+
+                      {/* Items Preview with Product Thumbnails */}
+                      {tombolaInfo ? (
+                        <div className="rounded-xl bg-amber-50/70 border border-amber-200 p-3 space-y-1.5">
+                          <div className="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
+                            <span>🎟️</span>
+                            <span>
+                              {tombolaInfo.totalTickets} ticket{tombolaInfo.totalTickets > 1 ? "s" : ""} Tombola
+                            </span>
+                          </div>
+                          {tombolaInfo.cases.length > 0 && (
+                            <div className="flex flex-wrap gap-1">
+                              {tombolaInfo.cases.map((cNum, cIdx) => (
+                                <span
+                                  key={cIdx}
+                                  className="bg-amber-100 border border-amber-300 text-amber-900 font-mono font-bold text-[10px] px-1.5 py-0.5 rounded-md"
+                                >
+                                  {cNum}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="space-y-2 pt-0.5">
+                          {visibleItems.slice(0, 3).map((item, idx) => {
+                            const { mainName, options } = parseItemName(item.name);
+                            const isDonation = mainName.toLowerCase().includes("don de soutien");
+                            const isTombola =
+                              mainName.toLowerCase().includes("tombola") ||
+                              mainName.toLowerCase().includes("ticket");
+                            const isPack = Boolean(
+                              (item as any).isPack || mainName.toLowerCase().startsWith("pack")
+                            );
+                            const { url: productUrl, image: productImage } = resolveOrderItemProduct(
+                              item,
+                              mainName
+                            );
+
+                            return (
+                              <div key={idx} className="flex items-center gap-2.5 min-w-0">
+                                {productImage ? (
+                                  <img
+                                    src={productImage}
+                                    alt={mainName}
+                                    className="w-9 h-9 rounded-lg object-cover bg-gray-100 border border-gray-200 shrink-0"
+                                    loading="lazy"
+                                  />
+                                ) : (
+                                  <div className="w-9 h-9 rounded-lg bg-gray-100 border border-gray-200 shrink-0 flex items-center justify-center text-sm select-none">
+                                    {isDonation ? "❤️" : isTombola ? "🎟️" : isPack ? "🎁" : "📦"}
+                                  </div>
+                                )}
+
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center gap-1.5 min-w-0">
+                                    <span
+                                      className={`inline-flex items-center justify-center font-mono font-black text-[10px] px-1.5 py-0.5 rounded-md shrink-0 ${
+                                        isPack
+                                          ? "bg-orange-500 text-white"
+                                          : "bg-[#ff4f00]/10 text-[#ff4f00] border border-[#ff4f00]/25"
+                                      }`}
+                                    >
+                                      x{item.quantity}
+                                    </span>
+                                    {productUrl ? (
+                                      <a
+                                        href={productUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="font-bold text-gray-900 hover:text-[#ff4f00] hover:underline text-xs truncate"
+                                        title={`Ouvrir ${mainName}`}
+                                      >
+                                        {mainName}
+                                      </a>
+                                    ) : (
+                                      <span className="font-bold text-gray-900 text-xs truncate">
+                                        {mainName}
+                                      </span>
+                                    )}
+                                  </div>
+                                  {options.length > 0 && (
+                                    <div className="text-[10px] text-gray-500 truncate mt-0.5">
+                                      {options
+                                        .filter((opt) => !opt.includes("_configUrl"))
+                                        .slice(0, 2)
+                                        .join(" · ")}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                          {visibleItems.length > 3 && (
+                            <div className="text-[#ff4f00] font-bold text-[11px] pl-11">
+                              + {visibleItems.length - 3} autre{visibleItems.length - 3 > 1 ? "s" : ""} article
+                              {visibleItems.length - 3 > 1 ? "s" : ""}…
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Card Footer: Total + Quick Actions */}
+                    <div
+                      className="pt-3.5 border-t border-gray-100 flex items-center justify-between gap-2"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div>
+                        <div className="text-lg font-black font-antonio text-gray-950 leading-none tracking-tight">
+                          {o.total.toFixed(2)} €
+                        </div>
+                        <span className="text-[10px] font-semibold text-gray-400">
+                          {totalQty} article{totalQty > 1 ? "s" : ""}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleRequestReview(o)}
+                          disabled={requestReviewLoading === o.id}
+                          className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer flex items-center gap-1 ${
+                            (o as any).reviewRequestedAt
+                              ? "bg-purple-50 text-purple-900 border-purple-200"
+                              : "bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100"
+                          }`}
+                          title={
+                            (o as any).reviewRequestedAt
+                              ? "Relance avis déjà envoyée"
+                              : "Envoyer un e-mail de relance d'avis"
+                          }
+                        >
+                          <span>⭐️</span>
+                          <span className="hidden sm:inline">
+                            {requestReviewLoading === o.id
+                              ? "..."
+                              : (o as any).reviewRequestedAt
+                              ? "Relancé"
+                              : "Avis"}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleToggleArchive(o.id, Boolean(o.archived))}
+                          className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
+                            o.archived
+                              ? "bg-purple-50 text-purple-900 border-purple-200 hover:bg-purple-100"
+                              : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100 hover:text-black"
+                          }`}
+                          title={o.archived ? "Désarchiver" : "Archiver"}
+                        >
+                          {o.archived ? "📥" : "🗄️"}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setSelectedOrder(o)}
+                          className="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-gray-900 group-hover:bg-[#ff4f00] text-white transition-colors cursor-pointer"
+                        >
+                          Ouvrir →
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="bg-white border border-gray-200 rounded-3xl overflow-hidden shadow-xs">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm table-auto border-collapse">
                   <thead>
@@ -1373,8 +1671,8 @@ export default function AdminOrdersPage() {
                   </tbody>
                 </table>
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </>
       )}
 
