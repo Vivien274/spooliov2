@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Copy, Check, ExternalLink, Calendar, Store, Truck, Package, LayoutGrid, List } from "lucide-react";
+import { Copy, Check, ExternalLink, Calendar, Store, Truck, Package, LayoutGrid, List, Printer } from "lucide-react";
 import { useAdminTheme } from "../AdminThemeContext";
 import { getItemProductUrl, parseItemName, printOrderPackingSlip } from "@/lib/orderUtils";
 import OrderItemOptionsViewer from "@/components/OrderItemOptionsViewer";
@@ -192,7 +192,45 @@ export default function AdminOrdersPage() {
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [activeTab, setActiveTab] = useState<"active" | "archived" | "production">("active");
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
+  const [storedLabelsMap, setStoredLabelsMap] = useState<Record<string, { labelUrlA6?: string; trackingUrl?: string }>>({});
+  const [quickPrintingId, setQuickPrintingId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState<string>("");
+
+  const refreshStoredLabels = () => {
+    try {
+      const raw = localStorage.getItem("spoolio_sendcloud_labels_v1");
+      setStoredLabelsMap(raw ? JSON.parse(raw) : {});
+    } catch {
+      setStoredLabelsMap({});
+    }
+  };
+
+  useEffect(() => {
+    refreshStoredLabels();
+  }, []);
+
+  const handleQuickReprintMunbyn = async (orderId: string, labelUrlA6: string) => {
+    setQuickPrintingId(orderId);
+    try {
+      const pdfRes = await fetch(labelUrlA6, { cache: "no-store" });
+      if (!pdfRes.ok) throw new Error("PDF indisponible");
+      const pdfBuf = await pdfRes.arrayBuffer();
+      const printRes = await fetch(
+        `http://127.0.0.1:9123/print?job=${encodeURIComponent(`Spoolio-${orderId}`)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/pdf" },
+          body: pdfBuf,
+        }
+      );
+      if (!printRes.ok) throw new Error("Pont MUNBYN indisponible");
+    } catch {
+      // Fallback: open 10x15 PDF in a new tab if local bridge is offline
+      window.open(labelUrlA6, "_blank", "noopener,noreferrer");
+    } finally {
+      setQuickPrintingId(null);
+    }
+  };
   const [sortBy, setSortBy] = useState<"id" | "date" | "client" | "articles" | "shipping" | "total" | "status">("date");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const handleSort = (col: "id" | "date" | "client" | "articles" | "shipping" | "total" | "status") => {
@@ -1195,7 +1233,7 @@ export default function AdminOrdersPage() {
                     onClick={() => setSelectedOrder(o)}
                     className="bg-white border border-[#E4E4E0] hover:border-[#ff4f00]/60 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-2xs hover:shadow-md transition-all cursor-pointer group"
                   >
-                    {/* Card Header: Order ID + Date + Status */}
+                    {/* Card Header: Order ID + Date + 1-Click Status Selector */}
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
@@ -1212,21 +1250,31 @@ export default function AdminOrdersPage() {
                           </span>
                         </div>
 
-                        <span
-                          className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border shrink-0 ${
-                            o.status === "attente_impression"
-                              ? "bg-amber-50 text-amber-900 border-amber-300"
-                              : o.status === "impression"
-                              ? "bg-blue-50 text-blue-900 border-blue-300 animate-pulse"
-                              : o.status === "emballe"
-                              ? "bg-purple-50 text-purple-900 border-purple-300"
-                              : o.status === "livre"
-                              ? "bg-teal-50 text-teal-900 border-teal-300"
-                              : "bg-emerald-50 text-emerald-900 border-emerald-300"
-                          }`}
-                        >
-                          {getStatusLabel(o.status)}
-                        </span>
+                        <div onClick={(e) => e.stopPropagation()} className="shrink-0">
+                          <select
+                            value={o.status}
+                            disabled={statusChangeLoading === o.id}
+                            onChange={(e) => handleUpdateStatus(o.id, e.target.value)}
+                            aria-label={`Changer le statut de la commande ${o.id}`}
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border cursor-pointer focus:outline-none transition-all disabled:opacity-60 ${
+                              o.status === "attente_impression"
+                                ? "bg-amber-50 text-amber-900 border-amber-300"
+                                : o.status === "impression"
+                                ? "bg-blue-50 text-blue-900 border-blue-300"
+                                : o.status === "emballe"
+                                ? "bg-purple-50 text-purple-900 border-purple-300"
+                                : o.status === "livre"
+                                ? "bg-teal-50 text-teal-900 border-teal-300"
+                                : "bg-emerald-50 text-emerald-900 border-emerald-300"
+                            }`}
+                          >
+                            <option value="attente_impression">À imprimer 🛠️</option>
+                            <option value="impression">En impression ⏳</option>
+                            <option value="emballe">Emballé 📦</option>
+                            <option value="expedie">Expédié 🚚</option>
+                            <option value="livre">Livré ✅</option>
+                          </select>
+                        </div>
                       </div>
 
                       {/* Client + Shipping Row */}
@@ -1253,9 +1301,21 @@ export default function AdminOrdersPage() {
                               : "🚚 Colissimo"}
                           </span>
                           {o.trackingNumber && (
-                            <span className="block font-mono text-[9px] font-bold text-emerald-700 mt-1 truncate max-w-[125px]">
-                              ✓ {o.trackingNumber}
-                            </span>
+                            <a
+                              href={
+                                storedLabelsMap[o.id]?.trackingUrl ||
+                                (o.shippingMethod === "relay"
+                                  ? `https://www.mondialrelay.fr/suivi-de-colis?numeroColis=${o.trackingNumber}`
+                                  : `https://www.laposte.fr/outils/suivre-un-envoi?code=${o.trackingNumber}`)
+                              }
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="block font-mono text-[9px] font-bold text-emerald-700 hover:text-[#ff4f00] hover:underline mt-1 truncate max-w-[135px]"
+                              title="Ouvrir le suivi du colis"
+                            >
+                              ✓ {o.trackingNumber} ↗
+                            </a>
                           )}
                         </div>
                       </div>
@@ -1315,6 +1375,17 @@ export default function AdminOrdersPage() {
                               item,
                               mainName
                             );
+                            const cleanOpts = options.filter((opt) => !opt.includes("_configUrl"));
+                            const persoOpts = cleanOpts.filter((opt) =>
+                              /touche\s*#?\d|précision|precision|note|gravure|texte/i.test(opt)
+                            );
+                            const otherOpts = cleanOpts.filter((opt) => !persoOpts.includes(opt));
+                            const prioritizedOpts = [...persoOpts, ...otherOpts];
+                            const hasPerso =
+                              persoOpts.length > 0 ||
+                              Boolean((item as any).item_notes) ||
+                              mainName.toLowerCase().includes("sur-mesure") ||
+                              mainName.toLowerCase().includes("personnalis");
 
                             return (
                               <div key={idx} className="flex items-center gap-2.5 min-w-0">
@@ -1327,7 +1398,7 @@ export default function AdminOrdersPage() {
                                   />
                                 ) : (
                                   <div className="w-9 h-9 rounded-lg bg-gray-100 border border-gray-200 shrink-0 flex items-center justify-center text-sm select-none">
-                                    {isDonation ? "❤️" : isTombola ? "🎟️" : isPack ? "🎁" : "📦"}
+                                    {isDonation ? "❤️" : isTombola ? "🎟️" : isPack ? "🎁" : hasPerso ? "⌨️" : "📦"}
                                   </div>
                                 )}
 
@@ -1358,13 +1429,20 @@ export default function AdminOrdersPage() {
                                         {mainName}
                                       </span>
                                     )}
+                                    {hasPerso && (
+                                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-orange-50 border border-orange-200 text-[#ff4f00] text-[9px] font-black uppercase tracking-tight shrink-0">
+                                        ⌨️ Perso
+                                      </span>
+                                    )}
                                   </div>
-                                  {options.length > 0 && (
+                                  {(prioritizedOpts.length > 0 || (item as any).item_notes) && (
                                     <div className="text-[10px] text-gray-500 truncate mt-0.5">
-                                      {options
-                                        .filter((opt) => !opt.includes("_configUrl"))
-                                        .slice(0, 2)
-                                        .join(" · ")}
+                                      {(item as any).item_notes && (
+                                        <span className="font-bold text-[#ff4f00] mr-1.5">
+                                          « {(item as any).item_notes} »
+                                        </span>
+                                      )}
+                                      {prioritizedOpts.slice(0, 3).join(" · ")}
                                     </div>
                                   )}
                                 </div>
@@ -1388,7 +1466,7 @@ export default function AdminOrdersPage() {
                     >
                       <div>
                         <div className="text-lg font-black font-antonio text-gray-950 leading-none tracking-tight">
-                          {o.total.toFixed(2)} €
+                          {o.total.toFixed(2).replace(".", ",")} €
                         </div>
                         <span className="text-[10px] font-semibold text-gray-400">
                           {totalQty} article{totalQty > 1 ? "s" : ""}
@@ -1396,6 +1474,19 @@ export default function AdminOrdersPage() {
                       </div>
 
                       <div className="flex items-center gap-1.5">
+                        {storedLabelsMap[o.id]?.labelUrlA6 && (
+                          <button
+                            type="button"
+                            disabled={quickPrintingId === o.id}
+                            onClick={() =>
+                              handleQuickReprintMunbyn(o.id, storedLabelsMap[o.id].labelUrlA6!)
+                            }
+                            className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 transition-all cursor-pointer flex items-center gap-1 disabled:opacity-50"
+                            title="Réimprimer l'étiquette sur la MUNBYN (1 clic)"
+                          >
+                            <Printer className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => handleRequestReview(o)}
@@ -2249,6 +2340,7 @@ export default function AdminOrdersPage() {
                           shippingMethod={selectedOrder.shippingMethod}
                           existingTrackingNumber={selectedOrder.trackingNumber}
                           onLabelCreated={({ trackingNumber, markAsShipped }) => {
+                            refreshStoredLabels();
                             setSelectedOrder((prev) =>
                               prev
                                 ? {
