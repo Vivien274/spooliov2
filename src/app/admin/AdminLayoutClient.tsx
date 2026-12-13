@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { AdminThemeProvider, useAdminTheme } from "./AdminThemeContext";
+import { AdminFeedbackProvider } from "./AdminFeedbackContext";
 import { formatAdminTitle } from "@/lib/adminTitle";
 
 const ADMIN_BLUE = "#2F3CD9";
@@ -626,7 +627,9 @@ function AdminShell({ children }: { children: React.ReactNode }) {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <AdminThemeProvider>
-      <AdminShell>{children}</AdminShell>
+      <AdminFeedbackProvider>
+        <AdminShell>{children}</AdminShell>
+      </AdminFeedbackProvider>
     </AdminThemeProvider>
   );
 }
