@@ -29,6 +29,7 @@ import VisitorTracker from "@/components/VisitorTracker";
 const CartDrawer = dynamic(() => import("@/components/CartDrawer"));
 const CookieBanner = dynamic(() => import("@/components/CookieBanner"));
 const TombolaFloatingBanner = dynamic(() => import("@/components/TombolaFloatingBanner"));
+const NewsletterSideTab = dynamic(() => import("@/components/NewsletterSideTab"));
 import AdminToolbarLoader from "@/components/AdminToolbarLoader";
 import NavigationProgressBar from "@/components/NavigationProgressBar";
 import ClickSpark from "@/components/ClickSpark";
@@ -222,6 +223,7 @@ export default function RootLayout({
             <CartDrawer />
             <CookieBanner />
             <TombolaFloatingBanner />
+            <NewsletterSideTab />
             <main className="flex-1 flex flex-col">
               {children}
             </main>

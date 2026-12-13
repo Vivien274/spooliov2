@@ -862,6 +862,70 @@ export default function AdminOrdersPage() {
     }
   };
 
+  const handleSendPickupSlotsMessage = async (
+    orderId: string,
+    email: string,
+    message: string
+  ): Promise<boolean> => {
+    try {
+      const res = await fetch("/api/admin/orders/send-note", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId, note: message, targetEmail: email }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast.error(data.error || "Erreur lors de l'envoi des créneaux.");
+        return false;
+      }
+
+      // Mark pickupStatus as "proposed" in DB (best effort)
+      await fetch("/api/admin/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: orderId, pickupStatus: "proposed" }),
+      }).catch(() => {});
+
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? { ...o, pickupStatus: "proposed" } : o))
+      );
+      setSelectedOrder((prev) =>
+        prev && prev.id === orderId ? { ...prev, pickupStatus: "proposed" } : prev
+      );
+      toast.success("Proposition de créneaux envoyée par e-mail !");
+      return true;
+    } catch {
+      toast.error("Erreur réseau lors de l'envoi des créneaux.");
+      return false;
+    }
+  };
+
+  const handleMarkPickupConfirmed = async (orderId: string) => {
+    setPickupLoading(orderId);
+    try {
+      const res = await fetch("/api/admin/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: orderId, pickupStatus: "confirmed" }),
+      });
+      if (res.ok) {
+        setOrders((prev) =>
+          prev.map((o) => (o.id === orderId ? { ...o, pickupStatus: "confirmed" } : o))
+        );
+        setSelectedOrder((prev) =>
+          prev && prev.id === orderId ? { ...prev, pickupStatus: "confirmed" } : prev
+        );
+        toast.success("Rendez-vous de retrait marqué comme convenu !");
+      } else {
+        toast.error("Impossible de mettre à jour le statut de retrait.");
+      }
+    } catch {
+      toast.error("Erreur réseau.");
+    } finally {
+      setPickupLoading(null);
+    }
+  };
+
   const handleConfirmPickupSlot = async (orderId: string, requestedSlot: string) => {
     setPickupLoading(orderId);
     try {
@@ -1387,6 +1451,8 @@ export default function AdminOrdersPage() {
                 }
                 onConfirmPickupSlot={handleConfirmPickupSlot}
                 onProposeAlternativeSlot={handleProposeAlternativeSlot}
+                onSendPickupSlotsMessage={handleSendPickupSlotsMessage}
+                onMarkPickupConfirmed={handleMarkPickupConfirmed}
                 onUpdateStatus={handleUpdateStatus}
                 onToggleArchive={handleToggleArchive}
                 onRequestReview={(ord) => handleRequestReview(ord as Order)}

@@ -425,10 +425,12 @@ export async function POST(request: Request) {
       body.append("allow_promotion_codes", "true");
     }
 
-    // Append billing & shipping address collection if delivery is required
-    if (!isPureDonation && shippingMethod !== "pickup") {
-      body.append("shipping_address_collection[allowed_countries][0]", "FR");
-      body.append("shipping_address_collection[allowed_countries][1]", "BE");
+    // Append billing & shipping address collection if delivery is required, and phone for all physical orders (including pickup)
+    if (!isPureDonation) {
+      if (shippingMethod !== "pickup") {
+        body.append("shipping_address_collection[allowed_countries][0]", "FR");
+        body.append("shipping_address_collection[allowed_countries][1]", "BE");
+      }
       body.append("phone_number_collection[enabled]", "true");
     }
 

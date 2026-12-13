@@ -85,6 +85,8 @@ interface OrderDetailWorkspaceProps {
   onProposingSlotChange: (val: string) => void;
   onConfirmPickupSlot: (orderId: string, slot: string) => void;
   onProposeAlternativeSlot: (orderId: string) => void;
+  onSendPickupSlotsMessage: (orderId: string, email: string, message: string) => Promise<boolean>;
+  onMarkPickupConfirmed: (orderId: string) => Promise<void>;
   onUpdateStatus: (orderId: string, nextStatus: string, trackingNumber?: string) => void;
   onToggleArchive: (orderId: string, currentlyArchived: boolean) => void;
   onRequestReview: (order: WorkspaceOrder) => void;
@@ -128,6 +130,8 @@ export default function OrderDetailWorkspace({
   onProposingSlotChange,
   onConfirmPickupSlot,
   onProposeAlternativeSlot,
+  onSendPickupSlotsMessage,
+  onMarkPickupConfirmed,
   onUpdateStatus,
   onToggleArchive,
   onRequestReview,
@@ -146,6 +150,47 @@ export default function OrderDetailWorkspace({
   const [savingAddress, setSavingAddress] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [showBilling, setShowBilling] = useState(false);
+  const [pickupProposalText, setPickupProposalText] = useState("");
+  const [sendingPickupProposal, setSendingPickupProposal] = useState(false);
+
+  const firstName = (order.customerName || "").trim().split(/\s+/)[0] || "";
+  const buildDefaultPickupMessage = () =>
+    `Bonjour${firstName ? ` ${firstName}` : ""},\n\nVotre commande Spoolio (${order.id}) est prête pour le retrait à Comines (59560) !\nVoici plusieurs créneaux sur lesquels je suis disponible :\n- \n- \n\nDites-moi celui qui vous arrange le mieux (ou proposez-moi un autre moment) et je vous enverrai l'adresse exacte.\n\nÀ très vite !\nVivien — Spoolio`;
+
+  React.useEffect(() => {
+    setPickupProposalText(buildDefaultPickupMessage());
+    setEditingAddress(false);
+    setShowMoreMenu(false);
+    setShowBilling(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order.id]);
+
+  const appendQuickSlot = (label: string) => {
+    setPickupProposalText((prev) => {
+      if (prev.includes("- \n")) {
+        return prev.replace("- \n", `- ${label}\n`);
+      }
+      const marker = "\n\nDites-moi";
+      if (prev.includes(marker)) {
+        return prev.replace(marker, `\n- ${label}${marker}`);
+      }
+      return `${prev.trimEnd()}\n- ${label}`;
+    });
+  };
+
+  const quickSlotSuggestions = (() => {
+    const now = new Date();
+    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const dayAfter = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2);
+    const fmt = (d: Date) =>
+      d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "short" });
+    return [
+      `Aujourd'hui 17h30–19h30`,
+      `${fmt(tomorrow)} 10h–12h`,
+      `${fmt(tomorrow)} 17h30–19h30`,
+      `${fmt(dayAfter)} 17h30–19h30`,
+    ];
+  })();
 
   const handleCopy = (key: string, text: string) => {
     if (!text) return;
@@ -702,51 +747,43 @@ export default function OrderDetailWorkspace({
             {/* Destination block */}
             {order.shippingMethod === "pickup" ? (
               <div className="bg-white border border-emerald-200 rounded-xl p-3.5 space-y-2.5">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-extrabold text-emerald-900">
-                    📅 Retrait à l&apos;Atelier (Comines)
+                    📅 Retrait à Comines (59560)
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                      order.pickupStatus === "confirmed"
+                        ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                        : order.pickupStatus === "proposed"
+                        ? "bg-blue-50 text-blue-800 border-blue-200"
+                        : "bg-amber-50 text-amber-800 border-amber-200"
+                    }`}
+                  >
                     {order.pickupStatus === "confirmed"
-                      ? "Validé ✓"
+                      ? "Créneau convenu ✓"
                       : order.pickupStatus === "proposed"
-                      ? "Proposé"
-                      : "En attente"}
+                      ? "Créneaux envoyés 📧"
+                      : "À planifier"}
                   </span>
                 </div>
-                <div className="text-xs text-gray-700">
-                  Créneau :{" "}
-                  <strong className="text-gray-950">
-                    {formatPickupSlot(order.pickupSlotConfirmed || order.pickupSlotRequested)}
-                  </strong>
-                </div>
-                {order.pickupStatus !== "confirmed" && (
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-100">
-                    {order.pickupSlotRequested && (
-                      <button
-                        type="button"
-                        disabled={pickupLoading}
-                        onClick={() => onConfirmPickupSlot(order.id, order.pickupSlotRequested!)}
-                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
-                      >
-                        {pickupLoading ? "..." : "Valider ce créneau ✓"}
-                      </button>
-                    )}
-                    <input
-                      type="datetime-local"
-                      value={proposingSlotValue}
-                      onChange={(e) => onProposingSlotChange(e.target.value)}
-                      className="h-8 px-2 rounded-lg bg-gray-50 border border-gray-300 text-xs text-gray-900"
-                    />
-                    <button
-                      type="button"
-                      disabled={pickupLoading || !proposingSlotValue}
-                      onClick={() => onProposeAlternativeSlot(order.id)}
-                      className="px-2.5 py-1.5 rounded-lg bg-gray-900 hover:bg-black disabled:opacity-40 text-white text-xs font-bold cursor-pointer"
-                    >
-                      Proposer
-                    </button>
+                {(order.pickupSlotConfirmed || order.pickupSlotRequested) && (
+                  <div className="text-xs text-gray-600">
+                    Note créneau :{" "}
+                    <strong className="text-gray-900">
+                      {formatPickupSlot(order.pickupSlotConfirmed || order.pickupSlotRequested)}
+                    </strong>
                   </div>
+                )}
+                {order.pickupStatus !== "confirmed" && (
+                  <button
+                    type="button"
+                    disabled={pickupLoading}
+                    onClick={() => onMarkPickupConfirmed(order.id)}
+                    className="w-full py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    {pickupLoading ? "..." : "✓ Marquer le rendez-vous comme convenu"}
+                  </button>
                 )}
               </div>
             ) : editingAddress ? (
@@ -860,8 +897,74 @@ export default function OrderDetailWorkspace({
             )}
           </div>
 
-          {/* RIGHT CARD: SENDCLOUD & MUNBYN FRONT AND CENTER */}
-          {order.shippingMethod !== "pickup" && !tombolaInfo && (
+          {/* RIGHT CARD: SENDCLOUD (SHIPPED) OR PICKUP SLOT PROPOSER (RETRAIT) */}
+          {order.shippingMethod === "pickup" && !tombolaInfo ? (
+            <div className="bg-[#FAF9F6] border border-[#E4E4E0] rounded-2xl p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-black uppercase tracking-wider text-gray-700 flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-[#ff4f00]" />
+                  <span>Proposer des créneaux au client</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleCopy("pickup_sms", pickupProposalText)}
+                  className="text-[11px] font-bold px-2 py-1 rounded-lg bg-white border border-[#E4E4E0] hover:border-gray-400 text-gray-700 inline-flex items-center gap-1 cursor-pointer"
+                  title="Copier le message pour l'envoyer par SMS"
+                >
+                  {copiedKey === "pickup_sms" ? (
+                    <>
+                      <Check className="w-3 h-3 text-emerald-600" />
+                      <span>Copié !</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3 h-3 text-gray-400" />
+                      <span>Copier (SMS)</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* Quick slot chips */}
+              <div className="flex flex-wrap gap-1.5">
+                {quickSlotSuggestions.map((slotLabel) => (
+                  <button
+                    key={slotLabel}
+                    type="button"
+                    onClick={() => appendQuickSlot(slotLabel)}
+                    className="px-2.5 py-1 rounded-lg bg-white hover:bg-orange-50 border border-[#E4E4E0] hover:border-[#ff4f00]/40 text-[11px] font-bold text-gray-700 hover:text-[#ff4f00] transition-colors cursor-pointer"
+                  >
+                    + {slotLabel}
+                  </button>
+                ))}
+              </div>
+
+              <textarea
+                rows={7}
+                value={pickupProposalText}
+                onChange={(e) => setPickupProposalText(e.target.value)}
+                className="w-full bg-white border border-[#E4E4E0] focus:border-[#ff4f00] rounded-xl p-3 text-xs text-gray-900 leading-relaxed focus:outline-none font-sans"
+              />
+
+              <button
+                type="button"
+                disabled={sendingPickupProposal || !pickupProposalText.trim()}
+                onClick={async () => {
+                  setSendingPickupProposal(true);
+                  await onSendPickupSlotsMessage(order.id, order.email, pickupProposalText.trim());
+                  setSendingPickupProposal(false);
+                }}
+                className="w-full py-2.5 px-4 rounded-xl bg-[#ff4f00] hover:bg-[#e64600] disabled:opacity-50 text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-colors shadow-xs cursor-pointer"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>
+                  {sendingPickupProposal
+                    ? "Envoi en cours…"
+                    : "Envoyer les créneaux par e-mail"}
+                </span>
+              </button>
+            </div>
+          ) : order.shippingMethod !== "pickup" && !tombolaInfo ? (
             <div className="bg-[#FAF9F6] border border-[#E4E4E0] rounded-2xl p-4">
               <div className="[&>div]:mt-0 [&>div]:pt-0 [&>div]:border-t-0">
                 <SendcloudLabelPanel
@@ -872,7 +975,7 @@ export default function OrderDetailWorkspace({
                 />
               </div>
             </div>
-          )}
+          ) : null}
         </section>
       </div>
     </div>

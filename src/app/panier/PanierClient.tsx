@@ -351,11 +351,6 @@ export default function PanierClient() {
       return;
     }
 
-    if (shippingMethod === "pickup" && !pickupSlot) {
-      setError("Veuillez sélectionner une date et heure de retrait à l'Atelier.");
-      return;
-    }
-
     setCheckoutLoading(true);
     setError(null);
     try {
@@ -366,11 +361,7 @@ export default function PanierClient() {
         localStorage.removeItem("spoolio_selected_relay");
       }
 
-      if (shippingMethod === "pickup" && pickupSlot) {
-        localStorage.setItem("spoolio_pickup_slot", pickupSlot);
-      } else {
-        localStorage.removeItem("spoolio_pickup_slot");
-      }
+      localStorage.removeItem("spoolio_pickup_slot");
 
       router.push("/upsell");
     } catch (err: any) {
@@ -791,28 +782,16 @@ export default function PanierClient() {
             })}
           </div>
 
-          {/* Pickup Slots */}
+          {/* Pickup Info (créneaux proposés manuellement après commande) */}
           {shippingMethod === "pickup" && (
-            <div className="bg-zinc-50 dark:bg-white/5 border border-zinc-200 dark:border-white/5 rounded-2xl p-4 flex flex-col gap-2.5 mt-3 select-none">
-              <span className="text-[10px] font-black text-zinc-900 dark:text-white uppercase tracking-wider block">
-                Créneau de retrait à l'Atelier 📅
+            <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 flex flex-col gap-1.5 mt-3">
+              <span className="text-[11px] font-extrabold text-emerald-950 uppercase tracking-wider flex items-center gap-1.5">
+                <span>📅</span>
+                <span>Retrait à Comines (59560) — sur rendez-vous</span>
               </span>
-              <p className="text-[9px] text-zinc-500 leading-normal">
-                Notre atelier de Comines vous accueille du lundi au samedi de 10h à 18h.
+              <p className="text-xs text-emerald-900/85 leading-relaxed">
+                Pas besoin de choisir de créneau maintenant : dès que votre commande est prête, je vous contacte par e-mail ou SMS pour vous proposer plusieurs créneaux et convenir ensemble du moment qui vous arrange.
               </p>
-              <select
-                value={pickupSlot}
-                onChange={(e) => setPickupSlot(e.target.value)}
-                className="w-full h-9 bg-white dark:bg-spoolio-bg border border-zinc-200 dark:border-spoolio-border rounded-lg px-3 text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-[#ff4f00] font-sans cursor-pointer"
-                required
-              >
-                <option value="" disabled className="text-zinc-400">-- Choisir un créneau disponible --</option>
-                {availableSlots.map((slot) => (
-                  <option key={slot} value={slot} className="bg-white dark:bg-spoolio-card text-zinc-900 dark:text-white">
-                    {slot}
-                  </option>
-                ))}
-              </select>
             </div>
           )}
 
