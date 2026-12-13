@@ -523,6 +523,55 @@ export async function createSendcloudShipmentV3(params: {
   };
 }
 
+export async function findExistingSendcloudParcel(params: {
+  orderId?: string | null;
+  trackingNumber?: string | null;
+}): Promise<{
+  parcelId: number;
+  trackingNumber: string;
+  trackingUrl: string;
+  statusMessage: string;
+} | null> {
+  const queries: string[] = [];
+  if (params.trackingNumber?.trim()) {
+    queries.push(`tracking_number=${encodeURIComponent(params.trackingNumber.trim())}`);
+  }
+  if (params.orderId?.trim()) {
+    queries.push(`order_number=${encodeURIComponent(params.orderId.trim())}`);
+  }
+
+  for (const qs of queries) {
+    try {
+      const res = await fetch(`${SENDCLOUD_V2_BASE}/parcels?${qs}`, {
+        headers: { Authorization: getAuthHeader() },
+        cache: "no-store",
+      });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const parcels = Array.isArray(data?.parcels) ? data.parcels : [];
+      // Prefer non-cancelled parcels that have a label
+      const valid = parcels.find(
+        (p: any) =>
+          p?.id &&
+          p?.label &&
+          p?.status?.id !== 2000 &&
+          !String(p?.status?.message || "").toLowerCase().includes("cancel")
+      );
+      if (valid) {
+        return {
+          parcelId: Number(valid.id),
+          trackingNumber: String(valid.tracking_number || params.trackingNumber || ""),
+          trackingUrl: String(valid.tracking_url || ""),
+          statusMessage: String(valid.status?.message || ""),
+        };
+      }
+    } catch {
+      // try next query
+    }
+  }
+  return null;
+}
+
 export async function fetchSendcloudLabelPdf(
   parcelId: number,
   format: "a4" | "a6" = "a4"

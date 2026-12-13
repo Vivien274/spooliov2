@@ -70,6 +70,7 @@ function saveStoredLabel(orderId: string, info: StoredLabelInfo) {
 export default function SendcloudLabelPanel({
   orderId,
   shippingMethod,
+  existingTrackingNumber,
   onLabelCreated,
 }: SendcloudLabelPanelProps) {
   const [expanded, setExpanded] = useState(false);
@@ -83,6 +84,7 @@ export default function SendcloudLabelPanel({
   const [recipientSummary, setRecipientSummary] = useState<string>("");
   const [markAsPacked, setMarkAsPacked] = useState<boolean>(true);
   const [createdLabel, setCreatedLabel] = useState<StoredLabelInfo | null>(null);
+  const [lookingUpExisting, setLookingUpExisting] = useState<boolean>(false);
 
   // Local MUNBYN print bridge states
   const [munbynOnline, setMunbynOnline] = useState<boolean>(false);
@@ -126,8 +128,45 @@ export default function SendcloudLabelPanel({
     setServicePoint(null);
     setPrintSuccessMsg(null);
     setPrintErrorMsg(null);
-    setCreatedLabel(loadStoredLabel(orderId));
-  }, [orderId]);
+
+    const cached = loadStoredLabel(orderId);
+    setCreatedLabel(cached);
+
+    // If not in localStorage yet, check Sendcloud API directly by trackingNumber / orderId
+    if (!cached) {
+      let cancelled = false;
+      setLookingUpExisting(true);
+      const qs = new URLSearchParams({ orderId });
+      if (existingTrackingNumber) {
+        qs.set("trackingNumber", existingTrackingNumber);
+      }
+      fetch(`/api/admin/sendcloud/lookup?${qs.toString()}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!cancelled && data?.found && data?.parcelId) {
+            const foundInfo: StoredLabelInfo = {
+              parcelId: data.parcelId,
+              trackingNumber: data.trackingNumber || existingTrackingNumber || "",
+              trackingUrl: data.trackingUrl || "",
+              labelUrlA4: data.labelUrlA4,
+              labelUrlA6: data.labelUrlA6,
+              createdAt: new Date().toISOString(),
+            };
+            setCreatedLabel(foundInfo);
+            saveStoredLabel(orderId, foundInfo);
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (!cancelled) setLookingUpExisting(false);
+        });
+      return () => {
+        cancelled = true;
+      };
+    } else {
+      setLookingUpExisting(false);
+    }
+  }, [orderId, existingTrackingNumber]);
 
   const sendLabelToMunbyn = useCallback(
     async (labelUrlA6: string, targetOrderId: string) => {
@@ -372,14 +411,21 @@ export default function SendcloudLabelPanel({
 
       {/* Trigger button if not expanded and no label yet */}
       {!expanded && !createdLabel && (
-        <button
-          type="button"
-          onClick={handleOpenPanel}
-          className="w-full py-2.5 px-3.5 rounded-xl bg-gray-900 hover:bg-black text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
-        >
-          <Printer className="w-3.5 h-3.5 text-[#ff4f00]" />
-          <span>Préparer l&apos;étiquette Sendcloud</span>
-        </button>
+        lookingUpExisting ? (
+          <div className="w-full py-2.5 px-3.5 rounded-xl bg-gray-100 border border-gray-200 text-gray-600 text-xs font-bold flex items-center justify-center gap-2">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#ff4f00]" />
+            <span>Vérification sur Sendcloud…</span>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={handleOpenPanel}
+            className="w-full py-2.5 px-3.5 rounded-xl bg-gray-900 hover:bg-black text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
+          >
+            <Printer className="w-3.5 h-3.5 text-[#ff4f00]" />
+            <span>Préparer l&apos;étiquette Sendcloud</span>
+          </button>
+        )
       )}
 
       {/* Expanded Sendcloud Configurator */}
