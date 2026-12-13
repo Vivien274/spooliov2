@@ -72,6 +72,24 @@ export const CATEGORY_EDITORIAL_CONFIG: Record<string, CategoryEditorial> = {
       "Vases, luminaires et objets décoratifs : découvrez la sélection déco Spoolio.",
     tagline: "// DÉCORATION & OBJETS SCULPTURAUX",
   },
+  "vases": {
+    subtitle: "Des vases graphiques et ondulés pensés comme de véritables objets de design.",
+    description:
+      "Découvrez les vases design Spoolio imprimés en 3D à Comines : silhouettes ondulées, textures et jeux de lumière.",
+    seoTitle: "Vases design imprimés en 3D — Spoolio",
+    seoDescription:
+      "Vases design, sculptures et objets déco imprimés en 3D en France en PLA biosourcé.",
+    tagline: "// VASES & SILHOUETTES 3D",
+  },
+  "porte-cles": {
+    subtitle: "Des petits objets pop à accrocher partout.",
+    description:
+      "Porte-clés originaux, miniatures articulées et cliqueurs nomades imprimés en 3D à Comines.",
+    seoTitle: "Porte-clés originaux imprimés en 3D — Spoolio",
+    seoDescription:
+      "Découvrez les porte-clés Spoolio : miniatures pop, accessoires tactiles et idées cadeaux imprimés en 3D en France.",
+    tagline: "// PORTE-CLÉS & FORMATS POCHE",
+  },
   "supports": {
     subtitle: "Des objets utiles qui refusent d’être banals.",
     description:

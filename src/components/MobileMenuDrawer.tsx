@@ -20,6 +20,8 @@ import {
   Package,
   Ghost,
   Gem,
+  Sprout,
+  Hand,
 } from "lucide-react";
 import {
   SHOP_UNIVERSES,
@@ -37,6 +39,8 @@ const COLLECTION_ICONS: Record<string, React.ComponentType<{ className?: string 
   Package,
   Ghost,
   Gem,
+  Sprout,
+  Hand,
 };
 
 interface MobileMenuDrawerProps {

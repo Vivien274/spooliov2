@@ -18,6 +18,8 @@ import {
   Package,
   Ghost,
   Gem,
+  Sprout,
+  Hand,
   ArrowRight,
   Layers,
   Sparkles,
@@ -51,6 +53,8 @@ const ICONS_MAP: Record<CollectionIconName, React.ComponentType<{ className?: st
   Package,
   Ghost,
   Gem,
+  Sprout,
+  Hand,
 };
 
 export default function CollectionsHubPage() {

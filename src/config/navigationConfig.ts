@@ -26,7 +26,9 @@ export type CollectionIconName =
   | "Eye"
   | "Package"
   | "Ghost"
-  | "Gem";
+  | "Gem"
+  | "Sprout"
+  | "Hand";
 
 export interface NavCollection {
   id: string;
@@ -140,6 +142,8 @@ export const SHOP_UNIVERSES: NavUnivers[] = [
     iconName: "Palette",
     categories: [
       { label: "Décoration", href: "/objets-deco/decoration" },
+      { label: "Vases", href: "/objets-deco/vases" },
+      { label: "Porte-clés", href: "/objets-deco/porte-cles" },
       { label: "Supports", href: "/objets-deco/supports" },
       { label: "Rangement", href: "/objets-deco/rangement" },
       { label: "Bureau", href: "/objets-deco/bureau" },
@@ -220,6 +224,20 @@ export const COLLECTIONS_LIST: NavCollection[] = [
     href: "/collections/crystal-setup",
     tagline: "Translucidité géométrique & reflets",
     iconName: "Gem",
+  },
+  {
+    id: "blob-plants",
+    label: "Blob Plants",
+    href: "/collections/blob-plants",
+    tagline: "Plantes pop & pots organiques",
+    iconName: "Sprout",
+  },
+  {
+    id: "good-hands-club",
+    label: "Good Hands Club",
+    href: "/collections/good-hands-club",
+    tagline: "Objets à manipuler & bonnes ondes",
+    iconName: "Hand",
   },
 ];
 

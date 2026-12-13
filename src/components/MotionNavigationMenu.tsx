@@ -26,6 +26,8 @@ import {
   Package,
   Ghost,
   Gem,
+  Sprout,
+  Hand,
 } from "lucide-react";
 import {
   MAIN_NAV_ITEMS,
@@ -79,6 +81,8 @@ const COLLECTION_ICONS: Record<string, React.ComponentType<{ className?: string 
   Package,
   Ghost,
   Gem,
+  Sprout,
+  Hand,
 };
 
 export default function MotionNavigationMenu({ isDark = false }: MotionNavigationMenuProps) {
@@ -352,7 +356,7 @@ export default function MotionNavigationMenu({ isDark = false }: MotionNavigatio
                     </span>
                   </div>
                   <span className="text-[10px] font-bold text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded-full border border-zinc-200">
-                    8 Séries
+                    {COLLECTIONS_LIST.length} Séries
                   </span>
                 </div>
 
