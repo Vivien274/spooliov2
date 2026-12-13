@@ -30,7 +30,6 @@ export default function UpsellPage() {
     addToCart,
     appliedPromo,
     discountAmount,
-    shippingMethod,
     shippingCost,
     cartTotalWithShipping,
   } = useCart();
@@ -233,7 +232,7 @@ export default function UpsellPage() {
         </div>
 
         {/* Free Shipping Progress Indicator */}
-        {shippingMethod !== "denmark" && (() => {
+        {(() => {
           const threshold = shippingConfig.freeShippingThreshold;
           const isFreeShipping = cartTotal >= threshold || appliedPromo?.discountType === "free_shipping";
           const missingAmount = Math.max(0, threshold - cartTotal);

@@ -33,7 +33,6 @@ export default function PanierClient() {
     applyGiftCardCode,
     removeGiftCardCode,
     shippingConfig,
-    isDenmarkUnlocked,
   } = useCart();
 
   const router = useRouter();
@@ -605,7 +604,7 @@ export default function PanierClient() {
         </div>
 
         {/* Jauge Livraison Offerte */}
-        {!hasAdventCalendar && shippingMethod !== "denmark" && freeThreshold > 0 && (
+        {!hasAdventCalendar && freeThreshold > 0 && (
           <div
             className={`rounded-2xl p-4 border shadow-xs transition-colors ${
               isFreeShippingUnlocked
@@ -753,9 +752,6 @@ export default function PanierClient() {
                 : [
                     { id: "relay", name: "Point Relais (Mondial Relay)", desc: "Livraison suivie en point relais", cost: (cartTotal >= shippingConfig.freeShippingThreshold) ? "Gratuit" : `${shippingConfig.relayShippingCost.toFixed(2).replace(".", ",")} €` },
                     { id: "home", name: "Colissimo Domicile", desc: "Livraison suivie à domicile", cost: (cartTotal >= shippingConfig.freeShippingThreshold) ? "Gratuit" : `${shippingConfig.homeShippingCost.toFixed(2).replace(".", ",")} €` },
-                    ...(isDenmarkUnlocked
-                      ? [{ id: "denmark", name: "Livraison Danemark 🇩🇰", desc: "Livraison internationale suivie (Danemark)", cost: "10,00 €" }]
-                      : []),
                   ]),
             ].map((m) => {
               const active = shippingMethod === m.id;
