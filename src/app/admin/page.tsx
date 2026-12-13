@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAdminTheme } from "./AdminThemeContext";
 import { parseItemName } from "@/lib/orderUtils";
-import { recommendPackaging } from "@/lib/packagingUtils";
 import OrderItemOptionsViewer from "@/components/OrderItemOptionsViewer";
 
 const ADMIN_BLUE = "#2F3CD9";
@@ -616,8 +615,6 @@ export default function AdminDashboard() {
                     </thead>
                     <tbody className={`divide-y ${cls.divider}`}>
                       {pendingOrders.map((o) => {
-                        const pkg = recommendPackaging(o.items, o.shippingMethod);
-
                         return (
                           <tr key={o.id} className={`${cls.hoverRow} transition-colors`}>
                             <td className={`py-4 pr-4 font-mono font-bold ${cls.textMuted} select-all shrink-0`}>
@@ -650,14 +647,9 @@ export default function AdminDashboard() {
                               </div>
                             </td>
                             <td className="py-4 px-4">
-                              <div className="space-y-1">
-                                <span className={`block font-bold ${cls.textMain}`}>
-                                  {o.shippingMethod === "pickup" ? "Retrait Atelier 📅" : o.shippingMethod === "denmark" ? "Danemark 🇩🇰" : (o.shippingMethod === "relay" ? "Point Relais 📦" : "Colissimo Domicile 🚚")}
-                                </span>
-                                <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${pkg.bgClass} ${pkg.borderClass} ${pkg.textClass}`}>
-                                  {pkg.badgeTitle}
-                                </span>
-                              </div>
+                              <span className={`block font-bold ${cls.textMain}`}>
+                                {o.shippingMethod === "pickup" ? "Retrait Atelier 📅" : o.shippingMethod === "denmark" ? "Danemark 🇩🇰" : (o.shippingMethod === "relay" ? "Point Relais 📦" : "Colissimo Domicile 🚚")}
+                              </span>
                             </td>
                             <td className={`py-4 px-4 font-bold ${cls.textMain} font-mono`}>
                               {o.total.toFixed(2)}€

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Copy, Check, ExternalLink, Calendar, Store, Truck, Package } from "lucide-react";
 import { useAdminTheme } from "../AdminThemeContext";
 import { getItemProductUrl, parseItemName, printOrderPackingSlip } from "@/lib/orderUtils";
-import { recommendPackaging } from "@/lib/packagingUtils";
 import OrderItemOptionsViewer from "@/components/OrderItemOptionsViewer";
 import ProductionColorBatcher from "@/components/ProductionColorBatcher";
 import SendcloudLabelPanel from "@/components/admin/SendcloudLabelPanel";
@@ -1295,43 +1294,27 @@ export default function AdminOrdersPage() {
                                 Billet virtuel 🎟️
                               </span>
                             ) : (
-                              <>
-                                {(() => {
-                                  const pkg = recommendPackaging(o.items, o.shippingMethod);
-                                  return (
-                                    <div className="space-y-1">
-                                      <span className="block font-semibold text-gray-900 text-xs">
-                                        {o.shippingMethod === "pickup" ? "Retrait Atelier 📅" : o.shippingMethod === "denmark" ? "Danemark 🇩🇰" : (o.shippingMethod === "relay" ? "Mondial Relay 📦" : "Colissimo Domicile 🚚")}
-                                      </span>
-                                      {o.relayDetails && (
-                                        <span className="block text-[10px] text-gray-500 font-medium">
-                                          {o.relayDetails.name} ({o.relayDetails.zip})
-                                        </span>
-                                      )}
-                                      {/* Recommended Packaging Badge */}
-                                      <div className="pt-0.5">
-                                        <span
-                                          className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${pkg.bgClass} ${pkg.borderClass} ${pkg.textClass}`}
-                                          title={pkg.description}
-                                        >
-                                          <span>{pkg.badgeTitle}</span>
-                                        </span>
-                                      </div>
-                                      {o.shippingMethod === "pickup" && (
-                                        <div className="mt-0.5">
-                                          <span className={`block text-[10px] font-bold ${
-                                            o.pickupStatus === "confirmed" ? "text-emerald-700" :
-                                            o.pickupStatus === "proposed" ? "text-yellow-700" :
-                                            "text-orange-700"
-                                          }`}>
-                                            Créneau : {formatPickupSlot(o.pickupSlotConfirmed || o.pickupSlotRequested)}
-                                          </span>
-                                        </div>
-                                      )}
-                                    </div>
-                                  );
-                                })()}
-                              </>
+                              <div className="space-y-1">
+                                <span className="block font-semibold text-gray-900 text-xs">
+                                  {o.shippingMethod === "pickup" ? "Retrait Atelier 📅" : o.shippingMethod === "denmark" ? "Danemark 🇩🇰" : (o.shippingMethod === "relay" ? "Mondial Relay 📦" : "Colissimo Domicile 🚚")}
+                                </span>
+                                {o.relayDetails && (
+                                  <span className="block text-[10px] text-gray-500 font-medium">
+                                    {o.relayDetails.name} ({o.relayDetails.zip})
+                                  </span>
+                                )}
+                                {o.shippingMethod === "pickup" && (
+                                  <div className="mt-0.5">
+                                    <span className={`block text-[10px] font-bold ${
+                                      o.pickupStatus === "confirmed" ? "text-emerald-700" :
+                                      o.pickupStatus === "proposed" ? "text-yellow-700" :
+                                      "text-orange-700"
+                                    }`}>
+                                      Créneau : {formatPickupSlot(o.pickupSlotConfirmed || o.pickupSlotRequested)}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
                             )}
                           </td>
                           <td className="px-4 py-4 font-black text-gray-950 whitespace-nowrap text-right font-mono text-sm">
