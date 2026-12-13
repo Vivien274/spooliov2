@@ -2339,14 +2339,14 @@ export default function AdminOrdersPage() {
                           orderId={selectedOrder.id}
                           shippingMethod={selectedOrder.shippingMethod}
                           existingTrackingNumber={selectedOrder.trackingNumber}
-                          onLabelCreated={({ trackingNumber, markAsShipped }) => {
+                          onLabelCreated={({ trackingNumber, markAsPacked }) => {
                             refreshStoredLabels();
                             setSelectedOrder((prev) =>
                               prev
                                 ? {
                                     ...prev,
                                     trackingNumber: trackingNumber || prev.trackingNumber,
-                                    status: markAsShipped ? "expedie" : prev.status,
+                                    status: markAsPacked ? "emballe" : prev.status,
                                   }
                                 : null
                             );
@@ -2356,7 +2356,7 @@ export default function AdminOrdersPage() {
                                   ? {
                                       ...o,
                                       trackingNumber: trackingNumber || o.trackingNumber,
-                                      status: markAsShipped ? "expedie" : o.status,
+                                      status: markAsPacked ? "emballe" : o.status,
                                     }
                                   : o
                               )

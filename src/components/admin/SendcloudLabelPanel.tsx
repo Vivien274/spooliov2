@@ -40,7 +40,7 @@ interface SendcloudLabelPanelProps {
   existingTrackingNumber?: string | null;
   onLabelCreated: (info: {
     trackingNumber: string;
-    markAsShipped: boolean;
+    markAsPacked: boolean;
   }) => void;
 }
 
@@ -81,7 +81,7 @@ export default function SendcloudLabelPanel({
   const [selectedOptionCode, setSelectedOptionCode] = useState<string>("");
   const [servicePoint, setServicePoint] = useState<SendcloudServicePoint | null>(null);
   const [recipientSummary, setRecipientSummary] = useState<string>("");
-  const [markAsShipped, setMarkAsShipped] = useState<boolean>(true);
+  const [markAsPacked, setMarkAsPacked] = useState<boolean>(true);
   const [createdLabel, setCreatedLabel] = useState<StoredLabelInfo | null>(null);
 
   // Local MUNBYN print bridge states
@@ -218,8 +218,9 @@ export default function SendcloudLabelPanel({
           shippingOptionCode: selectedOptionCode,
           weightKg,
           servicePointId: shippingMethod === "relay" ? servicePoint?.id || null : null,
-          markAsShipped,
-          sendEmail: markAsShipped,
+          markAsPacked,
+          markAsShipped: false,
+          sendEmail: false,
         }),
       });
       const data = await res.json();
@@ -240,7 +241,7 @@ export default function SendcloudLabelPanel({
       setExpanded(false);
       onLabelCreated({
         trackingNumber: data.trackingNumber,
-        markAsShipped,
+        markAsPacked,
       });
 
       // Automatically print on MUNBYN if connected and enabled
@@ -481,11 +482,11 @@ export default function SendcloudLabelPanel({
                 <label className="flex items-center gap-2 text-[11px] text-gray-700 font-semibold cursor-pointer select-none">
                   <input
                     type="checkbox"
-                    checked={markAsShipped}
-                    onChange={(e) => setMarkAsShipped(e.target.checked)}
+                    checked={markAsPacked}
+                    onChange={(e) => setMarkAsPacked(e.target.checked)}
                     className="w-3.5 h-3.5 rounded border-gray-300 text-[#ff4f00] focus:ring-[#ff4f00]"
                   />
-                  <span>Passer en &laquo; Expédiée &raquo; &amp; envoyer le suivi au client</span>
+                  <span>Passer la commande en &laquo; Emballée &raquo; 📦</span>
                 </label>
 
                 {munbynOnline && (

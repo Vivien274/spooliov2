@@ -36,8 +36,9 @@ export async function POST(request: Request) {
       shippingOptionCode,
       weightKg = 0.25,
       servicePointId = null,
-      markAsShipped = true,
-      sendEmail = true,
+      markAsPacked = true,
+      markAsShipped = false,
+      sendEmail = false,
     } = body;
 
     if (!orderId || !shippingOptionCode) {
@@ -86,12 +87,14 @@ export async function POST(request: Request) {
       servicePointId: servicePointId ? Number(servicePointId) : null,
     });
 
-    // Persist tracking number (and optionally mark as shipped)
+    // Persist tracking number (and mark as packed "emballe" by default)
     const updateData: Record<string, any> = {};
     if (created.trackingNumber) {
       updateData.trackingNumber = created.trackingNumber;
     }
-    if (markAsShipped) {
+    if (markAsPacked) {
+      updateData.status = "emballe";
+    } else if (markAsShipped) {
       updateData.status = "expedie";
     }
 
