@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Copy, Check, ExternalLink, Calendar, Store, Truck, Package, LayoutGrid, List, Printer, BarChart3, RefreshCw, Link2, Plus, Search } from "lucide-react";
 import { useAdminTheme } from "../AdminThemeContext";
+import { useAdminFeedback } from "../AdminFeedbackContext";
 import { getItemProductUrl, parseItemName, printOrderPackingSlip } from "@/lib/orderUtils";
 import OrderItemOptionsViewer from "@/components/OrderItemOptionsViewer";
 import ProductionColorBatcher from "@/components/ProductionColorBatcher";
@@ -186,6 +187,7 @@ function getTombolaOrderDetails(order: Order) {
 
 export default function AdminOrdersPage() {
   const { cls, theme } = useAdminTheme();
+  const { toast, confirmDialog } = useAdminFeedback();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -438,7 +440,7 @@ export default function AdminOrdersPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        alert(data.error || "Erreur lors de la resynchronisation Stripe.");
+        toast.error(data.error || "Erreur lors de la resynchronisation Stripe.");
         return;
       }
       const updatedItems = data.items || [];
@@ -446,8 +448,9 @@ export default function AdminOrdersPage() {
       setOrders((prev) =>
         prev.map((o) => (o.id === selectedOrder.id ? { ...o, items: updatedItems } : o))
       );
+      toast.success("Articles resynchronisés depuis Stripe.");
     } catch {
-      alert("Erreur réseau lors de la resynchronisation Stripe.");
+      toast.error("Erreur réseau lors de la resynchronisation Stripe.");
     } finally {
       setResyncingStripe(false);
     }
@@ -478,18 +481,20 @@ export default function AdminOrdersPage() {
 
       if (!res.ok) {
         setOrders(prev => prev.map(o => o.id === orderId ? { ...o, archived: currentArchived } : o));
-        alert("⚠️ Échec de la mise à jour de l'archivage.");
+        toast.error("Échec de la mise à jour de l'archivage.");
+      } else {
+        toast.success(newArchived ? "Commande archivée." : "Commande désarchivée.");
       }
     } catch (e) {
       setOrders(prev => prev.map(o => o.id === orderId ? { ...o, archived: currentArchived } : o));
-      alert("Erreur réseau lors de l'archivage.");
+      toast.error("Erreur réseau lors de l'archivage.");
     }
   };
 
   const handleSendOrderNote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedOrder || !noteText.trim()) {
-      alert("Veuillez saisir un message pour le client.");
+      toast.error("Veuillez saisir un message pour le client.");
       return;
     }
 
@@ -507,14 +512,14 @@ export default function AdminOrdersPage() {
 
       const data = await res.json();
       if (res.ok && data.success) {
-        alert(`✅ ${data.message}`);
+        toast.success(data.message || "Message envoyé au client !");
         setShowNoteModal(false);
         setNoteText("");
       } else {
-        alert(`⚠️ ${data.error || "Erreur lors de l'envoi de la note."}`);
+        toast.error(data.error || "Erreur lors de l'envoi de la note.");
       }
     } catch (err) {
-      alert("Erreur réseau lors de l'envoi de la note.");
+      toast.error("Erreur réseau lors de l'envoi de la note.");
     } finally {
       setSendingNoteLoading(false);
     }
@@ -534,12 +539,13 @@ export default function AdminOrdersPage() {
       if (res.ok) {
         setSelectedOrder((prev) => (prev && prev.id === orderId ? { ...prev, shippingAddress: updatedAddr } : prev));
         setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, shippingAddress: updatedAddr } : o)));
+        toast.success("Adresse de livraison mise à jour.");
         return true;
       }
-      alert("⚠️ Échec de l'enregistrement de l'adresse.");
+      toast.error("Échec de l'enregistrement de l'adresse.");
       return false;
     } catch {
-      alert("Erreur réseau lors de la mise à jour de l'adresse.");
+      toast.error("Erreur réseau lors de la mise à jour de l'adresse.");
       return false;
     }
   };
@@ -561,12 +567,12 @@ export default function AdminOrdersPage() {
         setSelectedOrder(prev => prev ? { ...prev, shippingAddress: updatedAddr } : null);
         setOrders(prev => prev.map(o => o.id === selectedOrder.id ? { ...o, shippingAddress: updatedAddr } : o));
         setEditingAddress(null);
-        alert("✅ Adresse de livraison enregistrée avec succès !");
+        toast.success("Adresse de livraison enregistrée !");
       } else {
-        alert("⚠️ Échec de l'enregistrement de l'adresse.");
+        toast.error("Échec de l'enregistrement de l'adresse.");
       }
     } catch (e) {
-      alert("Erreur réseau lors de la mise à jour de l'adresse.");
+      toast.error("Erreur réseau lors de la mise à jour de l'adresse.");
     } finally {
       setSavingAddressLoading(false);
     }
@@ -582,12 +588,12 @@ export default function AdminOrdersPage() {
       });
       const data = await res.json();
       if (res.ok) {
-        alert(`✅ ${data.message || "Email renvoyé avec succès !"}`);
+        toast.success(data.message || "Email renvoyé avec succès !");
       } else {
-        alert(`⚠️ ${data.error || "Erreur lors du renvoi de l'email."}`);
+        toast.error(data.error || "Erreur lors du renvoi de l'email.");
       }
     } catch (e) {
-      alert("Erreur réseau lors de l'envoi.");
+      toast.error("Erreur réseau lors de l'envoi.");
     } finally {
       setResendingEmail(null);
     }
@@ -596,7 +602,13 @@ export default function AdminOrdersPage() {
   const [requestReviewLoading, setRequestReviewLoading] = useState<string | null>(null);
 
   const handleRequestReview = async (order: Order) => {
-    if (!confirm(`Envoyer un e-mail de relance d'avis client (Google + Site) à ${order.customerName || "ce client"} (${order.email}) ?`)) {
+    const confirmed = await confirmDialog({
+      title: "Relancer pour un avis client ?",
+      message: `Un e-mail d'invitation à laisser un avis (Google + Site) va être envoyé à ${order.customerName || "ce client"} (${order.email}).`,
+      confirmLabel: "Envoyer l'e-mail",
+      cancelLabel: "Annuler",
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -614,16 +626,16 @@ export default function AdminOrdersPage() {
 
       const data = await res.json();
       if (res.ok && data.success) {
-        alert(`✅ ${data.message}`);
+        toast.success(data.message || "Relance d'avis envoyée !");
         setOrders(prev => prev.map(o => o.id === order.id ? { ...o, reviewRequestedAt: data.reviewRequestedAt } as any : o));
         if (selectedOrder && selectedOrder.id === order.id) {
           setSelectedOrder(prev => prev ? { ...prev, reviewRequestedAt: data.reviewRequestedAt } as any : null);
         }
       } else {
-        alert(`⚠️ ${data.error || "Erreur lors de l'envoi de la relance pour avis."}`);
+        toast.error(data.error || "Erreur lors de l'envoi de la relance pour avis.");
       }
     } catch (err) {
-      alert("Erreur réseau lors de la relance d'avis.");
+      toast.error("Erreur réseau lors de la relance d'avis.");
     } finally {
       setRequestReviewLoading(null);
     }
@@ -642,7 +654,7 @@ export default function AdminOrdersPage() {
   const handleCreateManualOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCustomerEmail.trim()) {
-      alert("Veuillez saisir l'email du client.");
+      toast.error("Veuillez saisir l'email du client.");
       return;
     }
 
@@ -677,7 +689,7 @@ export default function AdminOrdersPage() {
 
       const data = await res.json();
       if (res.ok && data.success) {
-        alert(`✅ ${data.message}`);
+        toast.success(data.message || "Commande créée !");
         setShowCreateModal(false);
         setNewCustomerName("");
         setNewCustomerEmail("");
@@ -687,10 +699,10 @@ export default function AdminOrdersPage() {
         setNewTotal("6.00");
         fetchOrders();
       } else {
-        alert(`⚠️ ${data.error || "Erreur lors de la création."}`);
+        toast.error(data.error || "Erreur lors de la création.");
       }
     } catch (err) {
-      alert("Erreur réseau lors de la création.");
+      toast.error("Erreur réseau lors de la création.");
     } finally {
       setCreateLoading(false);
     }
@@ -718,7 +730,7 @@ export default function AdminOrdersPage() {
   const handleExportBoxtalCSV = () => {
     const shippableOrders = orders.filter(o => o.shippingMethod !== "pickup");
     if (shippableOrders.length === 0) {
-      alert("Aucune commande à expédier à exporter.");
+      toast.info("Aucune commande à expédier à exporter.");
       return;
     }
 
@@ -838,12 +850,13 @@ export default function AdminOrdersPage() {
       if (res.ok) {
         setOrders(orders.map(o => o.id === orderId ? { ...o, status: newStatus, trackingNumber: trackingNumber || o.trackingNumber } : o));
         setSelectedOrder(prev => prev && prev.id === orderId ? { ...prev, status: newStatus, trackingNumber: trackingNumber || prev.trackingNumber } : prev);
+        toast.success("Statut mis à jour.");
       } else {
         const data = await res.json();
-        alert(data.error || "Erreur de mise à jour.");
+        toast.error(data.error || "Erreur de mise à jour.");
       }
     } catch (e) {
-      alert("Erreur de connexion.");
+      toast.error("Erreur de connexion.");
     } finally {
       setStatusChangeLoading(null);
     }
@@ -864,12 +877,13 @@ export default function AdminOrdersPage() {
       if (res.ok) {
         setOrders(orders.map(o => o.id === orderId ? { ...o, pickupSlotConfirmed: requestedSlot, pickupStatus: "confirmed" } : o));
         setSelectedOrder(prev => prev && prev.id === orderId ? { ...prev, pickupSlotConfirmed: requestedSlot, pickupStatus: "confirmed" } : prev);
+        toast.success("Créneau de retrait validé !");
       } else {
         const data = await res.json();
-        alert(data.error || "Erreur lors de la validation.");
+        toast.error(data.error || "Erreur lors de la validation.");
       }
     } catch (e) {
-      alert("Erreur réseau.");
+      toast.error("Erreur réseau.");
     } finally {
       setPickupLoading(null);
     }
@@ -878,7 +892,7 @@ export default function AdminOrdersPage() {
   const handleProposeAlternativeSlot = async (orderId: string) => {
     const alternativeSlot = proposingSlots[orderId];
     if (!alternativeSlot) {
-      alert("Veuillez d'abord sélectionner une date/heure alternative.");
+      toast.error("Veuillez d'abord sélectionner une date/heure alternative.");
       return;
     }
     setPickupLoading(orderId);
@@ -900,12 +914,13 @@ export default function AdminOrdersPage() {
           delete updated[orderId];
           return updated;
         });
+        toast.success("Nouveau créneau proposé au client !");
       } else {
         const data = await res.json();
-        alert(data.error || "Erreur lors de la proposition.");
+        toast.error(data.error || "Erreur lors de la proposition.");
       }
     } catch (e) {
-      alert("Erreur réseau.");
+      toast.error("Erreur réseau.");
     } finally {
       setPickupLoading(null);
     }
