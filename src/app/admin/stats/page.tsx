@@ -58,7 +58,7 @@ interface VisitsStats {
   weekVisits?: number;
   monthVisits?: number;
   uniqueWeekIps?: number;
-  topProducts?: { name: string; slug: string; views: number }[];
+  topProducts?: { name: string; url?: string; slug?: string; count?: number; views?: number }[];
   dailyStats?: { label: string; count: number }[];
 }
 
@@ -1230,21 +1230,25 @@ export default function AdminStatsPage() {
                     Fiches produits les plus consultées (30j)
                   </span>
                   <div className="divide-y divide-gray-100">
-                    {visits.topProducts.slice(0, 5).map((tp) => (
-                      <div key={tp.slug} className="py-1.5 flex items-center justify-between gap-2 text-xs">
-                        <a
-                          href={`/product/${tp.slug}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-bold text-gray-800 hover:text-[#ff4f00] truncate"
-                        >
-                          {tp.name}
-                        </a>
-                        <span className="font-mono font-bold text-gray-500 shrink-0">
-                          {tp.views} vues
-                        </span>
-                      </div>
-                    ))}
+                    {visits.topProducts.slice(0, 5).map((tp, idx) => {
+                      const href = tp.url || (tp.slug ? `/product/${tp.slug}` : "#");
+                      const viewCount = tp.count ?? tp.views ?? 0;
+                      return (
+                        <div key={`${href}-${idx}`} className="py-1.5 flex items-center justify-between gap-2 text-xs">
+                          <a
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-bold text-gray-800 hover:text-[#ff4f00] truncate"
+                          >
+                            {tp.name}
+                          </a>
+                          <span className="font-mono font-bold text-gray-500 shrink-0">
+                            {viewCount} vues
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
