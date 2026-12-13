@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Printer, Truck, Loader2, CheckCircle2, AlertCircle, ExternalLink, RefreshCw } from "lucide-react";
+
+const MUNBYN_BRIDGE_URL = "http://127.0.0.1:9123";
 
 interface SendcloudMethod {
   code: string;
@@ -82,14 +84,85 @@ export default function SendcloudLabelPanel({
   const [markAsShipped, setMarkAsShipped] = useState<boolean>(true);
   const [createdLabel, setCreatedLabel] = useState<StoredLabelInfo | null>(null);
 
+  // Local MUNBYN print bridge states
+  const [munbynOnline, setMunbynOnline] = useState<boolean>(false);
+  const [autoPrintMunbyn, setAutoPrintMunbyn] = useState<boolean>(true);
+  const [printingMunbyn, setPrintingMunbyn] = useState<boolean>(false);
+  const [printSuccessMsg, setPrintSuccessMsg] = useState<string | null>(null);
+  const [printErrorMsg, setPrintErrorMsg] = useState<string | null>(null);
+
+  // Ping local Mac print bridge silently
+  useEffect(() => {
+    let cancelled = false;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 1500);
+
+    fetch(`${MUNBYN_BRIDGE_URL}/health`, { signal: controller.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.ok && data?.available !== false) {
+          setMunbynOnline(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setMunbynOnline(false);
+      })
+      .finally(() => {
+        window.clearTimeout(timer);
+      });
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [orderId]);
+
   useEffect(() => {
     setExpanded(false);
     setError(null);
     setMethods([]);
     setSelectedOptionCode("");
     setServicePoint(null);
+    setPrintSuccessMsg(null);
+    setPrintErrorMsg(null);
     setCreatedLabel(loadStoredLabel(orderId));
   }, [orderId]);
+
+  const sendLabelToMunbyn = useCallback(
+    async (labelUrlA6: string, targetOrderId: string) => {
+      setPrintingMunbyn(true);
+      setPrintSuccessMsg(null);
+      setPrintErrorMsg(null);
+      try {
+        const pdfRes = await fetch(labelUrlA6, { cache: "no-store" });
+        if (!pdfRes.ok) {
+          throw new Error("Impossible de récupérer le PDF 10×15 depuis Sendcloud.");
+        }
+        const pdfBlob = await pdfRes.arrayBuffer();
+
+        const printRes = await fetch(
+          `${MUNBYN_BRIDGE_URL}/print?job=${encodeURIComponent(`Spoolio-${targetOrderId}`)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/pdf" },
+            body: pdfBlob,
+          }
+        );
+        const printData = await printRes.json().catch(() => ({}));
+        if (!printRes.ok || !printData.ok) {
+          throw new Error(printData.error || "Erreur d'envoi vers la MUNBYN.");
+        }
+
+        setPrintSuccessMsg("Étiquette envoyée à la MUNBYN !");
+      } catch (e: any) {
+        setPrintErrorMsg(e.message || "Erreur lors de l'impression sur la MUNBYN.");
+      } finally {
+        setPrintingMunbyn(false);
+      }
+    },
+    []
+  );
 
   const fetchOptions = async (targetWeight: number) => {
     setLoadingOptions(true);
@@ -134,6 +207,8 @@ export default function SendcloudLabelPanel({
     if (!selectedOptionCode) return;
     setCreating(true);
     setError(null);
+    setPrintSuccessMsg(null);
+    setPrintErrorMsg(null);
     try {
       const res = await fetch("/api/admin/sendcloud/create-label", {
         method: "POST",
@@ -162,10 +237,16 @@ export default function SendcloudLabelPanel({
       };
       setCreatedLabel(labelInfo);
       saveStoredLabel(orderId, labelInfo);
+      setExpanded(false);
       onLabelCreated({
         trackingNumber: data.trackingNumber,
         markAsShipped,
       });
+
+      // Automatically print on MUNBYN if connected and enabled
+      if (munbynOnline && autoPrintMunbyn && data.labelUrlA6) {
+        await sendLabelToMunbyn(data.labelUrlA6, orderId);
+      }
     } catch (e: any) {
       setError(e.message || "Erreur lors de la création de l'étiquette.");
     } finally {
@@ -177,10 +258,16 @@ export default function SendcloudLabelPanel({
 
   return (
     <div className="pt-3 mt-3 border-t border-gray-200 space-y-2.5">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
         <span className="text-[10px] uppercase font-extrabold tracking-wider text-gray-700 flex items-center gap-1.5">
           <Truck className="w-3.5 h-3.5 text-[#ff4f00]" />
           <span>Étiquette Sendcloud</span>
+          {munbynOnline && (
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[9px] font-bold text-emerald-700 normal-case tracking-normal">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
+              MUNBYN prête
+            </span>
+          )}
         </span>
         {createdLabel && !expanded && (
           <button
@@ -195,7 +282,7 @@ export default function SendcloudLabelPanel({
 
       {/* Already generated label quick print actions */}
       {createdLabel && (
-        <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 space-y-2">
+        <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -207,12 +294,53 @@ export default function SendcloudLabelPanel({
               </span>
             )}
           </div>
+
+          {/* 1-click direct MUNBYN button when local bridge is detected */}
+          {munbynOnline && (
+            <button
+              type="button"
+              disabled={printingMunbyn}
+              onClick={() => sendLabelToMunbyn(createdLabel.labelUrlA6, orderId)}
+              className="w-full py-2.5 px-3.5 rounded-lg bg-[#ff4f00] hover:bg-[#e64600] disabled:opacity-60 text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-colors shadow-xs cursor-pointer"
+            >
+              {printingMunbyn ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>Impression sur MUNBYN…</span>
+                </>
+              ) : (
+                <>
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Imprimer sur MUNBYN (1 clic)</span>
+                </>
+              )}
+            </button>
+          )}
+
+          {printSuccessMsg && (
+            <div className="text-[11px] font-bold text-emerald-800 bg-white border border-emerald-200 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span>{printSuccessMsg}</span>
+            </div>
+          )}
+
+          {printErrorMsg && (
+            <div className="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>{printErrorMsg}</span>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-2">
             <a
               href={createdLabel.labelUrlA4}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#ff4f00] hover:bg-[#e64600] text-white text-xs font-extrabold transition-colors shadow-xs"
+              className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-extrabold transition-colors shadow-xs ${
+                munbynOnline
+                  ? "bg-white hover:bg-gray-50 text-gray-800 border border-gray-300"
+                  : "bg-[#ff4f00] hover:bg-[#e64600] text-white"
+              }`}
             >
               <Printer className="w-3.5 h-3.5" />
               <span>PDF A4</span>
@@ -224,7 +352,7 @@ export default function SendcloudLabelPanel({
               className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-gray-50 text-gray-900 border border-gray-300 text-xs font-extrabold transition-colors shadow-xs"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Thermique 10×15</span>
+              <span>PDF 10×15</span>
             </a>
           </div>
           {createdLabel.trackingUrl && (
@@ -348,16 +476,30 @@ export default function SendcloudLabelPanel({
                 </div>
               ) : null}
 
-              {/* Mark as shipped checkbox */}
-              <label className="flex items-center gap-2 text-[11px] text-gray-700 font-semibold cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={markAsShipped}
-                  onChange={(e) => setMarkAsShipped(e.target.checked)}
-                  className="w-3.5 h-3.5 rounded border-gray-300 text-[#ff4f00] focus:ring-[#ff4f00]"
-                />
-                <span>Passer en &laquo; Expédiée &raquo; &amp; envoyer le suivi au client</span>
-              </label>
+              {/* Options checkboxes */}
+              <div className="space-y-1.5">
+                <label className="flex items-center gap-2 text-[11px] text-gray-700 font-semibold cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={markAsShipped}
+                    onChange={(e) => setMarkAsShipped(e.target.checked)}
+                    className="w-3.5 h-3.5 rounded border-gray-300 text-[#ff4f00] focus:ring-[#ff4f00]"
+                  />
+                  <span>Passer en &laquo; Expédiée &raquo; &amp; envoyer le suivi au client</span>
+                </label>
+
+                {munbynOnline && (
+                  <label className="flex items-center gap-2 text-[11px] text-emerald-800 font-bold cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={autoPrintMunbyn}
+                      onChange={(e) => setAutoPrintMunbyn(e.target.checked)}
+                      className="w-3.5 h-3.5 rounded border-emerald-400 text-[#ff4f00] focus:ring-[#ff4f00]"
+                    />
+                    <span>Imprimer automatiquement sur la MUNBYN (10×15)</span>
+                  </label>
+                )}
+              </div>
 
               {error && (
                 <div className="text-[11px] text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5 flex items-start gap-1.5 font-semibold">
@@ -382,7 +524,9 @@ export default function SendcloudLabelPanel({
                   <>
                     <Printer className="w-3.5 h-3.5" />
                     <span>
-                      Générer l&apos;étiquette
+                      {munbynOnline && autoPrintMunbyn
+                        ? "Générer & Imprimer (MUNBYN)"
+                        : "Générer l'étiquette"}
                       {selectedMethod?.price !== null && selectedMethod?.price !== undefined
                         ? ` (${selectedMethod.price.toFixed(2).replace(".", ",")} €)`
                         : ""}
