@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Copy, Check, ExternalLink, Calendar, Store, Truck, Package, LayoutGrid, List, Printer } from "lucide-react";
+import { Copy, Check, ExternalLink, Calendar, Store, Truck, Package, LayoutGrid, List, Printer, BarChart3, RefreshCw, Link2, Plus, Search } from "lucide-react";
 import { useAdminTheme } from "../AdminThemeContext";
 import { getItemProductUrl, parseItemName, printOrderPackingSlip } from "@/lib/orderUtils";
 import OrderItemOptionsViewer from "@/components/OrderItemOptionsViewer";
 import ProductionColorBatcher from "@/components/ProductionColorBatcher";
 import SendcloudLabelPanel from "@/components/admin/SendcloudLabelPanel";
+import OrderDetailWorkspace from "@/components/admin/OrderDetailWorkspace";
 
 const ADMIN_BLUE = "#2F3CD9";
 
@@ -191,6 +192,8 @@ export default function AdminOrdersPage() {
   const [statusChangeLoading, setStatusChangeLoading] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [activeTab, setActiveTab] = useState<"active" | "archived" | "production">("active");
+  const [showStats, setShowStats] = useState<boolean>(false);
+  const [mobileShowDetail, setMobileShowDetail] = useState<boolean>(false);
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
   const [storedLabelsMap, setStoredLabelsMap] = useState<Record<string, { labelUrlA6?: string; trackingUrl?: string }>>({});
   const [quickPrintingId, setQuickPrintingId] = useState<string | null>(null);
@@ -514,6 +517,30 @@ export default function AdminOrdersPage() {
       alert("Erreur réseau lors de l'envoi de la note.");
     } finally {
       setSendingNoteLoading(false);
+    }
+  };
+
+  const handleSaveOrderAddressDirect = async (orderId: string, newAddress: string): Promise<boolean> => {
+    try {
+      const updatedAddr = newAddress.trim() || null;
+      const res = await fetch("/api/admin/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: orderId,
+          shippingAddress: updatedAddr,
+        }),
+      });
+      if (res.ok) {
+        setSelectedOrder((prev) => (prev && prev.id === orderId ? { ...prev, shippingAddress: updatedAddr } : prev));
+        setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, shippingAddress: updatedAddr } : o)));
+        return true;
+      }
+      alert("⚠️ Échec de l'enregistrement de l'adresse.");
+      return false;
+    } catch {
+      alert("Erreur réseau lors de la mise à jour de l'adresse.");
+      return false;
     }
   };
 
@@ -964,1765 +991,427 @@ export default function AdminOrdersPage() {
     return acc + (o.items ? o.items.reduce((itemAcc, item) => itemAcc + (item.quantity || 1), 0) : 0);
   }, 0);
 
+  // Keep active selection valid & auto-select first order on desktop
+  const activeSelectedOrder =
+    (selectedOrder && filteredOrders.find((o) => o.id === selectedOrder.id)) ||
+    filteredOrders[0] ||
+    null;
+
+  useEffect(() => {
+    if (activeTab === "production") return;
+    if (filteredOrders.length === 0) {
+      if (selectedOrder !== null) setSelectedOrder(null);
+      return;
+    }
+    if (!selectedOrder || !filteredOrders.some((o) => o.id === selectedOrder.id)) {
+      setSelectedOrder(filteredOrders[0]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filteredOrders.length, activeTab, filterStatus, searchTerm]);
+
+  // Keyboard ↑ / ↓ navigation through orders queue
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (activeTab === "production" || showCreateModal || showCustomLinkModal || showNoteModal) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      if (filteredOrders.length === 0) return;
+
+      const curIdx = activeSelectedOrder
+        ? filteredOrders.findIndex((o) => o.id === activeSelectedOrder.id)
+        : -1;
+      const nextIdx =
+        e.key === "ArrowDown"
+          ? Math.min(filteredOrders.length - 1, curIdx + 1)
+          : Math.max(0, curIdx - 1);
+      if (nextIdx !== curIdx && filteredOrders[nextIdx]) {
+        e.preventDefault();
+        setSelectedOrder(filteredOrders[nextIdx]);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [filteredOrders, activeSelectedOrder, activeTab, showCreateModal, showCustomLinkModal, showNoteModal]);
+
+  const tabOrdersPool = orders.filter((o) =>
+    activeTab === "archived" ? Boolean(o.archived) : !o.archived
+  );
+  const statusCounts = {
+    all: tabOrdersPool.length,
+    attente_impression: tabOrdersPool.filter((o) => o.status === "attente_impression").length,
+    impression: tabOrdersPool.filter((o) => o.status === "impression").length,
+    emballe: tabOrdersPool.filter((o) => o.status === "emballe").length,
+    expedie: tabOrdersPool.filter((o) => o.status === "expedie").length,
+    livre: tabOrdersPool.filter((o) => o.status === "livre").length,
+  };
+
   return (
-    <div className="w-full max-w-[1850px] mx-auto space-y-6 font-sans px-3 sm:px-6 lg:px-8">
-      {/* Upper header action section */}
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-        <div>
-          <nav className={`text-[10px] uppercase font-bold tracking-wider ${cls.textFaint} mb-1`}>
-            <Link href="/admin" className="hover:text-white transition-colors">Admin</Link>
-            <span className="mx-2">&rarr;</span>
-            <span>Commandes</span>
-          </nav>
-          <h1 className={`text-3xl font-black font-antonio uppercase tracking-tight ${cls.textMain}`}>Gestion des commandes</h1>
-          <p className={`text-sm ${cls.textMuted} mt-1`}>
-            {activeOrdersCount} actives en cours · {archivedOrdersCount} archivées · {orders.filter(o => !o.archived && o.status === "attente_impression").length} nouvelles à imprimer
-          </p>
+    <div className="w-full max-w-[1850px] mx-auto space-y-4 font-sans px-3 sm:px-6 lg:px-8 pb-8">
+      {/* 1. COMPACT, FOCUSED TOP HEADER */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
+          <div>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="text-2xl sm:text-3xl font-black font-antonio uppercase tracking-tight text-gray-950 leading-none">
+                Commandes
+              </h1>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-extrabold text-amber-900">
+                🛠️ {orders.filter((o) => !o.archived && o.status === "attente_impression").length} à imprimer
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#E4E4E0] text-[11px] font-bold text-gray-700">
+                CA mois : <strong className="font-mono text-gray-950">{currentMonthRevenue.toFixed(0)} €</strong>
+              </span>
+            </div>
+          </div>
         </div>
-        <div className="flex gap-2 flex-wrap items-center">
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <Link
+            href="/admin/stats"
+            className="h-9 px-3 rounded-xl text-xs font-bold border bg-white text-gray-700 border-[#E4E4E0] hover:border-gray-400 hover:text-black inline-flex items-center gap-1.5 transition-all"
+          >
+            <BarChart3 className="w-3.5 h-3.5 text-[#ff4f00]" />
+            <span>Stats</span>
+          </Link>
+
           <button
+            type="button"
             onClick={() => {
               setShowCustomLinkModal(true);
               setGeneratedCustomUrl("");
               setCustomLinkError(null);
               setCustomLinkCopied(false);
             }}
-            className="text-xs px-4 py-2 border border-[#ff4f00]/30 bg-[#ff4f00] text-white hover:bg-[#e64600] rounded-xl font-bold transition-all cursor-pointer shadow-sm flex items-center gap-1.5"
+            className="h-9 px-3.5 rounded-xl bg-white hover:bg-gray-50 border border-[#E4E4E0] hover:border-gray-400 text-gray-900 text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer"
           >
-            <span>🔗</span>
-            <span>Lien commande sur-mesure</span>
+            <Link2 className="w-3.5 h-3.5 text-gray-500" />
+            <span>Lien sur-mesure</span>
           </button>
+
           <button
+            type="button"
             onClick={() => setShowCreateModal(true)}
-            className="text-xs px-4 py-2 border border-emerald-500/40 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500 hover:text-black rounded-xl font-bold transition-all cursor-pointer shadow-md flex items-center gap-1.5"
+            className="h-9 px-3.5 rounded-xl bg-white hover:bg-gray-50 border border-[#E4E4E0] hover:border-gray-400 text-gray-900 text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer"
           >
-            <span>➕</span>
-            <span>Créer une commande</span>
+            <Plus className="w-3.5 h-3.5" />
+            <span>Manuelle</span>
           </button>
+
           <button
-            onClick={handleExportBoxtalCSV}
-            className="text-xs px-4 py-2 border border-blue-500/30 bg-blue-500/10 text-blue-400 hover:bg-blue-500 hover:text-white rounded-xl font-bold transition-all cursor-pointer"
-          >
-            Exporter pour Boxtal 📤
-          </button>
-          <button
+            type="button"
             onClick={fetchOrders}
-            className={`text-xs font-bold px-4 py-2 border ${cls.border} ${cls.inputBg} rounded-xl text-gray-800 hover:text-black hover:bg-gray-100 hover:border-gray-400 cursor-pointer transition-all`}
+            title="Actualiser les commandes"
+            className="h-9 w-9 rounded-xl bg-white hover:bg-gray-50 border border-[#E4E4E0] hover:border-gray-400 text-gray-700 hover:text-black flex items-center justify-center transition-all cursor-pointer"
           >
-            Rafraîchir 🔄
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#ff4f00]" : ""}`} />
           </button>
         </div>
       </div>
 
-      {/* Financial Overview Cards Banner */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3.5">
-        {/* KPI 1: CA Total */}
-        <div className="bg-white border border-emerald-200/80 rounded-2xl p-4 flex flex-col justify-between shadow-xs hover:border-emerald-300 hover:shadow-sm transition-all">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-extrabold tracking-wider text-emerald-800">CA Total Cumulé</span>
-            <span className="text-base">💰</span>
-          </div>
-          <div className="mt-2">
-            <div className="text-2xl font-black font-antonio text-gray-950 tracking-tight">
-              {totalRevenue.toFixed(2)}€
-            </div>
-            <span className="text-[10px] text-gray-500 font-semibold">Toutes commandes ({orders.length})</span>
-          </div>
-        </div>
-
-        {/* KPI 2: CA Ce Mois-ci */}
-        <div className="bg-white border border-orange-200/80 rounded-2xl p-4 flex flex-col justify-between shadow-xs hover:border-orange-300 hover:shadow-sm transition-all">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-extrabold tracking-wider text-[#ff4f00]">CA Ce Mois-ci</span>
-            <span className="text-base">📅</span>
-          </div>
-          <div className="mt-2">
-            <div className="text-2xl font-black font-antonio text-gray-950 tracking-tight">
-              {currentMonthRevenue.toFixed(2)}€
-            </div>
-            <span className="text-[10px] text-gray-500 font-semibold">{currentMonthOrders.length} commande(s) ce mois</span>
-          </div>
-        </div>
-
-        {/* KPI 3: Panier Moyen */}
-        <div className="bg-white border border-blue-200/80 rounded-2xl p-4 flex flex-col justify-between shadow-xs hover:border-blue-300 hover:shadow-sm transition-all">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-extrabold tracking-wider text-blue-800">Panier Moyen</span>
-            <span className="text-base">📈</span>
-          </div>
-          <div className="mt-2">
-            <div className="text-2xl font-black font-antonio text-gray-950 tracking-tight">
-              {avgOrderValue.toFixed(2)}€
-            </div>
-            <span className="text-[10px] text-gray-500 font-semibold">Par commande client</span>
-          </div>
-        </div>
-
-        {/* KPI 4: Frais d'Envoi Encaissés */}
-        <div className="bg-white border border-purple-200/80 rounded-2xl p-4 flex flex-col justify-between shadow-xs hover:border-purple-300 hover:shadow-sm transition-all">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-extrabold tracking-wider text-purple-800">Port Encaissé</span>
-            <span className="text-base">🚚</span>
-          </div>
-          <div className="mt-2">
-            <div className="text-2xl font-black font-antonio text-gray-950 tracking-tight">
-              {totalShipping.toFixed(2)}€
-            </div>
-            <span className="text-[10px] text-gray-500 font-semibold">Livraisons & Relais</span>
+      {/* 2. UNIFIED NAVIGATION & FILTER BAR */}
+      <div className="bg-white border border-[#E4E4E0] rounded-2xl p-2.5 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 shadow-2xs">
+        {/* Left: Workspace Mode Switcher */}
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="inline-flex items-center bg-[#FAF9F6] border border-[#E4E4E0] rounded-xl p-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("active");
+                setMobileShowDetail(false);
+              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === "active"
+                  ? "bg-white text-gray-950 shadow-2xs border border-[#E4E4E0]"
+                  : "text-gray-500 hover:text-gray-900"
+              }`}
+            >
+              <span>En cours</span>
+              <span className="text-[10px] font-mono font-black px-1.5 py-0.2 rounded-full bg-[#ff4f00]/10 text-[#ff4f00]">
+                {activeOrdersCount}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("archived");
+                setMobileShowDetail(false);
+              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === "archived"
+                  ? "bg-white text-gray-950 shadow-2xs border border-[#E4E4E0]"
+                  : "text-gray-500 hover:text-gray-900"
+              }`}
+            >
+              <span>Archivées</span>
+              <span className="text-[10px] font-mono font-bold px-1.5 rounded-full bg-gray-100 text-gray-600">
+                {archivedOrdersCount}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("production")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === "production"
+                  ? "bg-gray-900 text-white shadow-2xs"
+                  : "text-gray-500 hover:text-gray-900"
+              }`}
+            >
+              <span>🏭 Production</span>
+            </button>
           </div>
         </div>
 
-        {/* KPI 5: Total Articles Vendus */}
-        <div className="bg-white border border-amber-200/80 rounded-2xl p-4 flex flex-col justify-between shadow-xs hover:border-amber-300 hover:shadow-sm transition-all">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-extrabold tracking-wider text-amber-800">Articles Vendus</span>
-            <span className="text-base">📦</span>
+        {/* Right: Compact Search */}
+        {activeTab !== "production" && (
+          <div className="relative w-full xl:w-64 shrink-0">
+            <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Client, email, n°…"
+              className="w-full h-9 bg-[#FAF9F6] border border-[#E4E4E0] focus:bg-white focus:border-[#ff4f00] rounded-xl pl-8 pr-3 text-xs font-medium text-gray-900 placeholder:text-gray-400 focus:outline-none transition-colors"
+            />
           </div>
-          <div className="mt-2">
-            <div className="text-2xl font-black font-antonio text-gray-950 tracking-tight">
-              {totalItemsCount}
-            </div>
-            <span className="text-[10px] text-gray-500 font-semibold">Créations & Fidgets</span>
-          </div>
-        </div>
+        )}
       </div>
 
-      {/* Main Mode Tabs: En cours vs Archivées */}
-      <div className="flex items-center gap-3 border-b border-gray-200 pb-3">
-        <button
-          onClick={() => setActiveTab("active")}
-          className={`px-4 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2.5 cursor-pointer ${
-            activeTab === "active"
-              ? "bg-[#ff4f00] text-white shadow-md shadow-[#ff4f00]/25"
-              : "bg-white text-gray-700 hover:text-black hover:bg-gray-100 border border-gray-200"
-          }`}
-        >
-          <span>📦 Commandes En Cours</span>
-          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-            activeTab === "active" ? "bg-white/25 text-white" : "bg-gray-100 text-gray-700"
-          }`}>
-            {activeOrdersCount}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("archived")}
-          className={`px-4 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2.5 cursor-pointer ${
-            activeTab === "archived"
-              ? "bg-purple-600 text-white shadow-md shadow-purple-600/25"
-              : "bg-white text-gray-700 hover:text-black hover:bg-gray-100 border border-gray-200"
-          }`}
-        >
-          <span>🗄️ Commandes Archivées</span>
-          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-            activeTab === "archived" ? "bg-white/25 text-white" : "bg-gray-100 text-gray-700"
-          }`}>
-            {archivedOrdersCount}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("production")}
-          className={`px-4 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2.5 cursor-pointer ${
-            activeTab === "production"
-              ? "bg-gray-900 text-white shadow-md shadow-gray-900/20"
-              : "bg-white text-gray-700 hover:text-black hover:bg-gray-100 border border-gray-200"
-          }`}
-        >
-          <span>🏭 Vue Production (Par Couleur)</span>
-        </button>
-      </div>
-
+      {/* 3. MAIN WORKSPACE: PRODUCTION OR MASTER-DETAIL SPLIT-VIEW */}
       {activeTab === "production" ? (
         <ProductionColorBatcher orders={orders} />
+      ) : loading ? (
+        <div className="bg-white border border-[#E4E4E0] rounded-3xl py-20 text-center text-xs text-gray-500 font-bold uppercase tracking-widest animate-pulse">
+          Chargement des commandes…
+        </div>
+      ) : error ? (
+        <div className="bg-white border border-[#E4E4E0] rounded-3xl py-20 text-center text-xs text-red-600 font-bold">
+          ⚠️ {error}
+        </div>
+      ) : filteredOrders.length === 0 ? (
+        <div className="bg-white border border-[#E4E4E0] rounded-3xl py-20 text-center space-y-2">
+          <div className="text-3xl">📭</div>
+          <p className="text-sm font-bold text-gray-900">Aucune commande ici</p>
+          <p className="text-xs text-gray-500">
+            Essayez un autre filtre de statut ou réinitialisez votre recherche.
+          </p>
+        </div>
       ) : (
-        <>
-          {/* Search & Status Tabs Filters */}
-          <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
-            <div className="relative flex-1 w-full max-w-md">
-              <svg className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Rechercher par client, email ou numéro..."
-                className="w-full bg-white border border-gray-300 rounded-xl pl-9 pr-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#ff4f00] focus:ring-1 focus:ring-[#ff4f00] transition-colors"
-              />
-            </div>
-            <div className="flex gap-1.5 flex-wrap items-center">
-              {[
-                { id: "all", label: "Toutes" },
-                { id: "attente_impression", label: "À imprimer 🛠️" },
-                { id: "impression", label: "En impression ⏳" },
-                { id: "emballe", label: "Emballées 📦" },
-                { id: "expedie", label: "Expédiées 🚚" },
-                { id: "livre", label: "Livrées ✅" }
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setFilterStatus(tab.id)}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                    filterStatus === tab.id
-                      ? "bg-gray-900 text-white border-gray-900 shadow-xs"
-                      : "bg-white border-gray-200 text-gray-700 hover:border-gray-400 hover:text-black"
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                </button>
-              ))}
-
-              {/* View Mode Switcher (Cartes / Tableau) */}
-              <div className="inline-flex items-center bg-white border border-gray-200 rounded-xl p-0.5 ml-1 shadow-2xs">
-                <button
-                  type="button"
-                  onClick={() => setViewMode("cards")}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
-                    viewMode === "cards"
-                      ? "bg-[#ff4f00] text-white shadow-2xs"
-                      : "text-gray-600 hover:text-gray-950"
-                  }`}
-                  title="Affichage en cartes"
-                >
-                  <LayoutGrid className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Cartes</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode("table")}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
-                    viewMode === "table"
-                      ? "bg-[#ff4f00] text-white shadow-2xs"
-                      : "text-gray-600 hover:text-gray-950"
-                  }`}
-                  title="Affichage en tableau"
-                >
-                  <List className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Tableau</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Orders List (Cards or Table) */}
-          {loading ? (
-            <div className="bg-white border border-gray-200 rounded-3xl py-16 text-center text-xs text-gray-500 font-bold uppercase tracking-widest font-sans animate-pulse shadow-xs">
-              Chargement de l&apos;historique des commandes...
-            </div>
-          ) : error ? (
-            <div className="bg-white border border-gray-200 rounded-3xl py-16 text-center text-xs text-red-600 font-bold font-sans shadow-xs">
-              ⚠️ {error}
-            </div>
-          ) : filteredOrders.length === 0 ? (
-            <div className="bg-white border border-gray-200 rounded-3xl py-16 text-center text-xs text-gray-500 font-medium font-sans shadow-xs">
-              Aucune commande ne correspond aux critères sélectionnés.
-            </div>
-          ) : viewMode === "cards" ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {filteredOrders.map((o) => {
-                const tombolaInfo = getTombolaOrderDetails(o);
-                const visibleItems = (o.items || []).filter(
-                  (it) => !String(it.name || "").toLowerCase().trim().startsWith("frais de livraison")
-                );
-                const totalQty = visibleItems.reduce((acc, it) => acc + (it.quantity || 1), 0);
-
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* LEFT PANE: CLEAN SCROLLABLE ORDER QUEUE */}
+          <div
+            className={`lg:col-span-4 xl:col-span-4 space-y-2 lg:sticky lg:top-6 lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-1 ${
+              mobileShowDetail ? "hidden lg:block" : "block"
+            }`}
+          >
+            {filteredOrders.map((o) => {
+              const isSelected = activeSelectedOrder?.id === o.id;
+              const tombolaInfo = getTombolaOrderDetails(o);
+              const visibleItems = (o.items || []).filter(
+                (it) => !String(it.name || "").toLowerCase().trim().startsWith("frais de livraison")
+              );
+              const totalQty = visibleItems.reduce((acc, it) => acc + (it.quantity || 1), 0);
+              const hasAnyPerso = visibleItems.some((it) => {
+                const { mainName, options } = parseItemName(it.name);
                 return (
-                  <div
-                    key={o.id}
-                    onClick={() => setSelectedOrder(o)}
-                    className="bg-white border border-[#E4E4E0] hover:border-[#ff4f00]/60 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-2xs hover:shadow-md transition-all cursor-pointer group"
-                  >
-                    {/* Card Header: Order ID + Date + 1-Click Status Selector */}
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-mono font-extrabold text-xs bg-gray-100 border border-gray-200 text-gray-900 px-2.5 py-1 rounded-lg shrink-0">
-                            {o.id}
-                          </span>
-                          <span className="text-[11px] font-semibold text-gray-500 truncate">
-                            {new Date(o.createdAt).toLocaleDateString("fr-FR", {
-                              day: "numeric",
-                              month: "short",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
-                          </span>
-                        </div>
+                  Boolean((it as any).item_notes) ||
+                  mainName.toLowerCase().includes("sur-mesure") ||
+                  mainName.toLowerCase().includes("personnalis") ||
+                  options.some((opt) => /touche\s*#?\d|précision|precision|note|gravure/i.test(opt))
+                );
+              });
 
-                        <div onClick={(e) => e.stopPropagation()} className="shrink-0">
-                          <select
-                            value={o.status}
-                            disabled={statusChangeLoading === o.id}
-                            onChange={(e) => handleUpdateStatus(o.id, e.target.value)}
-                            aria-label={`Changer le statut de la commande ${o.id}`}
-                            className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border cursor-pointer focus:outline-none transition-all disabled:opacity-60 ${
-                              o.status === "attente_impression"
-                                ? "bg-amber-50 text-amber-900 border-amber-300"
-                                : o.status === "impression"
-                                ? "bg-blue-50 text-blue-900 border-blue-300"
-                                : o.status === "emballe"
-                                ? "bg-purple-50 text-purple-900 border-purple-300"
-                                : o.status === "livre"
-                                ? "bg-teal-50 text-teal-900 border-teal-300"
-                                : "bg-emerald-50 text-emerald-900 border-emerald-300"
-                            }`}
-                          >
-                            <option value="attente_impression">À imprimer 🛠️</option>
-                            <option value="impression">En impression ⏳</option>
-                            <option value="emballe">Emballé 📦</option>
-                            <option value="expedie">Expédié 🚚</option>
-                            <option value="livre">Livré ✅</option>
-                          </select>
-                        </div>
+              const statusBarColor =
+                o.status === "attente_impression"
+                  ? "bg-amber-400"
+                  : o.status === "impression"
+                  ? "bg-blue-500"
+                  : o.status === "emballe"
+                  ? "bg-purple-500"
+                  : o.status === "livre"
+                  ? "bg-teal-500"
+                  : "bg-emerald-500";
+
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedOrder(o);
+                    setMobileShowDetail(true);
+                  }}
+                  className={`w-full text-left relative overflow-hidden rounded-2xl border p-3.5 pl-4 transition-all cursor-pointer ${
+                    isSelected
+                      ? "bg-white border-[#ff4f00] ring-2 ring-[#ff4f00]/15 shadow-sm"
+                      : "bg-white/80 hover:bg-white border-[#E4E4E0] hover:border-gray-300"
+                  }`}
+                >
+                  {/* Subtle left status strip */}
+                  <span className={`absolute left-0 top-0 bottom-0 w-1 ${statusBarColor}`} />
+
+                  {/* Row 1: Customer Name + Total */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-extrabold text-gray-950 truncate">
+                        {o.customerName || o.email}
                       </div>
-
-                      {/* Client + Shipping Row */}
-                      <div className="flex items-start justify-between gap-3 bg-[#FAF9F6] border border-[#E4E4E0]/80 rounded-xl p-3">
-                        <div className="min-w-0 flex-1">
-                          <div className="text-sm font-extrabold text-gray-950 truncate">
-                            {o.customerName || "Client sans nom"}
-                          </div>
-                          <div className="text-[11px] text-gray-500 font-mono truncate">
-                            {o.email}
-                          </div>
-                        </div>
-
-                        <div className="text-right shrink-0">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-gray-200 text-[11px] font-bold text-gray-800 shadow-2xs">
-                            {tombolaInfo
-                              ? "🎟️ Tombola"
-                              : o.shippingMethod === "pickup"
-                              ? "📅 Retrait"
-                              : o.shippingMethod === "denmark"
-                              ? "🇩🇰 Danemark"
-                              : o.shippingMethod === "relay"
-                              ? "📦 Relais"
-                              : "🚚 Colissimo"}
-                          </span>
-                          {o.trackingNumber && (
-                            <a
-                              href={
-                                storedLabelsMap[o.id]?.trackingUrl ||
-                                (o.shippingMethod === "relay"
-                                  ? `https://www.mondialrelay.fr/suivi-de-colis?numeroColis=${o.trackingNumber}`
-                                  : `https://www.laposte.fr/outils/suivre-un-envoi?code=${o.trackingNumber}`)
-                              }
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="block font-mono text-[9px] font-bold text-emerald-700 hover:text-[#ff4f00] hover:underline mt-1 truncate max-w-[135px]"
-                              title="Ouvrir le suivi du colis"
-                            >
-                              ✓ {o.trackingNumber} ↗
-                            </a>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Relay or Pickup highlight */}
-                      {!tombolaInfo && o.relayDetails && (
-                        <div className="text-[11px] text-gray-600 flex items-center gap-1.5 px-1 truncate">
-                          <span className="shrink-0">🏪</span>
-                          <span className="font-semibold text-gray-800 truncate">
-                            {o.relayDetails.name}
-                          </span>
-                          {o.relayDetails.zip && (
-                            <span className="text-gray-400 shrink-0">({o.relayDetails.zip})</span>
-                          )}
-                        </div>
-                      )}
-                      {!tombolaInfo && o.shippingMethod === "pickup" && (
-                        <div className="text-[11px] font-bold px-1 text-orange-700 truncate">
-                          📅 Créneau : {formatPickupSlot(o.pickupSlotConfirmed || o.pickupSlotRequested)}
-                        </div>
-                      )}
-
-                      {/* Items Preview with Product Thumbnails */}
-                      {tombolaInfo ? (
-                        <div className="rounded-xl bg-amber-50/70 border border-amber-200 p-3 space-y-1.5">
-                          <div className="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
-                            <span>🎟️</span>
-                            <span>
-                              {tombolaInfo.totalTickets} ticket{tombolaInfo.totalTickets > 1 ? "s" : ""} Tombola
-                            </span>
-                          </div>
-                          {tombolaInfo.cases.length > 0 && (
-                            <div className="flex flex-wrap gap-1">
-                              {tombolaInfo.cases.map((cNum, cIdx) => (
-                                <span
-                                  key={cIdx}
-                                  className="bg-amber-100 border border-amber-300 text-amber-900 font-mono font-bold text-[10px] px-1.5 py-0.5 rounded-md"
-                                >
-                                  {cNum}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      ) : (
-                        <div className="space-y-2 pt-0.5">
-                          {visibleItems.slice(0, 3).map((item, idx) => {
-                            const { mainName, options } = parseItemName(item.name);
-                            const isDonation = mainName.toLowerCase().includes("don de soutien");
-                            const isTombola =
-                              mainName.toLowerCase().includes("tombola") ||
-                              mainName.toLowerCase().includes("ticket");
-                            const isPack = Boolean(
-                              (item as any).isPack || mainName.toLowerCase().startsWith("pack")
-                            );
-                            const { url: productUrl, image: productImage } = resolveOrderItemProduct(
-                              item,
-                              mainName
-                            );
-                            const cleanOpts = options.filter((opt) => !opt.includes("_configUrl"));
-                            const persoOpts = cleanOpts.filter((opt) =>
-                              /touche\s*#?\d|précision|precision|note|gravure|texte/i.test(opt)
-                            );
-                            const otherOpts = cleanOpts.filter((opt) => !persoOpts.includes(opt));
-                            const prioritizedOpts = [...persoOpts, ...otherOpts];
-                            const hasPerso =
-                              persoOpts.length > 0 ||
-                              Boolean((item as any).item_notes) ||
-                              mainName.toLowerCase().includes("sur-mesure") ||
-                              mainName.toLowerCase().includes("personnalis");
-
-                            return (
-                              <div key={idx} className="flex items-center gap-2.5 min-w-0">
-                                {productImage ? (
-                                  <img
-                                    src={productImage}
-                                    alt={mainName}
-                                    className="w-9 h-9 rounded-lg object-cover bg-gray-100 border border-gray-200 shrink-0"
-                                    loading="lazy"
-                                  />
-                                ) : (
-                                  <div className="w-9 h-9 rounded-lg bg-gray-100 border border-gray-200 shrink-0 flex items-center justify-center text-sm select-none">
-                                    {isDonation ? "❤️" : isTombola ? "🎟️" : isPack ? "🎁" : hasPerso ? "⌨️" : "📦"}
-                                  </div>
-                                )}
-
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex items-center gap-1.5 min-w-0">
-                                    <span
-                                      className={`inline-flex items-center justify-center font-mono font-black text-[10px] px-1.5 py-0.5 rounded-md shrink-0 ${
-                                        isPack
-                                          ? "bg-orange-500 text-white"
-                                          : "bg-[#ff4f00]/10 text-[#ff4f00] border border-[#ff4f00]/25"
-                                      }`}
-                                    >
-                                      x{item.quantity}
-                                    </span>
-                                    {productUrl ? (
-                                      <a
-                                        href={productUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        onClick={(e) => e.stopPropagation()}
-                                        className="font-bold text-gray-900 hover:text-[#ff4f00] hover:underline text-xs truncate"
-                                        title={`Ouvrir ${mainName}`}
-                                      >
-                                        {mainName}
-                                      </a>
-                                    ) : (
-                                      <span className="font-bold text-gray-900 text-xs truncate">
-                                        {mainName}
-                                      </span>
-                                    )}
-                                    {hasPerso && (
-                                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-orange-50 border border-orange-200 text-[#ff4f00] text-[9px] font-black uppercase tracking-tight shrink-0">
-                                        ⌨️ Perso
-                                      </span>
-                                    )}
-                                  </div>
-                                  {(prioritizedOpts.length > 0 || (item as any).item_notes) && (
-                                    <div className="text-[10px] text-gray-500 truncate mt-0.5">
-                                      {(item as any).item_notes && (
-                                        <span className="font-bold text-[#ff4f00] mr-1.5">
-                                          « {(item as any).item_notes} »
-                                        </span>
-                                      )}
-                                      {prioritizedOpts.slice(0, 3).join(" · ")}
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-                            );
+                      <div className="flex items-center gap-1.5 text-[11px] text-gray-500 mt-0.5 flex-wrap">
+                        <span className="font-mono font-bold text-gray-700">{o.id}</span>
+                        <span>·</span>
+                        <span>
+                          {new Date(o.createdAt).toLocaleDateString("fr-FR", {
+                            day: "numeric",
+                            month: "short",
                           })}
-                          {visibleItems.length > 3 && (
-                            <div className="text-[#ff4f00] font-bold text-[11px] pl-11">
-                              + {visibleItems.length - 3} autre{visibleItems.length - 3 > 1 ? "s" : ""} article
-                              {visibleItems.length - 3 > 1 ? "s" : ""}…
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Card Footer: Total + Quick Actions */}
-                    <div
-                      className="pt-3.5 border-t border-gray-100 flex items-center justify-between gap-2"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <div>
-                        <div className="text-lg font-black font-antonio text-gray-950 leading-none tracking-tight">
-                          {o.total.toFixed(2).replace(".", ",")} €
-                        </div>
-                        <span className="text-[10px] font-semibold text-gray-400">
-                          {totalQty} article{totalQty > 1 ? "s" : ""}
+                        </span>
+                        <span>·</span>
+                        <span>
+                          {tombolaInfo
+                            ? "🎟️ Tombola"
+                            : o.shippingMethod === "pickup"
+                            ? "📅 Retrait"
+                            : o.shippingMethod === "denmark"
+                            ? "🇩🇰 Danemark"
+                            : o.shippingMethod === "relay"
+                            ? "📦 Relais"
+                            : "🚚 Colissimo"}
                         </span>
                       </div>
-
-                      <div className="flex items-center gap-1.5">
-                        {storedLabelsMap[o.id]?.labelUrlA6 && (
-                          <button
-                            type="button"
-                            disabled={quickPrintingId === o.id}
-                            onClick={() =>
-                              handleQuickReprintMunbyn(o.id, storedLabelsMap[o.id].labelUrlA6!)
-                            }
-                            className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 transition-all cursor-pointer flex items-center gap-1 disabled:opacity-50"
-                            title="Réimprimer l'étiquette sur la MUNBYN (1 clic)"
-                          >
-                            <Printer className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => handleRequestReview(o)}
-                          disabled={requestReviewLoading === o.id}
-                          className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer flex items-center gap-1 ${
-                            (o as any).reviewRequestedAt
-                              ? "bg-purple-50 text-purple-900 border-purple-200"
-                              : "bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100"
-                          }`}
-                          title={
-                            (o as any).reviewRequestedAt
-                              ? "Relance avis déjà envoyée"
-                              : "Envoyer un e-mail de relance d'avis"
-                          }
-                        >
-                          <span>⭐️</span>
-                          <span className="hidden sm:inline">
-                            {requestReviewLoading === o.id
-                              ? "..."
-                              : (o as any).reviewRequestedAt
-                              ? "Relancé"
-                              : "Avis"}
-                          </span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleToggleArchive(o.id, Boolean(o.archived))}
-                          className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
-                            o.archived
-                              ? "bg-purple-50 text-purple-900 border-purple-200 hover:bg-purple-100"
-                              : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100 hover:text-black"
-                          }`}
-                          title={o.archived ? "Désarchiver" : "Archiver"}
-                        >
-                          {o.archived ? "📥" : "🗄️"}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setSelectedOrder(o)}
-                          className="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-gray-900 group-hover:bg-[#ff4f00] text-white transition-colors cursor-pointer"
-                        >
-                          Ouvrir →
-                        </button>
-                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="bg-white border border-gray-200 rounded-3xl overflow-hidden shadow-xs">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm table-auto border-collapse">
-                  <thead>
-                    <tr className="border-b border-gray-200 bg-gray-50/80">
-                      {[
-                        { key: "id" as const, label: "ID", align: "text-left", cls: "px-4 py-3.5 pl-6 min-w-[135px] whitespace-nowrap" },
-                        { key: "date" as const, label: "Date", align: "text-left", cls: "px-4 py-3.5 w-[120px] whitespace-nowrap" },
-                        { key: "client" as const, label: "Client", align: "text-left", cls: "px-4 py-3.5 w-[180px]" },
-                        { key: "articles" as const, label: "Articles", align: "text-left", cls: "px-4 py-3.5 min-w-[280px]" },
-                        { key: "shipping" as const, label: "Livraison / Relais", align: "text-left", cls: "px-4 py-3.5 w-[200px]" },
-                        { key: "total" as const, label: "Total", align: "text-right", cls: "px-4 py-3.5 w-[110px] whitespace-nowrap" },
-                        { key: "status" as const, label: "Statut", align: "text-center", cls: "px-4 py-3.5 w-[150px] whitespace-nowrap" },
-                      ].map((col) => {
-                        const isActive = sortBy === col.key;
-                        return (
-                          <th
-                            key={col.key}
-                            onClick={() => handleSort(col.key)}
-                            className={`${col.align} text-[11px] font-extrabold text-gray-600 uppercase tracking-wider ${col.cls} cursor-pointer select-none hover:text-[#ff4f00] transition-colors group/sort`}
-                          >
-                            <span className={`inline-flex items-center gap-1 ${col.align === "text-right" ? "justify-end w-full" : col.align === "text-center" ? "justify-center w-full" : ""}`}>
-                              <span>{col.label}</span>
-                              <span className={`text-[10px] transition-opacity ${isActive ? "opacity-100 text-[#ff4f00]" : "opacity-35 group-hover/sort:opacity-80"}`}>
-                                {isActive ? (sortDir === "asc" ? "↑" : "↓") : "↕"}
-                              </span>
-                            </span>
-                          </th>
-                        );
-                      })}
-                      <th className="text-right text-[11px] font-extrabold text-gray-600 uppercase tracking-wider px-4 py-3.5 pr-6 w-[220px]">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {filteredOrders.map((o) => {
-                      const tombolaInfo = getTombolaOrderDetails(o);
 
-                      return (
-                        <tr 
-                          key={o.id} 
-                          onClick={() => setSelectedOrder(o)}
-                          className="hover:bg-gray-50/80 transition-colors text-[13px] cursor-pointer"
-                        >
-                          <td className="px-4 pl-6 py-4 font-mono font-bold select-all whitespace-nowrap min-w-[135px]">
-                            <span className="inline-block bg-gray-100 border border-gray-200 text-gray-800 px-2.5 py-1 rounded-md text-xs whitespace-nowrap">
-                              {o.id}
-                            </span>
-                          </td>
-                          <td className="px-5 py-4 text-gray-600 font-medium text-xs">
-                            {new Date(o.createdAt).toLocaleDateString("fr-FR", {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric"
-                            })}
-                          </td>
-                          <td className="px-5 py-4 min-w-[150px]">
-                            <span className="block font-bold text-gray-950">{o.customerName || "—"}</span>
-                            <span className="block text-[11px] text-gray-500 font-mono truncate">{o.email}</span>
-                          </td>
-                          <td className="px-5 py-4 min-w-[240px]">
-                            {tombolaInfo ? (
-                              <div className="flex flex-col gap-1 py-0.5">
-                                <div className="flex items-center gap-1.5 font-bold text-amber-900 text-xs">
-                                  <span>🎟️</span>
-                                  <span>{tombolaInfo.totalTickets} ticket{tombolaInfo.totalTickets > 1 ? "s" : ""} Tombola</span>
-                                  <span className="text-[10px] text-amber-700 font-mono font-normal">
-                                    ({tombolaInfo.cases.length} case{tombolaInfo.cases.length > 1 ? "s" : ""})
-                                  </span>
-                                </div>
-                                {tombolaInfo.cases.length > 0 && (
-                                  <div className="flex flex-wrap items-center gap-1 text-[10px] pt-0.5">
-                                    <span className="text-gray-600 font-semibold mr-0.5">Cases :</span>
-                                    {tombolaInfo.cases.map((cNum, cIdx) => (
-                                      <span key={cIdx} className="bg-amber-100 border border-amber-300 text-amber-900 font-mono font-bold text-[10px] px-1.5 py-0.5 rounded-md">
-                                        {cNum}
-                                      </span>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-                            ) : (
-                              <div className="space-y-1.5">
-                                {(o.items || []).slice(0, 3).map((item, idx) => {
-                                  const { mainName } = parseItemName(item.name);
-                                  const isDonation = mainName.toLowerCase().includes("don de soutien");
-                                  const isTombola = mainName.toLowerCase().includes("tombola") || mainName.toLowerCase().includes("ticket");
-                                  const isPack = Boolean((item as any).isPack || mainName.toLowerCase().startsWith("pack"));
-                                  const { url: productUrl } = resolveOrderItemProduct(item, mainName);
-
-                                  return (
-                                    <div key={idx} className="flex flex-col gap-0.5">
-                                      <div className="flex items-center gap-1.5">
-                                        <span className={`inline-flex items-center justify-center font-mono font-black text-[10px] px-1.5 py-0.5 rounded-md shrink-0 ${
-                                          isDonation 
-                                            ? "bg-rose-100 text-rose-800 border border-rose-300"
-                                            : isTombola
-                                            ? "bg-amber-100 text-amber-900 border border-amber-300"
-                                            : isPack
-                                            ? "bg-orange-500 text-white border border-orange-600 shadow-2xs"
-                                            : "bg-[#ff4f00]/10 text-[#ff4f00] border border-[#ff4f00]/30"
-                                        }`}>
-                                          x{item.quantity}
-                                        </span>
-                                        {productUrl ? (
-                                          <a
-                                            href={productUrl}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            onClick={(e) => e.stopPropagation()}
-                                            className="font-bold text-gray-900 hover:text-[#ff4f00] hover:underline text-xs truncate max-w-[220px] inline-flex items-center gap-1 group"
-                                            title={`Ouvrir la fiche produit pour ${mainName}`}
-                                          >
-                                            <span>
-                                              {isDonation && "❤️ "}
-                                              {isTombola && "🎟️ "}
-                                              {mainName}
-                                            </span>
-                                            <span className="text-[10px] text-gray-400 group-hover:text-[#ff4f00]">↗</span>
-                                          </a>
-                                        ) : (
-                                          <span className="font-bold text-gray-900 text-xs truncate max-w-[220px]" title={mainName}>
-                                            {isDonation && "❤️ "}
-                                            {isTombola && "🎟️ "}
-                                            {mainName}
-                                          </span>
-                                        )}
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                                {o.items && o.items.length > 3 && (
-                                  <div className="text-[#ff4f00] font-bold text-[10px] mt-1 pl-1">
-                                    + {o.items.length - 3} autre(s) article(s)...
-                                  </div>
-                                )}
-                              </div>
-                            )}
-                          </td>
-                          <td className="px-5 py-4 min-w-[180px]">
-                            {tombolaInfo ? (
-                              <span className="block font-semibold text-amber-800 text-xs">
-                                Billet virtuel 🎟️
-                              </span>
-                            ) : (
-                              <div className="space-y-1">
-                                <span className="block font-semibold text-gray-900 text-xs">
-                                  {o.shippingMethod === "pickup" ? "Retrait Atelier 📅" : o.shippingMethod === "denmark" ? "Danemark 🇩🇰" : (o.shippingMethod === "relay" ? "Mondial Relay 📦" : "Colissimo Domicile 🚚")}
-                                </span>
-                                {o.relayDetails && (
-                                  <span className="block text-[10px] text-gray-500 font-medium">
-                                    {o.relayDetails.name} ({o.relayDetails.zip})
-                                  </span>
-                                )}
-                                {o.shippingMethod === "pickup" && (
-                                  <div className="mt-0.5">
-                                    <span className={`block text-[10px] font-bold ${
-                                      o.pickupStatus === "confirmed" ? "text-emerald-700" :
-                                      o.pickupStatus === "proposed" ? "text-yellow-700" :
-                                      "text-orange-700"
-                                    }`}>
-                                      Créneau : {formatPickupSlot(o.pickupSlotConfirmed || o.pickupSlotRequested)}
-                                    </span>
-                                  </div>
-                                )}
-                              </div>
-                            )}
-                          </td>
-                          <td className="px-4 py-4 font-black text-gray-950 whitespace-nowrap text-right font-mono text-sm">
-                            {o.total.toFixed(2)}€
-                          </td>
-                          <td className="px-4 py-4 text-center">
-                            <span className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border ${
-                              o.status === "attente_impression" ? "bg-amber-100 text-amber-900 border-amber-300" :
-                              o.status === "impression" ? "bg-blue-100 text-blue-900 border-blue-300 animate-pulse" :
-                              o.status === "emballe" ? "bg-purple-100 text-purple-900 border-purple-300" :
-                              "bg-emerald-100 text-emerald-900 border-emerald-300"
-                            }`}>
-                              {getStatusLabel(o.status)}
-                            </span>
-                          </td>
-                          <td className="px-4 py-4 pr-6 text-right" onClick={(e) => e.stopPropagation()}>
-                            <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
-                              <button
-                                type="button"
-                                onClick={() => handleRequestReview(o)}
-                                disabled={requestReviewLoading === o.id}
-                                className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
-                                  (o as any).reviewRequestedAt
-                                    ? "bg-purple-100 text-purple-900 border-purple-300"
-                                    : "bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100"
-                                }`}
-                                title={(o as any).reviewRequestedAt ? "Relance avis déjà envoyée le " + new Date((o as any).reviewRequestedAt).toLocaleDateString("fr-FR") : "Envoyer un e-mail de relance d'avis client"}
-                              >
-                                <span>⭐️</span>
-                                <span>
-                                  {requestReviewLoading === o.id
-                                    ? "Envoi..."
-                                    : (o as any).reviewRequestedAt
-                                    ? "Relancé ✓"
-                                    : "Relancer Avis"}
-                                </span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => handleToggleArchive(o.id, Boolean(o.archived))}
-                                className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
-                                  o.archived
-                                    ? "bg-purple-100 text-purple-900 border-purple-300 hover:bg-purple-200"
-                                    : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200 hover:text-black"
-                                }`}
-                                title={o.archived ? "Désarchiver la commande" : "Archiver la commande"}
-                              >
-                                {o.archived ? "📥 Désarchiver" : "📦 Archiver"}
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </>
-      )}
-
-{/* Order Details Modal Popup */}
-      {selectedOrder && (
-        <div 
-          onClick={() => setSelectedOrder(null)}
-          className="fixed inset-0 z-[1100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity duration-300"
-        >
-          <div 
-            className="relative w-full max-w-6xl max-h-[90vh] flex flex-col bg-white border border-gray-200 rounded-3xl overflow-hidden shadow-2xl animate-fade-in text-gray-900"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 border-b border-gray-200 bg-gray-50/90">
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="text-[10px] uppercase font-black tracking-widest text-[#ff4f00] bg-[#ff4f00]/10 border border-[#ff4f00]/30 px-2.5 py-0.5 rounded-md">
-                    Détails Commande
-                  </span>
-                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
-                    selectedOrder.status === "attente_impression" ? "bg-amber-100 text-amber-900 border-amber-300" :
-                    selectedOrder.status === "impression" ? "bg-blue-100 text-blue-900 border-blue-300" :
-                    selectedOrder.status === "emballe" ? "bg-purple-100 text-purple-900 border-purple-300" :
-                    selectedOrder.status === "expedie" ? "bg-emerald-100 text-emerald-900 border-emerald-300" :
-                    selectedOrder.status === "livre" ? "bg-teal-100 text-teal-900 border-teal-300" :
-                    "bg-gray-100 text-gray-800 border-gray-300"
-                  }`}>
-                    {selectedOrder.status === "attente_impression" ? "⏳ En attente" :
-                     selectedOrder.status === "impression" ? "🛠️ En cours d'impression" :
-                     selectedOrder.status === "emballe" ? "📦 Emballée" :
-                     selectedOrder.status === "expedie" ? "🚚 Expédiée" :
-                     selectedOrder.status === "livre" ? "✅ Livrée" : selectedOrder.status}
-                  </span>
-                </div>
-                <h3 className="text-xl sm:text-2xl font-black font-antonio text-gray-950 tracking-wide">
-                  COMMANDE {selectedOrder.id}
-                </h3>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => printOrderPackingSlip(selectedOrder)}
-                  className="px-3.5 py-2 rounded-xl bg-[#ff4f00] hover:bg-[#e04500] text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-sm cursor-pointer shrink-0"
-                  title="Imprimer le bon de préparation de la commande"
-                >
-                  <span>🖨️</span>
-                  <span>Imprimer Bon de Commande</span>
-                </button>
-                <button
-                  onClick={() => setSelectedOrder(null)}
-                  className="w-8 h-8 flex items-center justify-center rounded-xl bg-gray-200/80 hover:bg-gray-300 text-gray-600 hover:text-gray-950 transition-colors cursor-pointer shrink-0 font-bold"
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-
-            {/* Modal Content - Scrollable 2-Column Ergonomic Workspace */}
-            <div className="p-5 sm:p-6 space-y-5 flex-1 overflow-y-auto bg-[#FAF9F6]/60">
-              
-              {/* Top Sub-banner Info : Date + Indicateur lisible Retrait / Expédition */}
-              <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-gray-600 bg-white border border-gray-200 rounded-2xl px-4 py-3 shadow-2xs">
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-gray-400 shrink-0" />
-                  <span>
-                    Passée le <strong className="text-gray-950 font-bold">{new Date(selectedOrder.createdAt).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" })}</strong>
-                  </span>
-                </div>
-
-                {selectedOrder.shippingMethod === "pickup" ? (
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold text-xs shadow-2xs">
-                    <Store className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>RETRAIT DOMICILE / ATELIER — Comines (59560)</span>
-                  </div>
-                ) : selectedOrder.shippingMethod === "relay" ? (
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-extrabold text-xs shadow-2xs">
-                    <Package className="w-4 h-4 text-blue-600 shrink-0" />
-                    <span>EXPÉDITION — Point Relais Mondial Relay</span>
-                  </div>
-                ) : selectedOrder.shippingMethod === "denmark" ? (
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 font-extrabold text-xs shadow-2xs">
-                    <Truck className="w-4 h-4 text-rose-600 shrink-0" />
-                    <span>EXPÉDITION — International Danemark 🇩🇰</span>
-                  </div>
-                ) : (
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-950 font-extrabold text-xs shadow-2xs">
-                    <Truck className="w-4 h-4 text-[#ff4f00] shrink-0" />
-                    <span>EXPÉDITION — Colissimo Domicile</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              {/* RIGHT SIDEBAR ON DESKTOP: CLIENT & LIVRAISON */}
-              <div className="lg:col-span-5 lg:order-2 space-y-5">
-              {/* CARD 1: CLIENT & LIVRAISON (GROUPED) */}
-              <div className="bg-white border border-gray-200 rounded-2xl p-4.5 space-y-4 shadow-xs">
-                <div className="text-[11px] font-black uppercase tracking-wider text-gray-700 flex items-center gap-2 border-b border-gray-100 pb-2">
-                  <span>👤</span>
-                  <span>Informations Client & Expédition</span>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4">
-                  {/* Left: Customer Info */}
-                  <div className="space-y-2 bg-gray-50 border border-gray-200 rounded-xl p-3.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] uppercase font-extrabold tracking-wider text-gray-500 block">
-                        Contact Client
+                    <div className="text-right shrink-0">
+                      <div className="text-sm font-black font-mono text-gray-950">
+                        {o.total.toFixed(2).replace(".", ",")} €
+                      </div>
+                      <span className="text-[10px] text-gray-400 font-semibold">
+                        {totalQty} art.
                       </span>
                     </div>
-
-                    <div className="space-y-1.5">
-                      {/* Customer Name */}
-                      <div className="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-white border border-gray-200/80 shadow-2xs">
-                        <div className="min-w-0 flex-1">
-                          <span className="text-[9px] uppercase font-extrabold tracking-wider text-gray-500 block">
-                            Nom du client
-                          </span>
-                          <span className="text-xs font-extrabold text-gray-900 truncate block select-all">
-                            {selectedOrder.customerName || "Non renseigné"}
-                          </span>
-                        </div>
-                        {selectedOrder.customerName && (
-                          <button
-                            type="button"
-                            onClick={() => handleCopyField("contact_name", selectedOrder.customerName!)}
-                            className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 transition-all shrink-0 cursor-pointer ${
-                              copiedFieldKey === "contact_name"
-                                ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                                : "bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 hover:text-black"
-                            }`}
-                            title="Copier le nom"
-                          >
-                            {copiedFieldKey === "contact_name" ? (
-                              <>
-                                <Check className="w-3 h-3 text-emerald-600" />
-                                <span>Copié !</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3 h-3 text-gray-400" />
-                                <span>Copier</span>
-                              </>
-                            )}
-                          </button>
-                        )}
-                      </div>
-
-                      {/* Customer Email */}
-                      <div className="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-white border border-gray-200/80 shadow-2xs">
-                        <div className="min-w-0 flex-1">
-                          <span className="text-[9px] uppercase font-extrabold tracking-wider text-gray-500 block">
-                            Email
-                          </span>
-                          <span className="text-xs font-mono font-medium text-gray-900 truncate block select-all">
-                            {selectedOrder.email}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleCopyField("contact_email", selectedOrder.email)}
-                          className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 transition-all shrink-0 cursor-pointer ${
-                            copiedFieldKey === "contact_email"
-                              ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                              : "bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 hover:text-black"
-                          }`}
-                          title="Copier l'email"
-                        >
-                          {copiedFieldKey === "contact_email" ? (
-                            <>
-                              <Check className="w-3 h-3 text-emerald-600" />
-                              <span>Copié !</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3 h-3 text-gray-400" />
-                              <span>Copier</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-
-                      {/* Customer Phone */}
-                      {selectedOrder.customerPhone ? (
-                        <div className="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-white border border-gray-200/80 shadow-2xs">
-                          <div className="min-w-0 flex-1">
-                            <span className="text-[9px] uppercase font-extrabold tracking-wider text-gray-500 block">
-                              Téléphone
-                            </span>
-                            <span className="text-xs font-mono font-medium text-gray-900 truncate block select-all">
-                              {selectedOrder.customerPhone}
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyField("contact_phone", selectedOrder.customerPhone!)}
-                            className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 transition-all shrink-0 cursor-pointer ${
-                              copiedFieldKey === "contact_phone"
-                                ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                                : "bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 hover:text-black"
-                            }`}
-                            title="Copier le téléphone"
-                          >
-                            {copiedFieldKey === "contact_phone" ? (
-                              <>
-                                <Check className="w-3 h-3 text-emerald-600" />
-                                <span>Copié !</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3 h-3 text-gray-400" />
-                                <span>Copier</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="text-[11px] text-gray-400 italic px-2 py-1">
-                          Pas de numéro de téléphone renseigné
-                        </div>
-                      )}
-                    </div>
                   </div>
 
-                  {/* Right: Shipping Address / Pickup details */}
-                  <div className="space-y-2 bg-gray-50 border border-gray-200 rounded-xl p-3.5">
-                    {selectedOrder.shippingMethod !== "pickup" ? (
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-[10px] uppercase font-extrabold tracking-wider text-gray-500 block">
-                            Adresse de Livraison
-                          </span>
-                          <div className="flex items-center gap-2">
-                            {selectedOrder.shippingAddress && (
-                              <button
-                                type="button"
-                                onClick={() => handleCopyField("addr_full", selectedOrder.shippingAddress!)}
-                                className={`text-[10px] font-bold px-2 py-0.5 rounded transition-all flex items-center gap-1 cursor-pointer select-none ${
-                                  copiedFieldKey === "addr_full"
-                                    ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                                    : "bg-white border border-gray-200 text-gray-700 hover:border-gray-400 shadow-2xs"
-                                }`}
-                                title="Copier l'adresse complète"
-                              >
-                                {copiedFieldKey === "addr_full" ? (
-                                  <>
-                                    <Check className="w-3 h-3 text-emerald-600" />
-                                    <span>Adresse copiée !</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Copy className="w-3 h-3 text-gray-400" />
-                                    <span>Copier tout</span>
-                                  </>
-                                )}
-                              </button>
-                            )}
-                            {editingAddress !== selectedOrder.id && (
-                              <button
-                                onClick={() => {
-                                  setEditingAddress(selectedOrder.id);
-                                  setEditingAddressInput(selectedOrder.shippingAddress || "");
-                                }}
-                                className="text-[10px] font-bold text-amber-700 hover:text-amber-800 transition-colors uppercase tracking-wider flex items-center gap-1 cursor-pointer select-none"
-                              >
-                                ✏️ {selectedOrder.shippingAddress ? "Modifier" : "Saisir"}
-                              </button>
-                            )}
-                          </div>
-                        </div>
-
-                        {editingAddress === selectedOrder.id ? (
-                          <div className="space-y-2 font-sans mt-2">
-                            <textarea
-                              rows={3}
-                              value={editingAddressInput}
-                              onChange={(e) => setEditingAddressInput(e.target.value)}
-                              placeholder="Ex: Laura De Poppe&#10;15 Rue de l'Aurore&#10;4520 Wanze&#10;Belgique"
-                              className="w-full bg-white border border-gray-300 rounded-xl p-2.5 text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#ff4f00] focus:ring-1 focus:ring-[#ff4f00]"
-                            />
-                            <div className="flex items-center gap-2">
-                              <button
-                                onClick={handleSaveAddress}
-                                disabled={savingAddressLoading}
-                                className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs transition-colors cursor-pointer"
-                              >
-                                {savingAddressLoading ? "Enregistrement..." : "💾 Enregistrer"}
-                              </button>
-                              <button
-                                onClick={() => setEditingAddress(null)}
-                                className="px-3 py-1 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold text-xs transition-colors cursor-pointer"
-                              >
-                                Annuler
-                              </button>
-                            </div>
-                          </div>
-                        ) : selectedOrder.shippingAddress ? (
-                          (() => {
-                            let parsed = parseShippingAddress(selectedOrder.shippingAddress, selectedOrder.customerName);
-                            if (selectedOrder.shippingMethod === "relay" && selectedOrder.relayDetails) {
-                              parsed = {
-                                name: selectedOrder.customerName || parsed.name,
-                                street: [selectedOrder.relayDetails.name, selectedOrder.relayDetails.address].filter(Boolean).join(" - "),
-                                zip: selectedOrder.relayDetails.zip || parsed.zip,
-                                city: selectedOrder.relayDetails.city || parsed.city,
-                                country: "France",
-                              };
-                            }
-
-                            return (
-                              <div className="space-y-1.5">
-                                {/* Nom Destinataire */}
-                                <div className="flex items-start justify-between gap-2 p-2 rounded-lg bg-white border border-gray-200/80 shadow-2xs">
-                                  <div className="min-w-0 flex-1">
-                                    <span className="text-[9px] uppercase font-extrabold tracking-wider text-gray-500 block">
-                                      Nom / Destinataire
-                                    </span>
-                                    <span className="text-xs font-extrabold text-gray-900 break-words whitespace-normal leading-snug block select-all">
-                                      {parsed.name || selectedOrder.customerName || "—"}
-                                    </span>
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleCopyField("addr_name", parsed.name || selectedOrder.customerName || "")}
-                                    className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 transition-all shrink-0 cursor-pointer ${
-                                      copiedFieldKey === "addr_name"
-                                        ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                                        : "bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 hover:text-black"
-                                    }`}
-                                    title="Copier le nom"
-                                  >
-                                    {copiedFieldKey === "addr_name" ? (
-                                      <>
-                                        <Check className="w-3 h-3 text-emerald-600" />
-                                        <span>Copié !</span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Copy className="w-3 h-3 text-gray-400" />
-                                        <span>Copier</span>
-                                      </>
-                                    )}
-                                  </button>
-                                </div>
-
-                                {/* Adresse / Rue (non tronquée) */}
-                                <div className="flex items-start justify-between gap-2 p-2 rounded-lg bg-white border border-gray-200/80 shadow-2xs">
-                                  <div className="min-w-0 flex-1">
-                                    <span className="text-[9px] uppercase font-extrabold tracking-wider text-gray-500 block">
-                                      Adresse
-                                    </span>
-                                    <span className="text-xs font-semibold text-gray-900 break-words whitespace-normal leading-snug block select-all">
-                                      {parsed.street || "—"}
-                                    </span>
-                                  </div>
-                                  {parsed.street && (
-                                    <button
-                                      type="button"
-                                      onClick={() => handleCopyField("addr_street", parsed.street)}
-                                      className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 transition-all shrink-0 cursor-pointer ${
-                                        copiedFieldKey === "addr_street"
-                                          ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                                          : "bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 hover:text-black"
-                                      }`}
-                                      title="Copier l'adresse"
-                                    >
-                                      {copiedFieldKey === "addr_street" ? (
-                                        <>
-                                          <Check className="w-3 h-3 text-emerald-600" />
-                                          <span>Copié !</span>
-                                        </>
-                                      ) : (
-                                        <>
-                                          <Copy className="w-3 h-3 text-gray-400" />
-                                          <span>Copier</span>
-                                        </>
-                                      )}
-                                    </button>
-                                  )}
-                                </div>
-
-                                {/* Code Postal & Ville (two columns with copy on each!) */}
-                                <div className="grid grid-cols-2 gap-1.5">
-                                  {/* Code Postal */}
-                                  <div className="flex items-center justify-between gap-1 p-1.5 rounded-lg bg-white border border-gray-200/80 shadow-2xs">
-                                    <div className="min-w-0 flex-1">
-                                      <span className="text-[9px] uppercase font-extrabold tracking-wider text-gray-500 block">
-                                        Code Postal
-                                      </span>
-                                      <span className="text-xs font-mono font-bold text-gray-900 truncate block select-all">
-                                        {parsed.zip || "—"}
-                                      </span>
-                                    </div>
-                                    {parsed.zip && (
-                                      <button
-                                        type="button"
-                                        onClick={() => handleCopyField("addr_zip", parsed.zip)}
-                                        className={`px-1.5 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 transition-all shrink-0 cursor-pointer ${
-                                          copiedFieldKey === "addr_zip"
-                                            ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                                            : "bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 hover:text-black"
-                                        }`}
-                                        title="Copier le code postal"
-                                      >
-                                        {copiedFieldKey === "addr_zip" ? (
-                                          <Check className="w-3 h-3 text-emerald-600" />
-                                        ) : (
-                                          <Copy className="w-3 h-3 text-gray-400" />
-                                        )}
-                                      </button>
-                                    )}
-                                  </div>
-
-                                  {/* Ville */}
-                                  <div className="flex items-center justify-between gap-1 p-1.5 rounded-lg bg-white border border-gray-200/80 shadow-2xs">
-                                    <div className="min-w-0 flex-1">
-                                      <span className="text-[9px] uppercase font-extrabold tracking-wider text-gray-500 block">
-                                        Ville
-                                      </span>
-                                      <span className="text-xs font-bold text-gray-900 truncate block select-all">
-                                        {parsed.city || "—"}
-                                      </span>
-                                    </div>
-                                    {parsed.city && (
-                                      <button
-                                        type="button"
-                                        onClick={() => handleCopyField("addr_city", parsed.city)}
-                                        className={`px-1.5 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 transition-all shrink-0 cursor-pointer ${
-                                          copiedFieldKey === "addr_city"
-                                            ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                                            : "bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 hover:text-black"
-                                        }`}
-                                        title="Copier la ville"
-                                      >
-                                        {copiedFieldKey === "addr_city" ? (
-                                          <Check className="w-3 h-3 text-emerald-600" />
-                                        ) : (
-                                          <Copy className="w-3 h-3 text-gray-400" />
-                                        )}
-                                      </button>
-                                    )}
-                                  </div>
-                                </div>
-
-                                {parsed.country && (
-                                  <div className="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-white border border-gray-200/80 shadow-2xs">
-                                    <div className="min-w-0 flex-1">
-                                      <span className="text-[9px] uppercase font-extrabold tracking-wider text-gray-500 block">
-                                        Pays
-                                      </span>
-                                      <span className="text-xs font-medium text-gray-800 truncate block select-all">
-                                        {parsed.country}
-                                      </span>
-                                    </div>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleCopyField("addr_country", parsed.country)}
-                                      className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 transition-all shrink-0 cursor-pointer ${
-                                        copiedFieldKey === "addr_country"
-                                          ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                                          : "bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 hover:text-black"
-                                      }`}
-                                      title="Copier le pays"
-                                    >
-                                      {copiedFieldKey === "addr_country" ? (
-                                        <>
-                                          <Check className="w-3 h-3 text-emerald-600" />
-                                          <span>Copié !</span>
-                                        </>
-                                      ) : (
-                                        <>
-                                          <Copy className="w-3 h-3 text-gray-400" />
-                                          <span>Copier</span>
-                                        </>
-                                      )}
-                                    </button>
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })()
-                        ) : (
-                          <div className="text-xs text-amber-800 font-semibold bg-amber-50 border border-amber-200 rounded-lg p-2 mt-1">
-                            ⚠️ Adresse non renseignée
-                          </div>
-                        )}
-
-                        {/* Adresse de Facturation (utile surtout pour Point Relais) */}
-                        {(selectedOrder.shippingMethod === "relay" || billingAddress || loadingBillingAddress) && (
-                          <div className="pt-2.5 mt-2.5 border-t border-gray-200 space-y-1.5">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[10px] uppercase font-extrabold tracking-wider text-gray-500">
-                                Adresse de Facturation
-                              </span>
-                              {billingAddress && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleCopyField("billing_addr", billingAddress)}
-                                  className={`text-[10px] font-bold px-2 py-0.5 rounded transition-all flex items-center gap-1 cursor-pointer ${
-                                    copiedFieldKey === "billing_addr"
-                                      ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                                      : "bg-white border border-gray-200 text-gray-700 hover:border-gray-400 shadow-2xs"
-                                  }`}
-                                >
-                                  {copiedFieldKey === "billing_addr" ? (
-                                    <>
-                                      <Check className="w-3 h-3 text-emerald-600" />
-                                      <span>Copié !</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Copy className="w-3 h-3 text-gray-400" />
-                                      <span>Copier</span>
-                                    </>
-                                  )}
-                                </button>
-                              )}
-                            </div>
-                            {loadingBillingAddress ? (
-                              <div className="text-[11px] text-gray-400 italic bg-white border border-gray-200/80 rounded-lg p-2">
-                                Récupération depuis Stripe...
-                              </div>
-                            ) : billingAddress ? (
-                              <div className="text-xs font-medium text-gray-900 bg-white border border-gray-200/80 rounded-lg p-2.5 whitespace-pre-line break-words leading-relaxed select-all shadow-2xs">
-                                {billingAddress}
-                              </div>
-                            ) : (
-                              <div className="text-[11px] text-gray-400 italic bg-white border border-gray-200/80 rounded-lg p-2">
-                                Adresse de facturation non disponible sur cette session Stripe.
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {/* Tracking Number badge */}
-                        {selectedOrder.trackingNumber && (
-                          <div className="pt-2.5 mt-2.5 border-t border-gray-200 flex items-center justify-between gap-2">
-                            <span className="text-[10px] uppercase font-bold text-gray-600">Suivi Colis :</span>
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono text-xs font-bold text-gray-900 bg-white border border-gray-200 px-2 py-0.5 rounded select-all shadow-xs">
-                                {selectedOrder.trackingNumber}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => handleCopyField("tracking_num", selectedOrder.trackingNumber!)}
-                                className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${
-                                  copiedFieldKey === "tracking_num"
-                                    ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                                    : "bg-white border border-gray-200 text-gray-700 hover:border-gray-400"
-                                }`}
-                                title="Copier le numéro de suivi"
-                              >
-                                {copiedFieldKey === "tracking_num" ? "Copié !" : "Copier"}
-                              </button>
-                              <a
-                                href={selectedOrder.shippingMethod === "relay" 
-                                  ? `https://www.mondialrelay.fr/suivi-de-colis?numeroColis=${selectedOrder.trackingNumber}`
-                                  : `https://www.laposte.fr/outils/suivre-un-envoi?code=${selectedOrder.trackingNumber}`
-                                }
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-[11px] font-bold text-[#ff4f00] hover:underline"
-                              >
-                                Suivre ↗
-                              </a>
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Génération d'étiquette Sendcloud en 2 clics */}
-                        <SendcloudLabelPanel
-                          orderId={selectedOrder.id}
-                          shippingMethod={selectedOrder.shippingMethod}
-                          existingTrackingNumber={selectedOrder.trackingNumber}
-                          onLabelCreated={({ trackingNumber, markAsPacked }) => {
-                            refreshStoredLabels();
-                            setSelectedOrder((prev) =>
-                              prev
-                                ? {
-                                    ...prev,
-                                    trackingNumber: trackingNumber || prev.trackingNumber,
-                                    status: markAsPacked ? "emballe" : prev.status,
-                                  }
-                                : null
-                            );
-                            setOrders((prev) =>
-                              prev.map((o) =>
-                                o.id === selectedOrder.id
-                                  ? {
-                                      ...o,
-                                      trackingNumber: trackingNumber || o.trackingNumber,
-                                      status: markAsPacked ? "emballe" : o.status,
-                                    }
-                                  : o
-                              )
-                            );
-                          }}
-                        />
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        <span className="text-[10px] uppercase font-extrabold tracking-wider text-gray-500 block">Retrait Atelier (Click & Collect)</span>
-                        <div className="text-xs text-gray-600">
-                          Créneau souhaité : <strong className="text-gray-950 font-bold">{formatPickupSlot(selectedOrder.pickupSlotConfirmed || selectedOrder.pickupSlotRequested)}</strong>
-                        </div>
-                        <div className="text-xs text-gray-600">
-                          Statut : <strong className="text-gray-950 font-bold">{
-                            selectedOrder.pickupStatus === "confirmed" ? "Validé ✓" :
-                            selectedOrder.pickupStatus === "proposed" ? "Alternative proposée" :
-                            "En attente"
-                          }</strong>
-                        </div>
-
-                        {selectedOrder.pickupStatus !== "confirmed" && (
-                          <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center pt-2 border-t border-gray-200" onClick={(e) => e.stopPropagation()}>
-                            {selectedOrder.pickupSlotRequested && (
-                              <button
-                                onClick={() => handleConfirmPickupSlot(selectedOrder.id, selectedOrder.pickupSlotRequested!)}
-                                disabled={pickupLoading === selectedOrder.id}
-                                className="px-3 py-1 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-600 hover:text-white font-bold text-[10px] uppercase tracking-wider transition-colors cursor-pointer"
-                              >
-                                {pickupLoading === selectedOrder.id ? "Validation..." : "Valider ✓"}
-                              </button>
-                            )}
-                            <div className="flex gap-1.5 items-center">
-                              <input
-                                type="datetime-local"
-                                value={proposingSlots[selectedOrder.id] || ""}
-                                onChange={(e) => setProposingSlots(prev => ({ ...prev, [selectedOrder.id]: e.target.value }))}
-                                className="bg-white border border-gray-300 rounded px-2 py-1 text-xs text-gray-900 focus:outline-none focus:border-[#005cff] cursor-pointer"
+                  {/* Row 2: Mini Thumbnail Strip + Badges */}
+                  <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-gray-100">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      {!tombolaInfo && (
+                        <div className="flex items-center -space-x-1.5">
+                          {visibleItems.slice(0, 4).map((it, idx) => {
+                            const { mainName } = parseItemName(it.name);
+                            const { image } = resolveOrderItemProduct(it, mainName);
+                            return image ? (
+                              <img
+                                key={idx}
+                                src={image}
+                                alt=""
+                                className="w-7 h-7 rounded-lg object-cover border-2 border-white bg-gray-100 shadow-2xs"
+                                loading="lazy"
                               />
-                              <button
-                                onClick={() => handleProposeAlternativeSlot(selectedOrder.id)}
-                                disabled={pickupLoading === selectedOrder.id || !proposingSlots[selectedOrder.id]}
-                                className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 disabled:bg-gray-200 disabled:text-gray-400 font-bold text-xs text-white transition-colors cursor-pointer"
+                            ) : (
+                              <span
+                                key={idx}
+                                className="w-7 h-7 rounded-lg border-2 border-white bg-[#FAF9F6] text-xs flex items-center justify-center shadow-2xs"
                               >
-                                Proposer 📅
-                              </button>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-              </div>
-
-              {/* LEFT MAIN COLUMN ON DESKTOP: ARTICLES COMMANDÉS & OPTIONS 3D */}
-              <div className="lg:col-span-7 lg:order-1 space-y-5">
-              {/* CARD 2: ARTICLES COMMANDÉS & OPTIONS 3D */}
-              <div className="bg-white border border-gray-200 rounded-2xl p-4.5 space-y-3.5 shadow-xs">
-                <div className="flex items-center justify-between border-b border-gray-100 pb-2">
-                  <div className="text-[11px] font-black uppercase tracking-wider text-gray-700 flex items-center gap-2">
-                    <span>📦</span>
-                    <span>Articles Commandés ({selectedOrder.items?.reduce((acc, i) => acc + (i.quantity || 1), 0) || 0})</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {selectedOrder.stripeSession?.startsWith("cs_") && (
-                      <button
-                        type="button"
-                        onClick={handleResyncStripeItems}
-                        disabled={resyncingStripe}
-                        title="Récupérer la liste complète des articles depuis Stripe"
-                        className="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 disabled:opacity-50 text-[10px] font-bold text-zinc-700 border border-zinc-200 transition-colors cursor-pointer"
-                      >
-                        {resyncingStripe ? "Sync Stripe..." : "↻ Resync Stripe"}
-                      </button>
-                    )}
-                    <span className="text-xs font-semibold text-gray-500 font-mono">
-                      {selectedOrder.items?.length || 0} produit(s)
-                    </span>
-                  </div>
-                </div>
-
-                {/* Items Container */}
-                {(() => {
-                  const modalTombolaInfo = selectedOrder ? getTombolaOrderDetails(selectedOrder) : null;
-
-                  if (modalTombolaInfo) {
-                    return (
-                      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col gap-3">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2 font-bold text-amber-900 text-sm">
-                            <span className="text-xl">🎟️</span>
-                            <span>Ticket{modalTombolaInfo.totalTickets > 1 ? "s" : ""} Tombola Spoolio</span>
-                          </div>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-amber-200">
-                          <span className="text-xs text-amber-900 font-bold mr-1">Cases choisies :</span>
-                          {modalTombolaInfo.cases.map((cNum, cIdx) => (
-                            <span key={cIdx} className="bg-amber-100 border border-amber-300 text-amber-900 font-mono font-bold text-xs px-2.5 py-1 rounded-lg">
-                              {cNum}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  }
-
-                  return (
-                    <div className="space-y-2.5">
-                      {(selectedOrder.items || []).map((item, idx) => {
-                        const { mainName, options } = parseItemName(item.name);
-                        const isDonation = mainName.toLowerCase().includes("don de soutien");
-                        const isTombola = mainName.toLowerCase().includes("tombola") || mainName.toLowerCase().includes("ticket");
-                        const unitPrice = item.price ? parseFloat(String(item.price)) : null;
-                        const totalPrice = unitPrice ? unitPrice * item.quantity : null;
-                        const { url: productUrl, image: productImage } = resolveOrderItemProduct(item, mainName);
-                        const isCustomClicker = Boolean(
-                          (item as any)._configUrl ||
-                          (item as any).configUrl ||
-                          item.name.includes("_configUrl:") ||
-                          mainName.toLowerCase().includes("clicker mécanique sur-mesure")
-                        );
-
-                        return (
-                          <div 
-                            key={idx} 
-                            className="bg-gray-50 border border-gray-200 hover:border-gray-300 transition-all rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3 shadow-xs w-full overflow-hidden"
-                          >
-                            <div className="flex items-start gap-3 min-w-0 flex-1 w-full">
-                              <div className={`mt-0.5 inline-flex items-center justify-center font-mono font-black text-xs px-2.5 py-1 rounded-xl shrink-0 ${
-                                isDonation 
-                                  ? "bg-rose-100 text-rose-800 border border-rose-300"
-                                  : isTombola
-                                  ? "bg-amber-100 text-amber-900 border border-amber-300"
-                                  : "bg-[#ff4f00]/10 text-[#ff4f00] border border-[#ff4f00]/30"
-                              }`}>
-                                x{item.quantity}
-                              </div>
-
-                              {/* Miniature photo produit */}
-                              {productImage ? (
-                                productUrl ? (
-                                  <a
-                                    href={productUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="w-14 h-14 rounded-xl overflow-hidden bg-white border border-gray-200 hover:border-[#ff4f00] transition-colors shrink-0 shadow-2xs block"
-                                    title={`Voir ${mainName} sur le site`}
-                                  >
-                                    <img
-                                      src={productImage}
-                                      alt={mainName}
-                                      className="w-full h-full object-cover"
-                                      loading="lazy"
-                                    />
-                                  </a>
-                                ) : (
-                                  <div className="w-14 h-14 rounded-xl overflow-hidden bg-white border border-gray-200 shrink-0 shadow-2xs">
-                                    <img
-                                      src={productImage}
-                                      alt={mainName}
-                                      className="w-full h-full object-cover"
-                                      loading="lazy"
-                                    />
-                                  </div>
-                                )
-                              ) : (
-                                <div className="w-14 h-14 rounded-xl bg-white border border-gray-200 shrink-0 flex items-center justify-center text-xl select-none shadow-2xs">
-                                  {isDonation ? "❤️" : isTombola ? "🎟️" : isCustomClicker ? "⌨️" : "📦"}
-                                </div>
-                              )}
-
-                              <div className="space-y-1.5 min-w-0 flex-1 w-full">
-                                <div className="text-sm font-extrabold text-gray-900 flex items-center gap-1.5 flex-wrap">
-                                  {productUrl ? (
-                                    <a
-                                      href={productUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      onClick={(e) => e.stopPropagation()}
-                                      className="hover:text-[#ff4f00] hover:underline transition-colors inline-flex items-center gap-1.5 group text-gray-950 font-bold"
-                                      title="Ouvrir la fiche produit sur le site"
-                                    >
-                                      <span>{mainName}</span>
-                                      <ExternalLink className="w-3.5 h-3.5 text-gray-400 group-hover:text-[#ff4f00] transition-colors shrink-0" />
-                                    </a>
-                                  ) : (
-                                    <span className="text-gray-950 font-bold">{mainName}</span>
-                                  )}
-
-                                  {isCustomClicker && productUrl && (
-                                    <a
-                                      href={productUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#ff4f00] hover:bg-[#e04500] text-white shadow-2xs transition-all cursor-pointer ml-1"
-                                      title="Ouvrir la configuration 3D interactive conçue par le client"
-                                    >
-                                      <span>🎮 3D Config ↗</span>
-                                    </a>
-                                  )}
-                                </div>
-
-                                {options.length > 0 ? (
-                                  <OrderItemOptionsViewer options={options} isLight={true} />
-                                ) : !((item as any).isPack || (item as any).packComponents) ? (
-                                  <div className="text-[11px] text-gray-500 italic font-medium">Article standard</div>
-                                ) : null}
-
-                                {/* PACK PREPARATION CHECKLIST */}
-                                {Boolean((item as any).isPack || (item as any).packComponents) && (
-                                  <div className="mt-2 p-3 rounded-xl bg-orange-50/80 border border-orange-200 space-y-1.5">
-                                    <div className="text-[10px] font-black uppercase tracking-wider text-orange-950 flex items-center gap-1.5">
-                                      <span>📦</span>
-                                      <span>Contenu du coffret à préparer :</span>
-                                    </div>
-                                    {(item as any).packComponents && (item as any).packComponents.length > 0 ? (
-                                      <div className="space-y-1.5 pt-0.5">
-                                        {(item as any).packComponents.map((c: any, cIdx: number) => (
-                                          <label key={cIdx} className="flex items-center gap-2 text-xs text-zinc-900 cursor-pointer select-none hover:text-black">
-                                            <input type="checkbox" className="w-3.5 h-3.5 rounded border-zinc-300 text-[#ff4f00] focus:ring-[#ff4f00]" />
-                                            <span className="font-mono font-bold text-[#ff4f00]">x{(c.quantity || 1) * item.quantity}</span>
-                                            <span className="font-semibold">{c.name}</span>
-                                            {c.variant && <span className="text-[11px] text-zinc-500 font-normal">({c.variant})</span>}
-                                          </label>
-                                        ))}
-                                      </div>
-                                    ) : (
-                                      <div className="text-[11px] text-zinc-600 italic">
-                                        Composition enregistrée dans la commande.
-                                      </div>
-                                    )}
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-
-                            {totalPrice !== null && (
-                              <div className="text-right shrink-0 border-t sm:border-t-0 border-gray-200 pt-2 sm:pt-0">
-                                <div className="text-sm font-black font-mono text-gray-950">
-                                  {totalPrice.toFixed(2)}€
-                                </div>
-                                {item.quantity > 1 && (
-                                  <div className="text-[10px] text-gray-500 font-mono font-medium">
-                                    ({unitPrice?.toFixed(2)}€ / un.)
-                                  </div>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  );
-                })()}
-
-                {/* Total & Shipping Pricing Summary Strip */}
-                {(() => {
-                  const isShippingLineItem = (name?: string) =>
-                    String(name || "").toLowerCase().trim().startsWith("frais de livraison");
-
-                  let shippingFromItems: number | null = null;
-                  const itemsSubtotal = (selectedOrder.items || []).reduce((acc, item) => {
-                    const price = item.price ? parseFloat(String(item.price)) : 0;
-                    const lineTotal = price * (item.quantity || 1);
-                    if (isShippingLineItem(item.name)) {
-                      shippingFromItems = (shippingFromItems ?? 0) + lineTotal;
-                      return acc;
-                    }
-                    return acc + lineTotal;
-                  }, 0);
-
-                  const effectiveShipping =
-                    shippingFromItems !== null ? shippingFromItems : (selectedOrder.shippingCost || 0);
-                  const expectedTotal = itemsSubtotal + effectiveShipping;
-                  const diff = expectedTotal - selectedOrder.total;
-                  const hasDiscount = diff > 0.05;
-                  const promoCodeUsed = (selectedOrder.items || []).find(
-                    (it) => Boolean(it.promoCode)
-                  )?.promoCode;
-
-                  return (
-                    <div className="bg-gray-100/80 border border-gray-200 rounded-xl p-3.5 mt-2 space-y-2">
-                      {hasDiscount && (
-                        <div className="flex flex-wrap justify-between items-center gap-2 text-xs text-emerald-800 font-bold border-b border-gray-200 pb-2">
-                          <span className="flex items-center gap-2 flex-wrap">
-                            <span>🎁 Réduction / Code promo / Fidélité appliqué :</span>
-                            {promoCodeUsed && (
-                              <span className="font-mono text-[11px] font-black uppercase bg-emerald-100 text-emerald-900 border border-emerald-300 px-2 py-0.5 rounded-md">
-                                {promoCodeUsed}
+                                ✨
                               </span>
-                            )}
-                          </span>
-                          <span className="font-mono font-black">-{diff.toFixed(2)}€</span>
+                            );
+                          })}
+                          {visibleItems.length > 4 && (
+                            <span className="w-7 h-7 rounded-lg border-2 border-white bg-gray-900 text-white text-[9px] font-black flex items-center justify-center">
+                              +{visibleItems.length - 4}
+                            </span>
+                          )}
                         </div>
                       )}
-                      <div className="flex flex-wrap justify-between items-center text-xs text-gray-600 gap-2">
-                        <div>
-                          Sous-total articles : <strong className="text-gray-950 font-bold">{itemsSubtotal.toFixed(2)}€</strong> &nbsp;•&nbsp; Livraison : <strong className="text-gray-950 font-bold">{effectiveShipping === 0 ? "Offerte" : `${effectiveShipping.toFixed(2)}€`}</strong>
-                        </div>
-                        <div className="text-right flex items-center gap-2">
-                          <span className="text-xs uppercase font-extrabold text-gray-700">Total Net Payé :</span>
-                          <span className="text-lg font-black font-mono text-[#ff4f00]">{selectedOrder.total.toFixed(2)}€</span>
-                        </div>
-                      </div>
+                      {hasAnyPerso && (
+                        <span className="px-1.5 py-0.5 rounded-md bg-orange-50 border border-orange-200 text-[#ff4f00] text-[9px] font-black uppercase">
+                          ⌨️ Perso
+                        </span>
+                      )}
                     </div>
-                  );
-                })()}
-              </div>
 
-              {/* CARD 3: ACTIONS & WORKFLOW CENTER */}
-              <div className="bg-white border border-gray-200 rounded-2xl p-4.5 space-y-3.5 shadow-xs">
-                <div className="text-[11px] font-black uppercase tracking-wider text-gray-700 flex items-center gap-2 border-b border-gray-100 pb-2">
-                  <span>⚡</span>
-                  <span>Centre d'Actions & Communication Client</span>
-                </div>
-
-                {/* Row 1: Workflow status dropdown */}
-                <div className="flex flex-wrap items-center justify-between gap-3 bg-gray-50 border border-gray-200 rounded-xl p-3" onClick={(e) => e.stopPropagation()}>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-extrabold text-gray-800">Statut de la commande :</span>
-                  </div>
-
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <select
-                      value={selectedOrder.status}
-                      disabled={statusChangeLoading === selectedOrder.id}
-                      onChange={(e) => {
-                        const nextStatus = e.target.value;
-                        if (nextStatus === "expedie" && selectedOrder.shippingMethod !== "pickup") {
-                          const trackNum = prompt("Saisissez le numéro de suivi du colis (Mondial Relay / Colissimo) ou laissez vide :");
-                          if (trackNum === null) return;
-                          handleUpdateStatus(selectedOrder.id, nextStatus, trackNum.trim());
-                        } else {
-                          handleUpdateStatus(selectedOrder.id, nextStatus);
-                        }
-                      }}
-                      className="px-3.5 py-2 rounded-xl bg-white border border-gray-300 text-gray-900 font-bold text-xs outline-none focus:border-[#ff4f00] cursor-pointer shadow-xs disabled:opacity-60"
-                    >
-                      <option value="attente_impression">En attente</option>
-                      <option value="impression">En cours d&apos;impression</option>
-                      <option value="emballe">Emballée</option>
-                      <option value="expedie">Expédiée</option>
-                      <option value="livre">Livrée</option>
-                    </select>
-
-                    <button
-                      type="button"
-                      onClick={() => handleToggleArchive(selectedOrder.id, Boolean(selectedOrder.archived))}
-                      className={`px-3 py-1.5 rounded-xl font-bold text-xs transition-colors cursor-pointer border flex items-center gap-1.5 ${
-                        selectedOrder.archived
-                          ? "bg-purple-100 text-purple-800 border-purple-300 hover:bg-purple-200"
-                          : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100 hover:text-gray-900 shadow-xs"
+                    <span
+                      className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border shrink-0 ${
+                        o.status === "attente_impression"
+                          ? "bg-amber-50 text-amber-900 border-amber-200"
+                          : o.status === "impression"
+                          ? "bg-blue-50 text-blue-900 border-blue-200"
+                          : o.status === "emballe"
+                          ? "bg-purple-50 text-purple-900 border-purple-200"
+                          : o.status === "livre"
+                          ? "bg-teal-50 text-teal-900 border-teal-200"
+                          : "bg-emerald-50 text-emerald-900 border-emerald-200"
                       }`}
                     >
-                      <span>{selectedOrder.archived ? "📥" : "📦"}</span>
-                      <span>{selectedOrder.archived ? "Désarchiver" : "Archiver"}</span>
-                    </button>
+                      {getStatusLabel(o.status)}
+                    </span>
                   </div>
-                </div>
-              </div>
-              </div>
-              </div>
-            </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* RIGHT PANE: DEDICATED ORDER DETAIL WORKSPACE (NO POPUP!) */}
+          <div
+            className={`lg:col-span-8 xl:col-span-8 ${
+              mobileShowDetail ? "block" : "hidden lg:block"
+            }`}
+          >
+            {activeSelectedOrder && (
+              <OrderDetailWorkspace
+                order={activeSelectedOrder}
+                tombolaInfo={getTombolaOrderDetails(activeSelectedOrder)}
+                billingAddress={billingAddress}
+                loadingBillingAddress={loadingBillingAddress}
+                statusChangeLoading={statusChangeLoading === activeSelectedOrder.id}
+                resyncingStripe={resyncingStripe}
+                requestReviewLoading={requestReviewLoading === activeSelectedOrder.id}
+                resendingEmail={resendingEmail === activeSelectedOrder.id}
+                pickupLoading={pickupLoading === activeSelectedOrder.id}
+                proposingSlotValue={proposingSlots[activeSelectedOrder.id] || ""}
+                onProposingSlotChange={(val) =>
+                  setProposingSlots((prev) => ({ ...prev, [activeSelectedOrder.id]: val }))
+                }
+                onConfirmPickupSlot={handleConfirmPickupSlot}
+                onProposeAlternativeSlot={handleProposeAlternativeSlot}
+                onUpdateStatus={handleUpdateStatus}
+                onToggleArchive={handleToggleArchive}
+                onRequestReview={(ord) => handleRequestReview(ord as Order)}
+                onResendEmail={(ordId) => handleResendEmail(ordId, activeSelectedOrder.email)}
+                onOpenNoteModal={() => {
+                  setNoteText("");
+                  setShowNoteModal(true);
+                }}
+                onResyncStripe={handleResyncStripeItems}
+                onSaveAddress={handleSaveOrderAddressDirect}
+                onLabelCreated={({ trackingNumber, markAsPacked }) => {
+                  refreshStoredLabels();
+                  setSelectedOrder((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          trackingNumber: trackingNumber || prev.trackingNumber,
+                          status: markAsPacked ? "emballe" : prev.status,
+                        }
+                      : null
+                  );
+                  setOrders((prev) =>
+                    prev.map((o) =>
+                      o.id === activeSelectedOrder.id
+                        ? {
+                            ...o,
+                            trackingNumber: trackingNumber || o.trackingNumber,
+                            status: markAsPacked ? "emballe" : o.status,
+                          }
+                        : o
+                    )
+                  );
+                }}
+                resolveItemProduct={(item, mainName) =>
+                  resolveOrderItemProduct(item as OrderItem, mainName)
+                }
+                formatPickupSlot={formatPickupSlot}
+                onBackMobile={() => setMobileShowDetail(false)}
+              />
+            )}
           </div>
         </div>
       )}
