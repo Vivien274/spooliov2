@@ -4,6 +4,8 @@ export type HeroVerticalAlign = "top" | "center" | "bottom";
 export interface HeroManifesteConfig {
   /** Phrase multi-lignes (séparées par \n) */
   headline: string;
+  /** Petite phrase sous le titre principal (optionnelle) */
+  subtitle: string;
   /** Liste des mots ou expressions à colorer */
   highlightedWords: string[];
   /** Couleur hexadécimale d'accentuation */
@@ -26,6 +28,7 @@ export interface HeroManifesteConfig {
 
 export const DEFAULT_HERO_MANIFESTE: HeroManifesteConfig = {
   headline: "SUPERFLU,\nMAIS\nBIEN FAIT.",
+  subtitle: "L'atelier d'objets pop qui ont une tronche. Faits dans le Nord.",
   highlightedWords: ["BIEN FAIT."],
   accentColor: "#37F785",
   horizontalAlign: "left",
@@ -81,6 +84,10 @@ export function normalizeHeroManifesteConfig(
       typeof raw.headline === "string" && raw.headline.trim().length > 0
         ? raw.headline
         : DEFAULT_HERO_MANIFESTE.headline,
+    subtitle:
+      typeof raw.subtitle === "string"
+        ? raw.subtitle
+        : DEFAULT_HERO_MANIFESTE.subtitle,
     highlightedWords,
     accentColor,
     horizontalAlign,

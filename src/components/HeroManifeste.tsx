@@ -67,6 +67,21 @@ export default function HeroManifeste({ config }: HeroManifesteProps) {
               );
             })}
           </h1>
+
+          {resolved.subtitle?.trim() && (
+            <p
+              className={`mt-5 sm:mt-7 font-be-vietnam font-medium text-sm sm:text-base lg:text-lg text-white/75 tracking-[-0.01em] leading-relaxed max-w-xl ${
+                resolved.horizontalAlign === "center"
+                  ? "mx-auto"
+                  : resolved.horizontalAlign === "right"
+                  ? "ml-auto"
+                  : ""
+              }`}
+              style={{ textShadow: "0 2px 14px rgba(0, 0, 0, 0.75)" }}
+            >
+              {resolved.subtitle}
+            </p>
+          )}
         </div>
 
         {/* Objet détouré monumental, positionné en absolute et coupé par les bords droit et bas (mobile & desktop) */}

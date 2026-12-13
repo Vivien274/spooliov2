@@ -25,7 +25,7 @@ export default function VacationBanner() {
     // Fetch dynamic banner configuration from server
     const fetchConfig = async () => {
       try {
-        const res = await fetch("/api/announcement-banner");
+        const res = await fetch("/api/announcement-banner", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (data.config) {

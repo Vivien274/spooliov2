@@ -14,7 +14,7 @@ export interface AnnouncementBannerConfig {
 }
 
 export const DEFAULT_BANNER_CONFIG: AnnouncementBannerConfig = {
-  enabled: true,
+  enabled: false,
   badgeText: "",
   message: "Ça part vite en ce moment 🔥 Expédition sous X jours ouvrés",
   buttonText: "",
@@ -30,10 +30,17 @@ export async function GET() {
     });
 
     if (!page) {
-      return NextResponse.json({
-        success: true,
-        config: DEFAULT_BANNER_CONFIG,
-      });
+      return NextResponse.json(
+        {
+          success: true,
+          config: DEFAULT_BANNER_CONFIG,
+        },
+        {
+          headers: {
+            "Cache-Control": "no-store, max-age=0",
+          },
+        }
+      );
     }
 
     let config = DEFAULT_BANNER_CONFIG;
@@ -48,7 +55,7 @@ export async function GET() {
       { success: true, config },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=3600",
+          "Cache-Control": "no-store, max-age=0",
         },
       }
     );

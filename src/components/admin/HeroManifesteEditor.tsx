@@ -325,6 +325,23 @@ export default function HeroManifesteEditor() {
             </span>
           </div>
 
+          {/* Subtitle input */}
+          <div className="flex flex-col gap-1.5">
+            <label className={`text-[11px] font-bold uppercase tracking-wider ${cls.textMuted}`}>
+              Sous-titre (en petit sous la phrase principale)
+            </label>
+            <input
+              type="text"
+              value={config.subtitle}
+              onChange={(e) => updateField("subtitle", e.target.value)}
+              placeholder="L'atelier d'objets pop qui ont une tronche. Faits dans le Nord."
+              className={`h-11 px-3.5 border rounded-xl text-xs font-medium outline-none transition-colors ${cls.inputBg} ${cls.border} ${cls.textMain} focus:border-[#FF5500]`}
+            />
+            <span className={`text-[11px] ${cls.textMuted}`}>
+              Laissez vide pour masquer le sous-titre.
+            </span>
+          </div>
+
           {/* Interactive word / line picker */}
           <div className="flex flex-col gap-2.5">
             <label className={`text-[11px] font-bold uppercase tracking-wider ${cls.textMuted}`}>
@@ -855,6 +872,22 @@ export default function HeroManifesteEditor() {
                     );
                   })}
                 </div>
+                {config.subtitle?.trim() && (
+                  <p
+                    className={`mt-3 font-be-vietnam font-medium text-white/75 leading-relaxed ${
+                      previewMode === "mobile" ? "text-xs" : "text-xs sm:text-sm max-w-md"
+                    } ${
+                      config.horizontalAlign === "center"
+                        ? "mx-auto"
+                        : config.horizontalAlign === "right"
+                        ? "ml-auto"
+                        : ""
+                    }`}
+                    style={{ textShadow: "0 2px 12px rgba(0, 0, 0, 0.75)" }}
+                  >
+                    {config.subtitle}
+                  </p>
+                )}
               </div>
 
               {/* Draggable Right Object Image */}
