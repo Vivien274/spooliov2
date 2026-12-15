@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     where: { slug },
   });
 
-  if (!post) {
+  if (!post || post.status !== "publish") {
     return {
       title: "Article introuvable | Spoolio",
     };
@@ -54,18 +54,24 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   const rawExcerpt = (post.excerpt || post.content || "").replace(/<[^>]*>/g, "").trim();
   const cleanExcerpt =
     rawExcerpt.length > 155 ? `${rawExcerpt.substring(0, 152).trim()}...` : rawExcerpt;
+  const trimmedMetaTitle = post.metaTitle?.trim() || "";
+  const seoTitle = trimmedMetaTitle ? decodeHtml(trimmedMetaTitle) : `${cleanTitle} | L'Atelier Spoolio`;
+  const trimmedMetaDescription = post.metaDescription?.trim() || "";
+  const seoDescription = trimmedMetaDescription ? decodeHtml(trimmedMetaDescription) : cleanExcerpt;
+  const trimmedKeywords = post.keywords?.trim() || "";
   const canonicalUrl = `${BUSINESS_CONFIG.siteUrl}/blog/${slug}`;
 
   return {
     metadataBase: new URL(BUSINESS_CONFIG.siteUrl),
-    title: `${cleanTitle} | L'Atelier Spoolio`,
-    description: cleanExcerpt,
+    title: seoTitle,
+    description: seoDescription,
+    ...(trimmedKeywords ? { keywords: trimmedKeywords } : {}),
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: `${cleanTitle} | L'Atelier Spoolio`,
-      description: cleanExcerpt,
+      title: seoTitle,
+      description: seoDescription,
       url: canonicalUrl,
       type: "article",
       siteName: BUSINESS_CONFIG.name,
@@ -93,8 +99,8 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     },
     twitter: {
       card: "summary_large_image",
-      title: `${cleanTitle} | L'Atelier Spoolio`,
-      description: cleanExcerpt,
+      title: seoTitle,
+      description: seoDescription,
       images: [
         post.featuredImageUrl && post.featuredImageUrl.startsWith("http")
           ? post.featuredImageUrl

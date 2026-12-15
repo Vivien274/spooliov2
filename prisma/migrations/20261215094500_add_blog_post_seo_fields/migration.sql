@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "BlogPost"
+ADD COLUMN IF NOT EXISTS "metaTitle" TEXT,
+ADD COLUMN IF NOT EXISTS "metaDescription" TEXT,
+ADD COLUMN IF NOT EXISTS "keywords" TEXT;

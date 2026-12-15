@@ -76,6 +76,9 @@ model BlogPost {
   date              DateTime @default(now())
   status            String   @default("publish")
   featuredImageUrl  String?
+  metaTitle         String?
+  metaDescription   String?  @db.Text
+  keywords          String?
 }
 
 model Page {

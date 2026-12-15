@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import fs from "fs";
 import path from "path";
@@ -66,8 +67,8 @@ function updateJsonFile(newOrUpdatedPost: any, isDelete = false) {
     }
 
     fs.writeFileSync(blogJsonPath, JSON.stringify(currentJson, null, 2), "utf8");
-  } catch (err) {
-    console.error("Failed to update blog.json file:", err);
+  } catch {
+    // Silent catch: filesystem may be read-only in production (e.g. Vercel)
   }
 }
 
@@ -98,9 +99,9 @@ export async function GET() {
           featuredImageUrl: p.featuredImageUrl || jsonMatch?.featuredImageUrl || null,
           status: p.status,
           date: p.date,
-          metaTitle: jsonMatch?.metaTitle || p.title,
-          metaDescription: jsonMatch?.metaDescription || p.excerpt || "",
-          keywords: jsonMatch?.keywords || "",
+          metaTitle: p.metaTitle?.trim() || jsonMatch?.metaTitle || "",
+          metaDescription: p.metaDescription?.trim() || jsonMatch?.metaDescription || "",
+          keywords: p.keywords?.trim() || jsonMatch?.keywords || "",
         };
       });
     } else {
@@ -131,7 +132,12 @@ export async function POST(request: Request) {
 
     const postDate = new Date();
 
+    const normalizedMetaTitle = typeof metaTitle === "string" && metaTitle.trim() !== "" ? metaTitle.trim() : null;
+    const normalizedMetaDescription = typeof metaDescription === "string" && metaDescription.trim() !== "" ? metaDescription.trim() : null;
+    const normalizedKeywords = typeof keywords === "string" && keywords.trim() !== "" ? keywords.trim() : null;
+
     let newPost: any = null;
+    let dbWriteSucceeded = false;
     try {
       newPost = await prisma.blogPost.create({
         data: {
@@ -142,8 +148,12 @@ export async function POST(request: Request) {
           featuredImageUrl: featuredImageUrl || null,
           status: status || "publish",
           date: postDate,
+          metaTitle: normalizedMetaTitle,
+          metaDescription: normalizedMetaDescription,
+          keywords: normalizedKeywords,
         },
       });
+      dbWriteSucceeded = true;
     } catch (dbErr: any) {
       console.warn("Prisma blog create error, fallback to JSON only:", dbErr.message);
       newPost = {
@@ -155,10 +165,21 @@ export async function POST(request: Request) {
         featuredImageUrl: featuredImageUrl || null,
         status: status || "publish",
         date: postDate.toISOString(),
+        metaTitle: normalizedMetaTitle,
+        metaDescription: normalizedMetaDescription,
+        keywords: normalizedKeywords,
       };
     }
 
-    // Sync to blog.json file
+    if (dbWriteSucceeded) {
+      revalidatePath("/blog");
+      if (newPost?.slug) {
+        revalidatePath(`/blog/${newPost.slug}`);
+      }
+      revalidatePath("/");
+    }
+
+    // Sync to blog.json file (best-effort fallback)
     updateJsonFile({
       id: newPost.id,
       title: newPost.title,
@@ -168,12 +189,20 @@ export async function POST(request: Request) {
       featuredImageUrl: newPost.featuredImageUrl,
       status: newPost.status,
       date: newPost.date,
-      metaTitle: metaTitle || title,
-      metaDescription: metaDescription || excerpt,
-      keywords: keywords || "",
+      metaTitle: newPost.metaTitle || title,
+      metaDescription: newPost.metaDescription || excerpt,
+      keywords: newPost.keywords || "",
     });
 
-    return NextResponse.json({ success: true, post: { ...newPost, metaTitle, metaDescription, keywords } });
+    return NextResponse.json({
+      success: true,
+      post: {
+        ...newPost,
+        metaTitle: newPost.metaTitle ?? "",
+        metaDescription: newPost.metaDescription ?? "",
+        keywords: newPost.keywords ?? "",
+      },
+    });
   } catch (error: any) {
     console.error("API /api/admin/blog POST error:", error);
     return NextResponse.json({ error: error.message || "Erreur serveur" }, { status: 500 });

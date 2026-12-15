@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import fs from "fs";
 import path from "path";
@@ -36,8 +37,8 @@ function updateJsonFile(idOrSlug: string | number, updatedData: any, isDelete = 
     }
 
     fs.writeFileSync(blogJsonPath, JSON.stringify(currentJson, null, 2), "utf8");
-  } catch (err) {
-    console.error("Error updating blog.json in [id] route:", err);
+  } catch {
+    // Silent catch: filesystem may be read-only in production (e.g. Vercel)
   }
 }
 
@@ -58,34 +59,50 @@ export async function PUT(
       ? slug.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")
       : title ? title.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") : "";
 
+    let previousSlug: string | null = null;
+    try {
+      const existingPost = isValidNumId
+        ? await prisma.blogPost.findUnique({ where: { id: numId }, select: { slug: true } })
+        : await prisma.blogPost.findUnique({ where: { slug: id }, select: { slug: true } });
+      previousSlug = existingPost?.slug ?? null;
+    } catch {
+      // Ignore lookup failure; update below handles DB fallback
+    }
+
+    const updateData = {
+      ...(title && { title: title.trim() }),
+      ...(generatedSlug && { slug: generatedSlug }),
+      ...(content !== undefined && { content }),
+      ...(excerpt !== undefined && { excerpt }),
+      ...(featuredImageUrl !== undefined && { featuredImageUrl }),
+      ...(status && { status }),
+      ...(metaTitle !== undefined && {
+        metaTitle: typeof metaTitle === "string" && metaTitle.trim() !== "" ? metaTitle.trim() : null,
+      }),
+      ...(metaDescription !== undefined && {
+        metaDescription: typeof metaDescription === "string" && metaDescription.trim() !== "" ? metaDescription.trim() : null,
+      }),
+      ...(keywords !== undefined && {
+        keywords: typeof keywords === "string" && keywords.trim() !== "" ? keywords.trim() : null,
+      }),
+    };
+
     let updatedPost: any = null;
+    let dbWriteSucceeded = false;
 
     try {
       if (isValidNumId) {
         updatedPost = await prisma.blogPost.update({
           where: { id: numId },
-          data: {
-            ...(title && { title: title.trim() }),
-            ...(generatedSlug && { slug: generatedSlug }),
-            ...(content !== undefined && { content }),
-            ...(excerpt !== undefined && { excerpt }),
-            ...(featuredImageUrl !== undefined && { featuredImageUrl }),
-            ...(status && { status }),
-          },
+          data: updateData,
         });
       } else {
         updatedPost = await prisma.blogPost.update({
           where: { slug: id },
-          data: {
-            ...(title && { title: title.trim() }),
-            ...(generatedSlug && { slug: generatedSlug }),
-            ...(content !== undefined && { content }),
-            ...(excerpt !== undefined && { excerpt }),
-            ...(featuredImageUrl !== undefined && { featuredImageUrl }),
-            ...(status && { status }),
-          },
+          data: updateData,
         });
       }
+      dbWriteSucceeded = true;
     } catch (dbErr: any) {
       console.warn("Prisma update failed, updated in JSON only:", dbErr.message);
       updatedPost = {
@@ -96,7 +113,21 @@ export async function PUT(
         excerpt,
         featuredImageUrl,
         status,
+        metaTitle: metaTitle !== undefined ? metaTitle : null,
+        metaDescription: metaDescription !== undefined ? metaDescription : null,
+        keywords: keywords !== undefined ? keywords : null,
       };
+    }
+
+    if (dbWriteSucceeded) {
+      revalidatePath("/blog");
+      if (updatedPost?.slug) {
+        revalidatePath(`/blog/${updatedPost.slug}`);
+      }
+      if (previousSlug && previousSlug !== updatedPost?.slug) {
+        revalidatePath(`/blog/${previousSlug}`);
+      }
+      revalidatePath("/");
     }
 
     updateJsonFile(id, {
@@ -106,14 +137,19 @@ export async function PUT(
       excerpt: updatedPost.excerpt,
       featuredImageUrl: updatedPost.featuredImageUrl,
       status: updatedPost.status,
-      metaTitle,
-      metaDescription,
-      keywords,
+      metaTitle: updatedPost.metaTitle ?? metaTitle,
+      metaDescription: updatedPost.metaDescription ?? metaDescription,
+      keywords: updatedPost.keywords ?? keywords,
     });
 
     return NextResponse.json({
       success: true,
-      post: { ...updatedPost, metaTitle, metaDescription, keywords },
+      post: {
+        ...updatedPost,
+        metaTitle: updatedPost.metaTitle ?? "",
+        metaDescription: updatedPost.metaDescription ?? "",
+        keywords: updatedPost.keywords ?? "",
+      },
     });
   } catch (error: any) {
     console.error("API /api/admin/blog/[id] PUT error:", error);
@@ -131,14 +167,26 @@ export async function DELETE(
     const numId = Number(id);
     const isValidNumId = !isNaN(numId);
 
+    let deletedPost: { slug: string } | null = null;
+    let dbWriteSucceeded = false;
+
     try {
       if (isValidNumId) {
-        await prisma.blogPost.delete({ where: { id: numId } });
+        deletedPost = await prisma.blogPost.delete({ where: { id: numId }, select: { slug: true } });
       } else {
-        await prisma.blogPost.delete({ where: { slug: id } });
+        deletedPost = await prisma.blogPost.delete({ where: { slug: id }, select: { slug: true } });
       }
+      dbWriteSucceeded = true;
     } catch (dbErr: any) {
       console.warn("Prisma delete failed, deleting from JSON:", dbErr.message);
+    }
+
+    if (dbWriteSucceeded) {
+      revalidatePath("/blog");
+      if (deletedPost?.slug) {
+        revalidatePath(`/blog/${deletedPost.slug}`);
+      }
+      revalidatePath("/");
     }
 
     updateJsonFile(id, null, true);
