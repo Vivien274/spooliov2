@@ -13,6 +13,122 @@ function formatSender(displayName: string, rawFrom: string): string {
   return `${displayName} <${email}>`;
 }
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function parseEmailOrderItem(rawName: string): {
+  title: string;
+  options: string[];
+  config3dUrl: string | null;
+} {
+  let text = (rawName || "").trim();
+  let config3dUrl: string | null = null;
+
+  // 1. Extraire toute URL longue de Config 3D (relative `/createur-cliqueur?cfg=...` ou absolue `https://...?cfg=...`)
+  const urlMatch = text.match(/(?:https?:\/\/[^\s),]+|\/createur-cliqueur)\?[^\s),]*cfg=[^\s),]+/i);
+  if (urlMatch) {
+    const rawUrl = urlMatch[0];
+    config3dUrl = rawUrl.startsWith("http") ? rawUrl : `${appUrl}${rawUrl}`;
+    const escapedUrl = rawUrl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    text = text
+      .replace(new RegExp(`(?:[|,;]\\s*)?(?:_configUrl|Config\\s*3D|Lien\\s*(?:Config\\s*)?3D|Configuration\\s*3D)?\\s*:?\\s*${escapedUrl}`, "i"), "")
+      .replace(/\(\s*\)/g, "")
+      .replace(/[,|]\s*\)/g, ")")
+      .replace(/[,|]\s*$/g, "")
+      .trim();
+  }
+
+  // 2. Séparer le titre du bloc d'options entre parenthèses contenant des "Clé: Valeur"
+  let title = text;
+  let optionsRaw = "";
+
+  let depth = 0;
+  let groupStart = -1;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "(") {
+      if (depth === 0) groupStart = i;
+      depth++;
+    } else if (ch === ")") {
+      depth--;
+      if (depth === 0 && groupStart !== -1) {
+        const inner = text.slice(groupStart + 1, i);
+        if (inner.includes(":")) {
+          title = (text.slice(0, groupStart) + text.slice(i + 1)).replace(/\s{2,}/g, " ").trim();
+          optionsRaw = inner.trim();
+          break;
+        }
+        groupStart = -1;
+      }
+    }
+  }
+
+  // Fallback si la parenthèse ouvrante n'a pas été fermée (ex: troncature Stripe)
+  if (!optionsRaw && depth > 0 && groupStart !== -1) {
+    const inner = text.slice(groupStart + 1);
+    if (inner.includes(":")) {
+      title = text.slice(0, groupStart).trim();
+      optionsRaw = inner.trim();
+    }
+  }
+
+  const options = optionsRaw
+    ? optionsRaw
+        .split(/\s*(?:\||,(?=\s*[^,:]{1,40}:))\s*/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0 && !/^cfg=/i.test(s))
+    : [];
+
+  return { title: title || rawName, options, config3dUrl };
+}
+
+function formatEmailOrderItemHtml(
+  rawName: string,
+  quantity: number,
+  variant: "light" | "dark"
+): string {
+  const { title, options, config3dUrl } = parseEmailOrderItem(rawName);
+  const titleColor = variant === "dark" ? "#ffffff" : "#121212";
+  const qtyBg = variant === "dark" ? "#1f1f23" : "#f3f4f6";
+  const qtyColor = variant === "dark" ? "#e4e4e7" : "#374151";
+  const optColor = variant === "dark" ? "#a1a1aa" : "#52525b";
+  const optKeyColor = variant === "dark" ? "#d4d4d8" : "#27272a";
+
+  const optionsHtml =
+    options.length > 0
+      ? `<div style="margin-top: 6px; font-size: 13px; line-height: 1.45; color: ${optColor}; word-break: break-word; overflow-wrap: anywhere;">${options
+          .map((opt) => {
+            const colonIdx = opt.indexOf(":");
+            if (colonIdx > 0 && colonIdx < 40) {
+              const k = escapeHtml(opt.slice(0, colonIdx).trim());
+              const v = escapeHtml(opt.slice(colonIdx + 1).trim());
+              return `<div style="margin-top: 2px;"><span style="color: ${optKeyColor}; font-weight: 600;">${k} :</span> ${v}</div>`;
+            }
+            return `<div style="margin-top: 2px;">${escapeHtml(opt)}</div>`;
+          })
+          .join("")}</div>`
+      : "";
+
+  const configLinkHtml = config3dUrl
+    ? `<div style="margin-top: 8px;"><a href="${escapeHtml(config3dUrl)}" target="_blank" style="display: inline-block; font-size: 12px; font-weight: 700; color: #ff5500; text-decoration: none; background-color: ${variant === "dark" ? "#1f1410" : "#fff4ed"}; border: 1px solid ${variant === "dark" ? "#5c260d" : "#ffd6bf"}; padding: 4px 10px; border-radius: 6px;">Voir la config 3D ↗</a></div>`
+    : "";
+
+  return `
+    <div style="font-size: 15px; line-height: 1.4; font-weight: 700; color: ${titleColor}; word-break: break-word; overflow-wrap: anywhere;">
+      ${escapeHtml(title)}
+      <span style="display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background-color: ${qtyBg}; color: ${qtyColor}; font-size: 12px; font-weight: 700; vertical-align: middle;">&times;${quantity}</span>
+    </div>
+    ${optionsHtml}
+    ${configLinkHtml}
+  `;
+}
+
 
 interface OrderEmailParams {
   orderId: string;
@@ -53,11 +169,11 @@ export async function sendOrderConfirmationEmail({
     const itemsRowsHtml = items
       .map(
         (item) => `
-      <tr style="border-b: 1px solid #1f1f23;">
-        <td style="padding: 12px 0; color: #ffffff; font-size: 14px; text-align: left;">
-          <strong>${item.name}</strong> <span style="color: #88888b; font-size: 12px;">x${item.quantity}</span>
+      <tr>
+        <td style="padding: 12px 10px 12px 0; border-bottom: 1px solid #1f1f23; color: #ffffff; text-align: left; vertical-align: top; word-break: break-word; overflow-wrap: anywhere;">
+          ${formatEmailOrderItemHtml(item.name, item.quantity, "dark")}
         </td>
-        <td style="padding: 12px 0; text-align: right; color: #ffffff; font-weight: bold; font-size: 14px;">
+        <td style="padding: 12px 0; border-bottom: 1px solid #1f1f23; width: 82px; text-align: right; vertical-align: top; color: #ffffff; font-weight: bold; font-size: 14px; white-space: nowrap;">
           ${(parseFloat(item.price) * item.quantity).toFixed(2)}€
         </td>
       </tr>`
@@ -85,10 +201,11 @@ export async function sendOrderConfirmationEmail({
       <html>
       <head>
         <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Confirmation de commande Spoolio</title>
       </head>
-      <body style="background-color: #0a0a0f; color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 40px 20px;">
-        <div style="max-width: 600px; margin: 0 auto; background-color: #0d0d12; border: 1px solid #1f1f23; border-radius: 24px; padding: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center;">
+      <body style="background-color: #0a0a0f; color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 20px 12px;">
+        <div style="max-width: 600px; margin: 0 auto; background-color: #0d0d12; border: 1px solid #1f1f23; border-radius: 24px; padding: 28px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center;">
           
           <!-- Logo Row -->
           <div style="text-align: center; margin-bottom: 30px;">
@@ -102,11 +219,11 @@ export async function sendOrderConfirmationEmail({
           </p>
 
           <!-- Items Table -->
-          <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+          <table style="width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 20px;">
             <thead>
-              <tr style="border-b: 1px solid #1f1f23;">
-                <th style="text-align: left; padding-bottom: 10px; color: #52525b; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">Objet</th>
-                <th style="text-align: right; padding-bottom: 10px; color: #52525b; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">Total</th>
+              <tr>
+                <th style="text-align: left; padding-bottom: 10px; border-bottom: 1px solid #1f1f23; color: #52525b; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">Objet</th>
+                <th style="text-align: right; padding-bottom: 10px; border-bottom: 1px solid #1f1f23; width: 82px; color: #52525b; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">Total</th>
               </tr>
             </thead>
             <tbody>
@@ -475,11 +592,11 @@ export async function sendAdminOrderNotificationEmail({
     const itemsRowsHtml = items
       .map(
         (item) => `
-      <tr style="border-b: 1px solid #eee;">
-        <td style="padding: 10px 0; text-align: left; font-size: 14px;">
-          <strong>${item.name}</strong> <span style="color: #666; font-size: 12px;">x${item.quantity}</span>
+      <tr>
+        <td style="padding: 12px 10px 12px 0; border-bottom: 1px solid #ecece8; text-align: left; vertical-align: top; word-break: break-word; overflow-wrap: anywhere;">
+          ${formatEmailOrderItemHtml(item.name, item.quantity, "light")}
         </td>
-        <td style="padding: 10px 0; text-align: right; font-weight: bold; font-size: 14px;">
+        <td style="padding: 12px 0; border-bottom: 1px solid #ecece8; width: 82px; text-align: right; vertical-align: top; font-weight: 700; font-size: 15px; color: #121212; white-space: nowrap;">
           ${(parseFloat(item.price) * item.quantity).toFixed(2)}€
         </td>
       </tr>`
@@ -488,25 +605,30 @@ export async function sendAdminOrderNotificationEmail({
 
     const emailHtml = `
       <!DOCTYPE html>
-      <html>
-      <body style="background-color: #f9f9fb; color: #121212; font-family: sans-serif; padding: 40px 20px;">
-        <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #eee; border-radius: 20px; padding: 40px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
-          <h2 style="color: #005cff; border-bottom: 2px solid #005cff; padding-bottom: 10px; margin-top: 0;">🎉 Nouvelle Commande Reçue !</h2>
-          <p>Une nouvelle commande vient d'être validée et payée sur le site Spoolio V2.</p>
-          
-          <div style="background-color: #f0f4ff; padding: 15px; border-radius: 8px; margin: 20px 0; font-size: 14px;">
-            <strong>Commande ID :</strong> ${orderId}<br/>
-            <strong>Client :</strong> ${customerName} (<a href="mailto:${customerEmail}">${customerEmail}</a>)<br/>
+      <html lang="fr">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Nouvelle commande ${escapeHtml(orderId)} - Spoolio</title>
+      </head>
+      <body style="margin: 0; padding: 16px 10px; background-color: #FAF9F6; color: #121212; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-text-size-adjust: 100%;">
+        <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #E4E4E0; border-radius: 16px; padding: 24px 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.04);">
+          <h2 style="color: #121212; border-bottom: 2px solid #FF5500; padding-bottom: 12px; margin-top: 0; margin-bottom: 14px; font-size: 20px; line-height: 1.3;">🎉 Nouvelle Commande Reçue !</h2>
+          <p style="margin: 0 0 16px 0; font-size: 14px; line-height: 1.5; color: #52525b;">Une nouvelle commande vient d'être validée et payée sur Spoolio.</p>
+
+          <div style="background-color: #FAF9F6; border: 1px solid #E4E4E0; padding: 14px 16px; border-radius: 10px; margin: 16px 0 22px 0; font-size: 14px; line-height: 1.65; word-break: break-word;">
+            <strong>Commande ID :</strong> ${escapeHtml(orderId)}<br/>
+            <strong>Client :</strong> ${escapeHtml(customerName)} (<a href="mailto:${escapeHtml(customerEmail)}" style="color: #FF5500; text-decoration: none;">${escapeHtml(customerEmail)}</a>)<br/>
             <strong>Mode de livraison :</strong> ${shippingMethod === "pickup" ? "Retrait Atelier" : shippingMethod === "denmark" ? "International Danemark 🇩🇰" : (shippingMethod === "relay" ? "Mondial Relay" : "Colissimo Domicile")}<br/>
-            <strong>Montant total payé :</strong> <span style="font-weight: bold; color: #ff4f00;">${total.toFixed(2)}€</span>
+            <strong>Montant total payé :</strong> <span style="font-weight: 800; color: #FF5500; font-size: 15px;">${total.toFixed(2)}€</span>
           </div>
 
-          <p><strong>Détail des articles :</strong></p>
-          <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+          <p style="margin: 0 0 10px 0; font-size: 14px; font-weight: 700; color: #121212;">Détail des articles :</p>
+          <table style="width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 22px;">
             <thead>
-              <tr style="border-b: 1px solid #eee;">
-                <th style="text-align: left; padding-bottom: 8px; color: #666; font-size: 12px; text-transform: uppercase;">Article</th>
-                <th style="text-align: right; padding-bottom: 8px; color: #666; font-size: 12px; text-transform: uppercase;">Total</th>
+              <tr>
+                <th style="text-align: left; padding-bottom: 8px; border-bottom: 1px solid #E4E4E0; color: #71717a; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">Article</th>
+                <th style="text-align: right; padding-bottom: 8px; border-bottom: 1px solid #E4E4E0; width: 82px; color: #71717a; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">Total</th>
               </tr>
             </thead>
             <tbody>
@@ -514,9 +636,9 @@ export async function sendAdminOrderNotificationEmail({
             </tbody>
           </table>
 
-          <div style="text-align: center; margin-top: 30px;">
-            <a href="${process.env.NEXT_PUBLIC_APP_URL || 'https://www.spoolio.fr'}/admin" style="display: inline-block; background-color: #005cff; color: #ffffff; font-weight: bold; text-decoration: none; font-size: 13px; padding: 12px 24px; border-radius: 8px;">
-              Accéder à l'Espace Admin Spoolio
+          <div style="text-align: center; margin-top: 24px;">
+            <a href="${process.env.NEXT_PUBLIC_APP_URL || 'https://www.spoolio.fr'}/admin/orders" style="display: inline-block; background-color: #121212; color: #ffffff; font-weight: 700; text-decoration: none; font-size: 14px; padding: 13px 24px; border-radius: 10px;">
+              Accéder aux Commandes Spoolio
             </a>
           </div>
         </div>
