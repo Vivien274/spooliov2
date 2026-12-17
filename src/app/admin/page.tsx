@@ -430,6 +430,8 @@ export default function AdminDashboard() {
         return "Emballé 📦";
       case "expedie":
         return "Expédié 🚚";
+      case "livre":
+        return "Livré ✅";
       default:
         return status;
     }
@@ -553,7 +555,7 @@ export default function AdminDashboard() {
                     ⚡ Commandes à Traiter à l'Atelier
                   </h3>
                   {(() => {
-                    const pending = orders.filter(o => o.status !== "expedie" && !(o as any).archived);
+                    const pending = orders.filter(o => o.status !== "expedie" && o.status !== "livre" && !(o as any).archived);
                     return (
                       <span className={`text-xs font-mono font-bold px-2.5 py-0.5 rounded-full ${cls.inputBg} border ${cls.border} ${cls.textMain}`}>
                         {pending.length} en attente
@@ -587,7 +589,7 @@ export default function AdminDashboard() {
                 Chargement des commandes à traiter...
               </div>
             ) : (() => {
-              const pendingOrders = orders.filter(o => o.status !== "expedie" && !(o as any).archived);
+              const pendingOrders = orders.filter(o => o.status !== "expedie" && o.status !== "livre" && !(o as any).archived);
               
               if (pendingOrders.length === 0) {
                 return (

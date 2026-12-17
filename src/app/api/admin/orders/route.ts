@@ -156,7 +156,7 @@ export async function POST(request: Request) {
 
     const updateData: any = {};
     if (status) {
-      const allowedStatuses = ["attente_impression", "impression", "emballe", "expedie"];
+      const allowedStatuses = ["attente_impression", "impression", "emballe", "expedie", "livre"];
       if (!allowedStatuses.includes(status)) {
         return NextResponse.json(
           { error: "Statut de commande invalide." },
