@@ -9,7 +9,7 @@ export const HOME_SECTIONS = {
   universes: true,
   manifesto: true,
   reviews: true,
-  newsletterCompact: true,
+  newsletterCompact: false,
 
   // Sections masquées (code conservé, réactivables en 1 ligne)
   christmasGiftFinder: false,

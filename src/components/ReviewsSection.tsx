@@ -19,6 +19,14 @@ interface ReviewsSectionProps {
   displayReviews: Review[];
 }
 
+function truncateReview(comment: string, maxLength = 120): string {
+  const clean = (comment || "").trim();
+  if (clean.length <= maxLength) return clean;
+  const cut = clean.slice(0, maxLength);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > maxLength * 0.7 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+}
+
 export default function ReviewsSection({ displayReviews }: ReviewsSectionProps) {
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
 
@@ -49,13 +57,13 @@ export default function ReviewsSection({ displayReviews }: ReviewsSectionProps) 
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0D0D0D] hover:text-[#FF5500] transition-colors shrink-0"
           >
-            <span>Laisser un avis Google</span>
+            <span>Voir tous les avis</span>
             <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
           </a>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-          {displayReviews.slice(0, 6).map((rev, idx) => {
+        <div className="flex md:grid md:grid-cols-3 gap-4 sm:gap-5 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none pb-2 md:pb-0 -mx-4 px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {displayReviews.slice(0, 3).map((rev, idx) => {
             const stampColors = ["#FF5500", "#2F3CD9", "#0F8A43"];
             const stampColor = stampColors[idx % stampColors.length];
             const ratingVal = Math.max(1, Math.min(5, rev.rating || 5));
@@ -65,7 +73,7 @@ export default function ReviewsSection({ displayReviews }: ReviewsSectionProps) 
                 key={rev.id || idx}
                 type="button"
                 onClick={() => setSelectedReview(rev)}
-                className="relative text-left bg-[#FAF9F6] border border-[#E4E4E0] hover:border-[#0D0D0D] rounded-xl p-6 flex flex-col justify-between gap-6 transition-colors duration-200 cursor-pointer"
+                className="relative shrink-0 w-[64vw] max-w-[260px] md:w-auto md:max-w-none snap-start text-left bg-[#FAF9F6] border border-[#E4E4E0] hover:border-[#0D0D0D] rounded-xl p-6 flex flex-col justify-between gap-6 transition-colors duration-200 cursor-pointer"
               >
                 {/* Tampon typographique d'atelier */}
                 <div className="flex items-center justify-end w-full">
@@ -77,8 +85,8 @@ export default function ReviewsSection({ displayReviews }: ReviewsSectionProps) 
                   </span>
                 </div>
 
-                <p className="font-be-vietnam font-medium text-base sm:text-[17px] text-[#0D0D0D] leading-snug line-clamp-4">
-                  &laquo;&nbsp;{rev.comment}&nbsp;&raquo;
+                <p className="font-be-vietnam font-medium text-base sm:text-[17px] text-[#0D0D0D] leading-snug">
+                  &laquo;&nbsp;{truncateReview(rev.comment)}&nbsp;&raquo;
                 </p>
 
                 <div className="flex items-center justify-between gap-3 pt-4 border-t border-[#E4E4E0] w-full">

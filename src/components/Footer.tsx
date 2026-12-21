@@ -193,18 +193,17 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
           </div>
         </div>
 
-        {/* Structured Columns Navigation */}
-        <div className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 pb-8 border-b ${borderCls}`}>
-          
-          {/* Column 1: Boutique (Univers V2.1) */}
+        {/* Structured 2-Column Navigation */}
+        <div className={`grid grid-cols-2 gap-8 pb-8 border-b ${borderCls}`}>
+          {/* Column 1: Boutique */}
           <div className="space-y-3">
             <h4 className={`text-xs font-extrabold ${titleCls} uppercase tracking-wider font-be-vietnam`}>
-              Shop
+              Boutique
             </h4>
             <ul className="space-y-2 font-medium">
               <li>
                 <Link href="/art-toys" className={`${linkCls} transition-colors`}>
-                  Art Toys &amp; Collectibles
+                  Art Toys &amp; Curiosités
                 </Link>
               </li>
               <li>
@@ -219,147 +218,78 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
               </li>
               <li>
                 <Link href="/tabletop" className={`${linkCls} transition-colors`}>
-                  Tabletop
+                  Tabletop &amp; Jeux
                 </Link>
               </li>
-              <li>
-                <Link href="/blind-bags" className={`${linkCls} transition-colors`}>
-                  Blind Bags
-                </Link>
-              </li>
-              <li>
-                <Link href="/trouveur-de-cadeau" className={`${linkCls} transition-colors`}>
-                  Trouveur de Cadeau
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 2: Découverte & Collections */}
-          <div className="space-y-3">
-            <h4 className={`text-xs font-extrabold ${titleCls} uppercase tracking-wider font-be-vietnam`}>
-              Explore
-            </h4>
-            <ul className="space-y-2 font-medium">
               <li>
                 <Link href="/nouveautes" className={`${linkCls} transition-colors`}>
                   Nouveautés
                 </Link>
               </li>
-              <li>
-                <Link href="/collections" className={`${linkCls} transition-colors`}>
-                  Collections
-                </Link>
-              </li>
-              <li>
-                <Link href="/collections/cabinet-noir" className={`${linkCls} transition-colors`}>
-                  Cabinet noir
-                </Link>
-              </li>
-              <li>
-                <Link href="/collections/tactile-lab" className={`${linkCls} transition-colors`}>
-                  Tactile Lab
-                </Link>
-              </li>
             </ul>
           </div>
 
-          {/* Column 3: Expérience & Récompenses */}
+          {/* Column 2: Spoolio */}
           <div className="space-y-3">
             <h4 className={`text-xs font-extrabold ${titleCls} uppercase tracking-wider font-be-vietnam`}>
-              Club &amp; Dons
-            </h4>
-            <ul className="space-y-2 font-medium">
-              <li>
-                <Link href="/fidelite" className={`${linkCls} transition-colors flex items-center gap-1.5`}>
-                  <span>Points &amp; Fidélité</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/inscription-newsletter-spoolio" className={`${linkCls} transition-colors flex items-center gap-1.5`}>
-                  <span>Club Spoolio</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/carte-cadeau" className={`${linkCls} transition-colors flex items-center gap-1.5`}>
-                  <span>Carte Cadeau 3D</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/don" className={`${linkCls} transition-colors flex items-center gap-1.5`}>
-                  <span>Soutenir l'Atelier</span>
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 4: À Propos & Support */}
-          <div className="space-y-3">
-            <h4 className={`text-xs font-extrabold ${titleCls} uppercase tracking-wider font-be-vietnam`}>
-              Spoolio &amp; Aide
+              Spoolio
             </h4>
             <ul className="space-y-2 font-medium">
               <li>
                 <Link href="/a-propos" className={`${linkCls} transition-colors`}>
-                  {t("footer.about")}
+                  À propos
+                </Link>
+              </li>
+              <li>
+                <Link href="/inscription-newsletter-spoolio" className={`${linkCls} transition-colors`}>
+                  Club Spoolio
+                </Link>
+              </li>
+              <li>
+                <Link href="/carte-cadeau" className={`${linkCls} transition-colors`}>
+                  Carte cadeau
                 </Link>
               </li>
               <li>
                 <Link href="/faq" className={`${linkCls} transition-colors`}>
-                  {t("footer.faq")}
+                  FAQ
                 </Link>
               </li>
               <li>
                 <Link href="/contact" className={`${linkCls} transition-colors`}>
-                  {t("footer.contact")}
+                  Contact
                 </Link>
               </li>
               <li>
                 <Link href="/pro" className={`${linkCls} transition-colors`}>
-                  {t("footer.pro_space")}
+                  Espace Pro
                 </Link>
               </li>
             </ul>
           </div>
-
-          {/* Column 5: Informations Légales */}
-          <div className="space-y-3">
-            <h4 className={`text-xs font-extrabold ${titleCls} uppercase tracking-wider font-be-vietnam`}>
-              Légal
-            </h4>
-            <ul className={`space-y-2 font-medium ${isDark ? "text-zinc-400" : "text-zinc-500"}`}>
-              <li>
-                <Link href="/mentions-legales" className={`${legalLinkCls} transition-colors`}>
-                  {t("footer.links.legal")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/cgv" className={`${legalLinkCls} transition-colors`}>
-                  {t("footer.links.cgv")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/cookies" className={`${legalLinkCls} transition-colors`}>
-                  {t("footer.links.cookies")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/retours" className={`${legalLinkCls} transition-colors`}>
-                  {t("footer.links.returns")}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
         </div>
 
-        {/* Bottom Bar: Copyright & Location Badge */}
-        <div className={`flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] ${isDark ? "text-zinc-400" : "text-zinc-500"} font-medium`}>
+        {/* Bottom Bar: Copyright, Legal Links & Location Badge */}
+        <div className={`flex flex-col sm:flex-row flex-wrap items-center justify-between gap-3 text-[11px] ${isDark ? "text-zinc-400" : "text-zinc-500"} font-medium`}>
           <div>
             &copy; {new Date().getFullYear()} Spoolio. {t("footer.rights")}
           </div>
+          <nav aria-label="Liens légaux" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <Link href="/mentions-legales" className={`${legalLinkCls} transition-colors`}>
+              Mentions légales
+            </Link>
+            <Link href="/cgv" className={`${legalLinkCls} transition-colors`}>
+              CGV
+            </Link>
+            <Link href="/cookies" className={`${legalLinkCls} transition-colors`}>
+              Cookies
+            </Link>
+            <Link href="/retours" className={`${legalLinkCls} transition-colors`}>
+              Retours
+            </Link>
+          </nav>
           <div className={`flex items-center gap-2 ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
-            <span>🇫🇷 Fabrication d'art et créations à Comines (59)</span>
+            <span>🇫🇷 Fabrication d&apos;art et créations à Comines (59)</span>
           </div>
         </div>
 

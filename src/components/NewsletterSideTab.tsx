@@ -98,10 +98,10 @@ export default function NewsletterSideTab() {
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label="Obtenir 10% de réduction en s'inscrivant à la newsletter"
-        className="fixed left-0 top-1/2 -translate-y-1/2 z-40 bg-[#121212] hover:bg-[#FF5500] text-white px-2.5 py-4 shadow-[2px_4px_16px_rgba(0,0,0,0.18)] transition-all duration-200 hover:pl-3 cursor-pointer flex items-center justify-center border border-l-0 border-white/10 select-none"
+        className="fixed left-0 top-[calc(50%-36px)] -translate-y-1/2 z-40 bg-[#121212] hover:bg-[#FF5500] text-white px-[5px] sm:px-2 py-3 shadow-[2px_4px_16px_rgba(0,0,0,0.18)] transition-[background-color,padding-left] duration-200 hover:pl-2 sm:hover:pl-2.5 cursor-pointer flex items-center justify-center border border-l-0 border-white/10 select-none"
       >
         <span
-          className="text-[11px] font-extrabold uppercase tracking-[0.14em] whitespace-nowrap font-sans leading-none"
+          className="text-[9px] font-extrabold uppercase tracking-[0.12em] whitespace-nowrap font-sans leading-none"
           style={{
             writingMode: "vertical-rl",
             transform: "rotate(180deg)",
