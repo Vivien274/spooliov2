@@ -1551,3 +1551,23 @@ html.light .mobile-drawer-logo {
 .wysiwyg-editor-area strong {
   font-weight: 700;
 }
+
+/* Subtle eye-blink animation for Spoolio avatar on /liens */
+@keyframes spoolio-eye-blink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+  98% {
+    transform: scaleY(1);
+  }
+}
+
+.spoolio-avatar-blink {
+  transform-origin: center;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: spoolio-eye-blink 5.2s ease-in-out infinite;
+  }
+}
