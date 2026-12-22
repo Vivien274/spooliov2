@@ -4,8 +4,9 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { Sparkles, FolderTree, Layers, Tag, Check, Camera, Ruler, Package } from "lucide-react";
+import { Sparkles, FolderTree, Layers, Tag, Check, Camera, Ruler, Package, Droplets } from "lucide-react";
 import type { VariationsPackConfig } from "@/lib/variationsPack";
+import { DEFAULT_WATERPROOF_OPTION, type WaterproofOptionConfig } from "@/lib/waterproofOption";
 import { useAdminTheme } from "../../AdminThemeContext";
 import WysiwygEditor from "@/components/WysiwygEditor";
 import { parseNoiseLevel, formatNoiseLevelText } from "@/lib/sensoryUtils";
@@ -176,6 +177,12 @@ export default function ProductFormClient({ productId, isNew }: Props) {
     price: 0,
     attributeName: "",
     label: "",
+  });
+  const [waterproofOption, setWaterproofOption] = useState<WaterproofOptionConfig>({
+    enabled: false,
+    extraPrice: DEFAULT_WATERPROOF_OPTION.extraPrice,
+    standardDescription: "",
+    waterproofDescription: "",
   });
   const [newTag, setNewTag] = useState("");
   const [saved, setSaved] = useState(false);
@@ -377,6 +384,31 @@ export default function ProductFormClient({ productId, isNew }: Props) {
               });
             } else {
               setVariationsPack({ enabled: false, price: 0, attributeName: "", label: "" });
+            }
+
+            // Hydrate waterproofOption config (Option Vase Étanche)
+            const loadedWaterproof =
+              productAttrs && typeof productAttrs === "object" && !Array.isArray(productAttrs)
+                ? (productAttrs as any).waterproofOption
+                : null;
+            if (loadedWaterproof && typeof loadedWaterproof === "object") {
+              const parsedExtra =
+                typeof loadedWaterproof.extraPrice === "number"
+                  ? loadedWaterproof.extraPrice
+                  : parseFloat(String(loadedWaterproof.extraPrice ?? DEFAULT_WATERPROOF_OPTION.extraPrice));
+              setWaterproofOption({
+                enabled: Boolean(loadedWaterproof.enabled),
+                extraPrice: isNaN(parsedExtra) ? DEFAULT_WATERPROOF_OPTION.extraPrice : parsedExtra,
+                standardDescription: typeof loadedWaterproof.standardDescription === "string" ? loadedWaterproof.standardDescription : "",
+                waterproofDescription: typeof loadedWaterproof.waterproofDescription === "string" ? loadedWaterproof.waterproofDescription : "",
+              });
+            } else {
+              setWaterproofOption({
+                enabled: false,
+                extraPrice: DEFAULT_WATERPROOF_OPTION.extraPrice,
+                standardDescription: "",
+                waterproofDescription: "",
+              });
             }
 
             const modDate = normalizedProduct.lastModified || 
@@ -869,6 +901,14 @@ export default function ProductFormClient({ productId, isNew }: Props) {
                 label: variationsPack.label?.trim() || undefined,
               }
             : { enabled: false, price: Number(variationsPack.price) || 0 },
+          waterproofOption: waterproofOption.enabled
+            ? {
+                enabled: true,
+                extraPrice: Number(waterproofOption.extraPrice) || 0,
+                standardDescription: waterproofOption.standardDescription?.trim() || undefined,
+                waterproofDescription: waterproofOption.waterproofDescription?.trim() || undefined,
+              }
+            : { enabled: false, extraPrice: Number(waterproofOption.extraPrice) || DEFAULT_WATERPROOF_OPTION.extraPrice },
         }
       };
       const res = await fetch(`/api/products/${targetId}`, {
@@ -2445,6 +2485,127 @@ export default function ProductFormClient({ productId, isNew }: Props) {
                   })()}
                 </div>
               )}
+
+              {/* Option Vase Étanche (simple ou variable) */}
+              {(() => {
+                const basePrice = parseFloat(String(form.price || "0").replace(",", ".")) || 0;
+                const extra = Number(waterproofOption.extraPrice) || 0;
+                const fmtEur = (v: number) => `${v.toFixed(2).replace(/\.00$/, "").replace(".", ",")} €`;
+                return (
+                  <div className="p-4 rounded-2xl border border-sky-200/90 bg-[#FAF9F6] space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-xl bg-sky-100 border border-sky-200 flex items-center justify-center text-sky-700 shrink-0">
+                          <Droplets className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <h4 className="text-xs font-extrabold text-zinc-950 uppercase tracking-wider">
+                            Option Vase Étanche (+{fmtEur(extra)})
+                          </h4>
+                          <p className="text-[11px] text-zinc-600">
+                            Proposer le choix entre version standard (fine, non étanche) et version étanche (résine / parois renforcées).
+                          </p>
+                        </div>
+                      </div>
+
+                      <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input
+                          type="checkbox"
+                          checked={waterproofOption.enabled}
+                          onChange={(e) => {
+                            const nextEnabled = e.target.checked;
+                            setWaterproofOption((prev) => ({
+                              ...prev,
+                              enabled: nextEnabled,
+                              extraPrice:
+                                prev.extraPrice > 0
+                                  ? prev.extraPrice
+                                  : DEFAULT_WATERPROOF_OPTION.extraPrice,
+                            }));
+                          }}
+                          className="sr-only peer"
+                        />
+                        <div className="w-10 h-5 bg-zinc-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#FF5500]" />
+                      </label>
+                    </div>
+
+                    {waterproofOption.enabled && (
+                      <div className="pt-3 border-t border-[#E4E4E0] space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          <div className="space-y-1">
+                            <label className="text-[11px] font-bold text-zinc-700 uppercase tracking-wider">
+                              Supplément étanche (€) *
+                            </label>
+                            <input
+                              type="number"
+                              step="0.50"
+                              min="0"
+                              value={waterproofOption.extraPrice}
+                              onChange={(e) => {
+                                const parsed = parseFloat(e.target.value);
+                                setWaterproofOption((prev) => ({
+                                  ...prev,
+                                  extraPrice: isNaN(parsed) ? 0 : parsed,
+                                }));
+                              }}
+                              className="w-full px-3 py-2 text-sm font-mono font-bold rounded-xl bg-white border border-zinc-300 text-zinc-950 focus:outline-none focus:border-[#FF5500]"
+                            />
+                          </div>
+
+                          <div className="space-y-1">
+                            <label className="text-[11px] font-bold text-zinc-700 uppercase tracking-wider">
+                              Texte standard (optionnel)
+                            </label>
+                            <input
+                              type="text"
+                              value={waterproofOption.standardDescription || ""}
+                              onChange={(e) =>
+                                setWaterproofOption((prev) => ({
+                                  ...prev,
+                                  standardDescription: e.target.value,
+                                }))
+                              }
+                              placeholder={DEFAULT_WATERPROOF_OPTION.standardDescription}
+                              className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-zinc-300 text-zinc-900 focus:outline-none focus:border-[#FF5500]"
+                            />
+                          </div>
+
+                          <div className="space-y-1">
+                            <label className="text-[11px] font-bold text-zinc-700 uppercase tracking-wider">
+                              Texte étanche (optionnel)
+                            </label>
+                            <input
+                              type="text"
+                              value={waterproofOption.waterproofDescription || ""}
+                              onChange={(e) =>
+                                setWaterproofOption((prev) => ({
+                                  ...prev,
+                                  waterproofDescription: e.target.value,
+                                }))
+                              }
+                              placeholder={DEFAULT_WATERPROOF_OPTION.waterproofDescription}
+                              className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-zinc-300 text-zinc-900 focus:outline-none focus:border-[#FF5500]"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#E4E4E0] text-xs">
+                          <span className="text-zinc-600">
+                            Aperçu client : Standard{" "}
+                            <strong className="font-mono text-zinc-900">{fmtEur(basePrice)}</strong>
+                            {" "}→{" "}
+                            Étanche{" "}
+                            <strong className="font-mono text-[#FF5500]">{fmtEur(basePrice + extra)}</strong>
+                          </span>
+                          <span className="font-mono text-[11px] text-zinc-500">
+                            Affiché dans le panier &amp; les commandes
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               <div className="flex flex-col gap-4 pt-4 border-t border-white/5">
                 {/* Toggle Limiter le stock */}

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Product } from "@/components/ProductCard";
 import { Pack } from "@/types/packs";
 import { resolveVariationsPack, ResolvedVariationsPack } from "@/lib/variationsPack";
+import { resolveWaterproofOption } from "@/lib/waterproofOption";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import EnjeuBanner from "@/components/EnjeuBanner";
@@ -15,7 +16,7 @@ import { parseNoiseLevel, formatNoiseLevelText } from "@/lib/sensoryUtils";
 import cartIconData from "@/components/shopping bag.json";
 import HandmadeProductView from "@/components/HandmadeProductView";
 import ColorSwatchSelector from "@/components/ColorSwatchSelector";
-import { Camera, Ruler, Mail, HelpCircle, X, ArrowLeft, ArrowRight, Minus, Plus, MapPin, Leaf, Gift, Truck, ShieldCheck, Package, Check, Maximize2, ArrowDown } from "lucide-react";
+import { Camera, Ruler, Mail, HelpCircle, X, ArrowLeft, ArrowRight, Minus, Plus, MapPin, Leaf, Gift, Truck, ShieldCheck, Package, Check, Maximize2, ArrowDown, Droplets } from "lucide-react";
 
 interface ProductDetailClientProps {
   slug: string;
@@ -60,6 +61,7 @@ export default function ProductDetailClient({
   const [quantity, setQuantity] = useState<number>(1);
   const [isButtonHovered, setIsButtonHovered] = useState(false);
   const [includeNfcBadge, setIncludeNfcBadge] = useState(false);
+  const [isWaterproofSelected, setIsWaterproofSelected] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
   const [layoutMode, setLayoutMode] = useState<"auto" | "handmade" | "standard">("auto");
   const mainCtaRef = useRef<HTMLDivElement>(null);
@@ -703,7 +705,18 @@ export default function ProductDetailClient({
     return { price: product.price, isVariation: false };
   };
   const activePriceInfo = getActivePriceInfo();
-  const currentPrice = activePriceInfo.price;
+  const waterproofOption = useMemo(() => resolveWaterproofOption(product), [product]);
+
+  useEffect(() => {
+    setIsWaterproofSelected(false);
+  }, [product?.id]);
+
+  const baseActivePriceNum = parseFloat(String(activePriceInfo.price || "0").replace(",", ".")) || 0;
+  const waterproofExtra = waterproofOption && isWaterproofSelected ? waterproofOption.extraPrice : 0;
+  const currentPrice =
+    waterproofExtra > 0
+      ? (baseActivePriceNum + waterproofExtra).toFixed(2)
+      : activePriceInfo.price;
 
   // Extract colors dynamically from attributes
   const colorAttr = attributesList.find((a: any) => 
@@ -842,6 +855,11 @@ export default function ProductDetailClient({
 
     // Require custom text for each key on customizable keyboard keychains
     const finalSelectedOptions: Record<string, string> = { ...selectedOptions };
+    if (waterproofOption) {
+      finalSelectedOptions["Étanchéité"] = isWaterproofSelected
+        ? waterproofOption.waterproofLabel
+        : waterproofOption.standardLabel;
+    }
     if (customKeyCount > 0) {
       const missingKeys: number[] = [];
       for (let i = 0; i < customKeyCount; i++) {
@@ -2030,6 +2048,81 @@ export default function ProductDetailClient({
     );
   };
 
+  const renderWaterproofOption = () => {
+    if (!waterproofOption) return null;
+
+    const extraLabel = `+${waterproofOption.extraPrice
+      .toFixed(2)
+      .replace(/\.00$/, "")
+      .replace(".", ",")} €`;
+
+    return (
+      <div className="mb-6 rounded-xl bg-[#FAF9F6] border border-[#E4E4E0] p-4 space-y-3 font-be-vietnam">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Droplets className="w-4 h-4 text-[#FF5500] shrink-0" aria-hidden="true" />
+            <span className="text-xs font-extrabold uppercase tracking-wider text-[#0D0D0D]">
+              Finition &amp; Étanchéité
+            </span>
+          </div>
+          <span className="text-[11px] font-medium text-[#0D0D0D]/60">
+            Au choix
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="radiogroup" aria-label="Option d'étanchéité">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={!isWaterproofSelected}
+            onClick={() => setIsWaterproofSelected(false)}
+            className={`text-left p-3.5 rounded-xl border-2 transition-all cursor-pointer min-h-[44px] flex flex-col justify-between gap-1.5 ${
+              !isWaterproofSelected
+                ? "bg-white border-[#0D0D0D] shadow-[3px_3px_0_#0D0D0D]"
+                : "bg-white/70 border-[#E4E4E0] hover:border-[#0D0D0D]/40"
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 w-full">
+              <span className="text-xs sm:text-sm font-extrabold text-[#0D0D0D] tracking-tight">
+                Standard (non étanche)
+              </span>
+              <span className="text-[11px] font-bold text-[#0D0D0D]/60 shrink-0">
+                Inclus
+              </span>
+            </div>
+            <p className="text-[11px] text-[#0D0D0D]/65 leading-snug">
+              {waterproofOption.standardDescription}
+            </p>
+          </button>
+
+          <button
+            type="button"
+            role="radio"
+            aria-checked={isWaterproofSelected}
+            onClick={() => setIsWaterproofSelected(true)}
+            className={`text-left p-3.5 rounded-xl border-2 transition-all cursor-pointer min-h-[44px] flex flex-col justify-between gap-1.5 ${
+              isWaterproofSelected
+                ? "bg-white border-[#0D0D0D] shadow-[3px_3px_0_#FF5500]"
+                : "bg-white/70 border-[#E4E4E0] hover:border-[#0D0D0D]/40"
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 w-full">
+              <span className="text-xs sm:text-sm font-extrabold text-[#0D0D0D] tracking-tight">
+                Version étanche
+              </span>
+              <span className="no-invert inline-flex items-center px-2 py-0.5 rounded-md bg-[#FF5500] text-white text-[11px] font-extrabold shrink-0">
+                {extraLabel}
+              </span>
+            </div>
+            <p className="text-[11px] text-[#0D0D0D]/65 leading-snug">
+              {waterproofOption.waterproofDescription}
+            </p>
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   const renderAddToCartCta = () => (
     <div ref={mainCtaRef} className="flex items-center gap-4 max-w-2xl">
       {/* Quantity Selector */}
@@ -2910,6 +3003,7 @@ export default function ProductDetailClient({
 
                 {renderNoiseGauge()}
                 {renderDynamicOptions()}
+                {renderWaterproofOption()}
                 {renderPackComponentsBlock()}
                 {renderAddToCartCta()}
                 {renderProductPacksOffer()}
@@ -3157,6 +3251,7 @@ export default function ProductDetailClient({
                 dangerouslySetInnerHTML={{ __html: displayShortDesc || "<p>Aucune description disponible pour ce produit.</p>" }}
               />
               {renderDynamicOptions()}
+              {renderWaterproofOption()}
               {renderPackComponentsBlock()}
               <div className="mb-6">
                 {renderAddToCartCta()}

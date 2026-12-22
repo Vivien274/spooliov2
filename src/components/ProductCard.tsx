@@ -53,6 +53,7 @@ function hasProductVariables(p: any): boolean {
     const parsed = typeof p.attributes === "string" ? JSON.parse(p.attributes) : p.attributes;
     if (Array.isArray(parsed) && parsed.length > 0) return true;
     if (parsed.attributes && Array.isArray(parsed.attributes) && parsed.attributes.length > 0) return true;
+    if (parsed.waterproofOption && parsed.waterproofOption.enabled) return true;
   } catch (e) {}
   return false;
 }
