@@ -6,6 +6,7 @@ import Image from "next/image";
 import React from "react";
 import { useAdminTheme } from "../AdminThemeContext";
 import HeroManifesteEditor from "@/components/admin/HeroManifesteEditor";
+import HeroCouleursEditor from "@/components/admin/HeroCouleursEditor";
 
 function renderFormattedText(text: string) {
   if (!text) return null;
@@ -108,7 +109,7 @@ interface CatalogProduct {
 
 export default function HeroCustomizerPage() {
   const { cls, theme } = useAdminTheme();
-  const [activeTab, setActiveTab] = useState<"manifeste" | "classic">("manifeste");
+  const [activeTab, setActiveTab] = useState<"couleurs" | "manifeste" | "classic">("couleurs");
   const [slides, setSlides] = useState<HeroSlide[]>(DEFAULT_SLIDES);
   const [catalogProducts, setCatalogProducts] = useState<CatalogProduct[]>([]);
   const [loadingProducts, setLoadingProducts] = useState<boolean>(true);
@@ -376,17 +377,34 @@ export default function HeroCustomizerPage() {
             </Link>
           </div>
           <h1 className={`text-3xl font-black font-antonio uppercase tracking-tight ${cls.textMain}`}>
-            {activeTab === "manifeste" ? "Design du Hero d'Accueil" : "Carrousel Slider Hero (Classique)"}
+            {activeTab === "couleurs"
+              ? "Hero Couleurs — Images Aléatoires"
+              : activeTab === "manifeste"
+                ? "Design du Hero d'Accueil"
+                : "Carrousel Slider Hero (Classique)"}
           </h1>
           <p className={`text-sm ${cls.textMuted} mt-1`}>
-            {activeTab === "manifeste"
-              ? "Personnalisez la phrase, les mots colorés, l'alignement et l'image du header principal de la page d'accueil."
-              : "Gérez les slides de l'ancien carrousel d'accueil (mode ?hero=classic)."}
+            {activeTab === "couleurs"
+              ? "Gérez les objets détourés affichés aléatoirement à chaque rafraîchissement de la nouvelle home (stockage local)."
+              : activeTab === "manifeste"
+                ? "Personnalisez la phrase, les mots colorés, l'alignement et l'image du header principal de la page d'accueil."
+                : "Gérez les slides de l'ancien carrousel d'accueil (mode ?hero=classic)."}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <div className="flex items-center gap-1 p-1 rounded-2xl bg-[#FAF9F6] border border-[#E4E4E0]">
+            <button
+              type="button"
+              onClick={() => setActiveTab("couleurs")}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                activeTab === "couleurs"
+                  ? "bg-[#FF5500] text-white shadow-sm"
+                  : "text-zinc-600 hover:text-[#121212]"
+              }`}
+            >
+              Hero Couleurs (Aléatoire)
+            </button>
             <button
               type="button"
               onClick={() => setActiveTab("manifeste")}
@@ -396,7 +414,7 @@ export default function HeroCustomizerPage() {
                   : "text-zinc-600 hover:text-[#121212]"
               }`}
             >
-              Hero Manifeste (Actif)
+              Hero Manifeste
             </button>
             <button
               type="button"
@@ -432,7 +450,9 @@ export default function HeroCustomizerPage() {
         </div>
       </div>
 
-      {activeTab === "manifeste" ? (
+      {activeTab === "couleurs" ? (
+        <HeroCouleursEditor />
+      ) : activeTab === "manifeste" ? (
         <HeroManifesteEditor />
       ) : (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

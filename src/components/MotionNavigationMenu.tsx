@@ -38,6 +38,7 @@ import {
 
 interface MotionNavigationMenuProps {
   isDark?: boolean;
+  isOnOrange?: boolean;
 }
 
 function getUniversIcon(iconName?: string) {
@@ -85,7 +86,10 @@ const COLLECTION_ICONS: Record<string, React.ComponentType<{ className?: string 
   Hand,
 };
 
-export default function MotionNavigationMenu({ isDark = false }: MotionNavigationMenuProps) {
+export default function MotionNavigationMenu({
+  isDark = false,
+  isOnOrange = false,
+}: MotionNavigationMenuProps) {
   const [activeTab, setActiveTab] = useState<string | null>(null);
   const [hoveredTab, setHoveredTab] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -154,7 +158,14 @@ export default function MotionNavigationMenu({ isDark = false }: MotionNavigatio
               <span style={isDark ? { color: "#ffffff" } : undefined}>{item.label}</span>
 
               {item.badge && (
-                <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[#ff4f00] text-white shadow-xs no-invert">
+                <span
+                  className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full no-invert transition-colors duration-200 ${
+                    isOnOrange
+                      ? "bg-[#0D0D0D] text-[#FFF8EC]"
+                      : "bg-[#ff4f00] text-white shadow-xs"
+                  }`}
+                  style={isOnOrange ? { color: "#FFF8EC" } : undefined}
+                >
                   {item.badge}
                 </span>
               )}

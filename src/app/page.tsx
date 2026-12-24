@@ -8,6 +8,8 @@ import HomeManifestoPoints from "@/components/HomeManifestoPoints";
 import HomeNewsletterBanner from "@/components/HomeNewsletterBanner";
 import HomeNewsletterCompact from "@/components/HomeNewsletterCompact";
 import HeroVariantSwitch from "@/components/HeroVariantSwitch";
+import HeroCouleurs from "@/components/HeroCouleurs";
+import HomeCouleursBlocks from "@/components/HomeCouleursBlocks";
 import HomeCategoryPortals from "@/components/HomeCategoryPortals";
 import ChristmasGiftFinderBanner from "@/components/ChristmasGiftFinderBanner";
 import { HOME_SECTIONS } from "@/lib/homeSectionsConfig";
@@ -31,8 +33,15 @@ import {
   HeroManifesteConfig,
   normalizeHeroManifesteConfig,
 } from "@/lib/heroManifesteConfig";
+import { getHeroCouleursImages } from "@/lib/heroCouleursImages";
 
 export const revalidate = 3600;
+
+/**
+ * Interrupteur pour basculer entre la nouvelle home couleurs (true)
+ * et la home actuelle (false) sans rien supprimer.
+ */
+const NEW_HOME = true;
 
 export async function generateMetadata(): Promise<Metadata> {
   return getPageSeoMetadata("home");
@@ -134,7 +143,7 @@ export default async function HomePage() {
   try {
     const dbReviews = (await Promise.race([
       prisma.review.findMany({
-        take: 6,
+        take: 15,
         orderBy: { createdAt: "desc" },
       }),
       new Promise<null>((_, reject) => setTimeout(() => reject(new Error("Reviews DB Timeout")), 2000))
@@ -193,7 +202,7 @@ export default async function HomePage() {
   try {
     const dbProducts = (await Promise.race([
       prisma.product.findMany({
-        where: { status: "publish" },
+        where: { status: "publish", isAdult: false },
         select: { name: true },
         take: 20,
       }),
@@ -248,6 +257,7 @@ export default async function HomePage() {
       slug: p.slug,
       permalink: p.permalink,
       price: p.price,
+      short_description: p.short_description || "",
       regular_price: p.regular_price,
       sale_price: p.sale_price,
       on_sale: p.on_sale,
@@ -272,6 +282,22 @@ export default async function HomePage() {
     // Silent fallback
   }
 
+  const heroCouleursImages = getHeroCouleursImages();
+
+  if (NEW_HOME) {
+    return (
+      <div className="relative min-h-screen bg-[#FF5500] text-[#0D0D0D] font-be-vietnam flex flex-col items-center selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
+        <HeroCouleurs images={heroCouleursImages} />
+        <HomeCouleursBlocks
+          featuredDrop={featuredDrop}
+          products={initialProducts}
+          reviews={displayReviews}
+        />
+        <Footer variant="home-couleurs" />
+      </div>
+    );
+  }
+
   return (
     <div className="relative min-h-screen bg-white text-[#0D0D0D] font-be-vietnam flex flex-col items-center selection:bg-[#FF5500] selection:text-white overflow-x-hidden">
       {/* 1. Hero (HeroManifeste) + bandeau défilant */}
@@ -282,7 +308,11 @@ export default async function HomePage() {
         {HOME_SECTIONS.drop && featuredDrop && <LatestDropBanner drop={featuredDrop} />}
 
         {/* 3. La sélection (uniquement produits cochés "Afficher sur l'accueil", max 8) */}
-        {HOME_SECTIONS.selection && <HomeSelectionGrid products={initialProducts} />}
+        {HOME_SECTIONS.selection && (
+          <div id="home-selection" className="w-full scroll-mt-24">
+            <HomeSelectionGrid products={initialProducts} />
+          </div>
+        )}
 
         {/* 4. Les 4 univers */}
         {HOME_SECTIONS.universes && <HomeCategoryPortals limit={4} />}

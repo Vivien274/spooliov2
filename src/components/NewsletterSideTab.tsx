@@ -18,6 +18,7 @@ export default function NewsletterSideTab() {
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
   const [alreadySubscribed, setAlreadySubscribed] = useState(false);
+  const [hiddenDuringHero, setHiddenDuringHero] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -32,6 +33,37 @@ export default function NewsletterSideTab() {
       }
     } catch {}
   }, []);
+
+  // Sur la nouvelle home (#hero-couleurs), n'afficher l'onglet qu'une fois le hero dépassé
+  useEffect(() => {
+    if (!mounted) return;
+
+    const checkHeroVisibility = () => {
+      const heroEl = document.getElementById("hero-couleurs");
+      if (!heroEl) {
+        setHiddenDuringHero(pathname === "/");
+        return false;
+      }
+      const rect = heroEl.getBoundingClientRect();
+      setHiddenDuringHero(rect.bottom > 40);
+      return true;
+    };
+
+    checkHeroVisibility();
+
+    const observer = new MutationObserver(() => {
+      checkHeroVisibility();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    window.addEventListener("scroll", checkHeroVisibility, { passive: true });
+    window.addEventListener("resize", checkHeroVisibility, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", checkHeroVisibility);
+      window.removeEventListener("resize", checkHeroVisibility);
+    };
+  }, [mounted, pathname]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -96,9 +128,22 @@ export default function NewsletterSideTab() {
       {/* Sticky Left Vertical Black Tab */}
       <button
         type="button"
-        onClick={() => setIsOpen(true)}
+        onClick={() => {
+          if (!hiddenDuringHero) setIsOpen(true);
+        }}
+        disabled={hiddenDuringHero}
         aria-label="Obtenir 10% de réduction en s'inscrivant à la newsletter"
-        className="fixed left-0 top-[calc(50%-36px)] -translate-y-1/2 z-40 bg-[#121212] hover:bg-[#FF5500] text-white px-[5px] sm:px-2 py-3 shadow-[2px_4px_16px_rgba(0,0,0,0.18)] transition-[background-color,padding-left] duration-200 hover:pl-2 sm:hover:pl-2.5 cursor-pointer flex items-center justify-center border border-l-0 border-white/10 select-none"
+        aria-hidden={hiddenDuringHero}
+        tabIndex={hiddenDuringHero ? -1 : 0}
+        style={{
+          opacity: hiddenDuringHero ? 0 : 1,
+          transform: hiddenDuringHero
+            ? "translate3d(-100%, -50%, 0)"
+            : "translate3d(0, -50%, 0)",
+          visibility: hiddenDuringHero ? "hidden" : "visible",
+          pointerEvents: hiddenDuringHero ? "none" : "auto",
+        }}
+        className="fixed left-0 top-[calc(50%-36px)] z-40 bg-[#121212] hover:bg-[#FF5500] text-white px-[5px] sm:px-2 py-3 shadow-[2px_4px_16px_rgba(0,0,0,0.18)] transition-[background-color,padding-left,opacity,transform,visibility] duration-300 ease-out hover:pl-2 sm:hover:pl-2.5 flex items-center justify-center border border-l-0 border-white/10 select-none cursor-pointer"
       >
         <span
           className="text-[9px] font-extrabold uppercase tracking-[0.12em] whitespace-nowrap font-sans leading-none"

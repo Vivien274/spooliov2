@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "plante-yeux",
+      "url": "/images/hero/hero-objet.webp",
+      "alt": "Plante Spoolio à gros yeux imprimée en 3D",
+      "active": true
+    }
+  ]
+}

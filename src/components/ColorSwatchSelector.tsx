@@ -75,60 +75,93 @@ export function getSwatchCssColor(colorName: string): string {
     "bicolore rose - violet": "linear-gradient(135deg, #ff66cc 50%, #a32eff 50%)",
     "bicolore rose-violet": "linear-gradient(135deg, #ff66cc 50%, #a32eff 50%)",
     "bicolore": "linear-gradient(135deg, #ff4f00 50%, #a32eff 50%)",
+    "rouge feu (dégradé orange / rouge)": "linear-gradient(to bottom, #ff4f00, #dc2626)",
     "rouge feu (dégradé)": "linear-gradient(to bottom, #ff4f00, #dc2626)",
-    "feu": "radial-gradient(circle, #facc15 0%, #f97316 60%, #dc2626 100%)",
-    "noir pailleté": "linear-gradient(135deg, #151518 0%, #3d3d45 50%, #151518 100%)",
-    "gris pailleté": "linear-gradient(135deg, #7f8c8d 0%, #b5c0c2 50%, #7f8c8d 100%)",
-    "vert foncé pailleté": "linear-gradient(135deg, #114220 0%, #2b8347 50%, #114220 100%)",
-    "argenté (reflets métal)": "linear-gradient(135deg, #d6dce0 0%, #64748b 100%)",
-    "argenté": "linear-gradient(135deg, #d6dce0 0%, #64748b 100%)",
-    "argent": "linear-gradient(135deg, #d6dce0 0%, #64748b 100%)",
-    "or": "linear-gradient(135deg, #fde047 0%, #ca8a04 100%)",
-    "doré": "linear-gradient(135deg, #fde047 0%, #ca8a04 100%)",
+    "feu": "linear-gradient(135deg, #facc15 0%, #ff5500 50%, #dc2626 100%)",
+    "noir pailleté": "#26262c",
+    "gris pailleté": "#9aa5a8",
+    "vert foncé pailleté": "#1b5e2e",
+    "vert pailleté": "#2e8b57",
+    "argenté (reflets métal)": "#c8cfd6",
+    "argenté": "#c8cfd6",
+    "argent": "#c8cfd6",
+    "or": "#eab308",
+    "doré": "#eab308",
+    "cuivre": "#b87333",
+    "bois (imitation bois chêne moyen)": "#a0785a",
     "bois (imitation chêne)": "#a0785a",
     "bois": "#a0785a",
+    "imitation roche (beige / marron)": "#8c8c82",
     "imitation roche": "#8c8c82",
     "roche": "#8c8c82",
-    "marbre": "linear-gradient(135deg, #f8fafc 0%, #cbd5e1 55%, #f8fafc 100%)",
+    "marbre (gris moucheté)": "#e2e8f0",
+    "gris marbre": "#d1d5db",
+    "marbre": "#e5e7eb",
     "phosphorescent": "#d9ffd9",
-    "transparent": "linear-gradient(135deg, #f8fafc 25%, #e2e8f0 50%, #f8fafc 75%)",
+    "transparent": "#f1f5f9",
+    "blanc cassé": "#f5f0e6",
+    "blanc os": "#eee8dc",
+    "blanc (écriture noire)": "#ffffff",
     "blanc": "#ffffff",
+    "noir (écriture blanche)": "#121214",
     "noir": "#121214",
+    "gris clair": "#cbd5e1",
+    "gris foncé": "#4b5563",
     "gris": "#7f8c8d",
     "beige (cacahuète)": "#c8a87a",
     "beige": "#c8a87a",
+    "jaune soleil (chaud)": "#f59e0b",
     "jaune soleil": "#f59e0b",
-    "jaune": "#facc15",
-    "orange pêche": "#ffb085",
-    "orange translucide": "rgba(249, 115, 22, 0.45)",
-    "orange": "#ff4f00",
-    "rose poudré": "#ffb7c5",
+    "jaune": "#ffd23f",
+    "orange pêche": "#ffa07a",
+    "orange translucide": "#ff8c42",
+    "orange punch": "#ff4500",
+    "orange / rouge brillant": "#ff3b00",
+    "orange": "#ff5500",
+    "rose poudré": "#f4a7b9",
     "rose pâle": "#ffd1dc",
+    "rose clair": "#fbcfe8",
+    "rose fluo": "#ff2e93",
+    "rose brique": "#c96a6a",
     "rose": "#ff66cc",
     "rouge brique": "#9b2335",
-    "rouge": "#ff2a2a",
+    "rouge brillant": "#e52521",
+    "rouge": "#e52521",
     "vert fluo / pomme": "#66ff33",
     "vert fluo": "#66ff33",
     "vert foncé": "#134e1e",
     "vert pâle": "#86efac",
+    "vert clair": "#86efac",
+    "vert menthe": "#6ee7b7",
     "vert": "#2ebd59",
-    "violet": "#a32eff",
+    "violet": "#8b5cf6",
     "bleu canard": "#008080",
     "bleu marine": "#0d1b2a",
     "bleu turquoise": "#06b6d4",
     "bleu clair": "#58a6ff",
     "bleu": "#005cff",
+    "marron (clair)": "#a0785a",
     "marron clair": "#a0785a",
     "marron moyen": "#7d4f35",
-    "marron foncé": "#5c3d2e",
+    "marron (foncé)": "#4e3224",
+    "marron foncé": "#4e3224",
+    "marron": "#7d4f35",
   };
 
-  for (const key of Object.keys(colorMap)) {
-    if (normalized === key || raw === key || normalized.includes(key) || raw.includes(key)) {
+  // 1. Correspondance exacte prioritaire (évite qu'"or" ne capture "orange" ou "phosphorescent")
+  if (colorMap[raw]) return colorMap[raw];
+  if (colorMap[normalized]) return colorMap[normalized];
+
+  // 2. Repli uniquement par mot entier (frontières de mot) pour les variantes composées
+  const sortedKeys = Object.keys(colorMap).sort((a, b) => b.length - a.length);
+  for (const key of sortedKeys) {
+    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const wordRe = new RegExp(`(^|[\\s\\-/(])${escaped}($|[\\s\\-/),])`, "i");
+    if (wordRe.test(normalized) || wordRe.test(raw)) {
       return colorMap[key];
     }
   }
-  return "#ff4f00";
+  return "#ff5500";
 }
 
 function classifyColorGroup(colorName: string): Exclude<ColorGroup, "all"> {

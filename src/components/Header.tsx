@@ -18,7 +18,8 @@ import { Sparkles, Search, X, Loader2, ArrowRight } from "lucide-react";
 interface HeaderProps {
   className?: string;
   isDark?: boolean;
-  variant?: "default" | "home";
+  variant?: "default" | "home" | "home-light";
+  isOnOrange?: boolean;
 }
 
 const POPULAR_SEARCH_TAGS = [
@@ -42,6 +43,7 @@ export default function Header({
   className = "relative h-24 flex items-center justify-between z-50 px-6 max-w-[1200px] mx-auto w-full",
   isDark = false,
   variant = "default",
+  isOnOrange = false,
 }: HeaderProps) {
   const { locale, setLocale, t } = useTranslation();
   const [theme, setTheme] = useState<"dark" | "light">("light");
@@ -59,15 +61,26 @@ export default function Header({
   }, [cartCount]);
 
   const [isSticky, setIsSticky] = useState<boolean>(false);
+  const [isPastHero, setIsPastHero] = useState<boolean>(false);
 
   // Track sticky state on scroll with subtle threshold
   useEffect(() => {
     const handleScroll = () => {
       setIsSticky(window.scrollY > 20);
+      if (variant === "home-light") {
+        const heroEl = document.getElementById("hero-couleurs");
+        if (heroEl) {
+          const rect = heroEl.getBoundingClientRect();
+          setIsPastHero(rect.bottom <= 80);
+        } else {
+          setIsPastHero(window.scrollY > window.innerHeight * 0.9);
+        }
+      }
     };
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [variant]);
 
   const [mounted, setMounted] = useState<boolean>(false);
 
@@ -198,19 +211,26 @@ export default function Header({
   };
 
   const isHomeExpanded = variant === "home" && !isSticky;
+  const isHomeLight = variant === "home-light";
 
   return (
     <>
       <header
-        data-header-theme={isHomeExpanded ? "dark" : isDark ? "dark" : "light"}
-        className={`${isHomeExpanded ? "absolute top-0 left-0 right-0" : "fixed top-0 left-0 right-0"} z-[99999] w-full transition-all duration-300 ${
-          isHomeExpanded
-            ? "header-dark bg-transparent border-transparent shadow-none"
-            : isDark
-              ? `header-dark ${isSticky ? "header-sticky bg-black/85 backdrop-blur-2xl border-b border-white/20 shadow-[0_4px_30px_rgba(0,0,0,0.6)]" : "bg-transparent border-transparent shadow-none"}`
-              : isSticky
-                ? "header-light header-sticky bg-white/90 backdrop-blur-2xl border-b border-zinc-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.03)]"
-                : "header-light bg-white/75 backdrop-blur-md border-b border-zinc-200/60"
+        data-header-theme={
+          isHomeLight ? "home-light" : isHomeExpanded ? "dark" : isDark ? "dark" : "light"
+        }
+        className={`${isHomeExpanded ? "absolute top-0 left-0 right-0" : "fixed top-0 left-0 right-0"} z-[99999] w-full transition-colors duration-300 ${
+          isHomeLight
+            ? isPastHero
+              ? "bg-[#FFF8EC] border-b border-[#0D0D0D] shadow-none"
+              : "bg-transparent border-transparent shadow-none"
+            : isHomeExpanded
+              ? "header-dark bg-transparent border-transparent shadow-none"
+              : isDark
+                ? `header-dark ${isSticky ? "header-sticky bg-black/85 backdrop-blur-2xl border-b border-white/20 shadow-[0_4px_30px_rgba(0,0,0,0.6)]" : "bg-transparent border-transparent shadow-none"}`
+                : isSticky
+                  ? "header-light header-sticky bg-white/90 backdrop-blur-2xl border-b border-zinc-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.03)]"
+                  : "header-light bg-white/75 backdrop-blur-md border-b border-zinc-200/60"
         }`}
         style={
           isDark && !isHomeExpanded
@@ -318,7 +338,10 @@ export default function Header({
 
           {/* ZONE CENTRALE : Navigation principale (réellement centrée visuellement) */}
           <div className="flex items-center justify-center px-1 lg:px-3">
-            <MotionNavigationMenu isDark={isDark} />
+            <MotionNavigationMenu
+              isDark={isDark}
+              isOnOrange={isHomeLight && !isPastHero && isOnOrange}
+            />
           </div>
 
           {/* ZONE DROITE : Actions utilisateur (Recherche · Panier) */}
@@ -327,12 +350,14 @@ export default function Header({
             {/* Action neutre : Recherche iconique */}
             <button
               onClick={() => setIsSearchOpen((prev) => !prev)}
-              className={`w-9.5 h-9.5 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-2xs shrink-0 header-search-btn ${
+              className={`w-9.5 h-9.5 rounded-full flex items-center justify-center transition-all cursor-pointer shrink-0 header-search-btn ${
                 isSearchOpen
                   ? "bg-zinc-900 text-white border border-zinc-900 scale-105 search-active"
-                  : isDark
-                    ? "bg-white/10 hover:bg-white/20 text-white border border-white/20 no-invert"
-                    : "bg-zinc-100 hover:bg-zinc-200 text-zinc-700 hover:text-zinc-950 border border-zinc-200/70"
+                  : isHomeLight
+                    ? "bg-transparent hover:bg-[#0D0D0D]/10 text-[#0D0D0D] border-2 border-[#0D0D0D]"
+                    : isDark
+                      ? "bg-white/10 hover:bg-white/20 text-white border border-white/20 no-invert shadow-2xs"
+                      : "bg-zinc-100 hover:bg-zinc-200 text-zinc-700 hover:text-zinc-950 border border-zinc-200/70 shadow-2xs"
               }`}
               title={isSearchOpen ? "Fermer la recherche (ESC)" : "Rechercher (Cmd+K)"}
               aria-label={isSearchOpen ? "Fermer la recherche" : "Rechercher"}
@@ -341,7 +366,7 @@ export default function Header({
                 <X className="w-4 h-4 text-white" />
               ) : (
                 <svg
-                  className={`w-4 h-4 ${isDark ? "text-white" : "text-black"}`}
+                  className={`w-4 h-4 ${isDark && !isHomeLight ? "text-white" : "text-[#0D0D0D]"}`}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -351,16 +376,24 @@ export default function Header({
               )}
             </button>
 
-            {/* Action forte : Panier orange Spoolio */}
+            {/* Action forte : Panier Spoolio */}
             <button
               onClick={() => setIsCartOpen(true)}
-              className={`relative w-9.5 h-9.5 lg:w-10 lg:h-10 flex items-center justify-center bg-[#ff4f00] hover:bg-[#e04500] text-white rounded-full transition-all shadow-md shadow-[#ff4f00]/25 cursor-pointer shrink-0 ${
-                isBouncing ? "animate-bouncy-cart" : ""
-              }`}
+              className={`relative w-9.5 h-9.5 lg:w-10 lg:h-10 flex items-center justify-center rounded-full transition-all cursor-pointer shrink-0 ${
+                isHomeLight
+                  ? "no-invert bg-[#0D0D0D] hover:bg-[#0D0D0D]/85 text-[#FFF8EC]"
+                  : "bg-[#ff4f00] hover:bg-[#e04500] text-white shadow-md shadow-[#ff4f00]/25"
+              } ${isBouncing ? "animate-bouncy-cart" : ""}`}
               title="Ouvrir le panier"
               aria-label="Ouvrir le panier"
             >
-              <svg className="w-4 h-4 md:w-4.5 md:h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg
+                className="w-4 h-4 md:w-4.5 md:h-4.5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                style={isHomeLight ? { color: "#FFF8EC" } : undefined}
+              >
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
               {cartCount > 0 && (
@@ -426,12 +459,14 @@ export default function Header({
           <div className="flex items-center gap-2 z-30">
             <button
               onClick={() => setIsSearchOpen((prev) => !prev)}
-              className={`w-9.5 h-9.5 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-sm header-search-btn ${
+              className={`w-9.5 h-9.5 rounded-full flex items-center justify-center transition-all cursor-pointer header-search-btn ${
                 isSearchOpen
                   ? "bg-zinc-900 text-white border border-zinc-900 scale-105 search-active"
-                  : isDark || isHomeExpanded
-                    ? "bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md no-invert"
-                    : "bg-zinc-100 hover:bg-zinc-200 text-black border border-zinc-200/80"
+                  : isHomeLight
+                    ? "bg-transparent hover:bg-[#0D0D0D]/10 text-[#0D0D0D] border-2 border-[#0D0D0D]"
+                    : isDark || isHomeExpanded
+                      ? "bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md no-invert shadow-sm"
+                      : "bg-zinc-100 hover:bg-zinc-200 text-black border border-zinc-200/80 shadow-sm"
               }`}
               title={isSearchOpen ? "Fermer la recherche (ESC)" : "Rechercher"}
               aria-label={isSearchOpen ? "Fermer la recherche" : "Rechercher"}
@@ -440,11 +475,11 @@ export default function Header({
                 <X className="w-4 h-4 text-white" />
               ) : (
                 <svg
-                  className={`w-4 h-4 ${isDark || isHomeExpanded ? "text-white" : "text-black"}`}
+                  className={`w-4 h-4 ${(isDark || isHomeExpanded) && !isHomeLight ? "text-white" : "text-[#0D0D0D]"}`}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
-                  style={isDark || isHomeExpanded ? { color: "#ffffff" } : undefined}
+                  style={(isDark || isHomeExpanded) && !isHomeLight ? { color: "#ffffff" } : undefined}
                 >
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
@@ -453,13 +488,21 @@ export default function Header({
 
             <button
               onClick={() => setIsCartOpen(true)}
-              className={`relative w-9.5 h-9.5 flex items-center justify-center bg-[#ff4f00] hover:bg-[#e04500] text-white rounded-full transition-colors shadow-lg shadow-[#ff4f00]/20 cursor-pointer ${
-                isBouncing ? "animate-bouncy-cart" : ""
-              }`}
+              className={`relative w-9.5 h-9.5 flex items-center justify-center rounded-full transition-colors cursor-pointer ${
+                isHomeLight
+                  ? "no-invert bg-[#0D0D0D] hover:bg-[#0D0D0D]/85 text-[#FFF8EC]"
+                  : "bg-[#ff4f00] hover:bg-[#e04500] text-white shadow-lg shadow-[#ff4f00]/20"
+              } ${isBouncing ? "animate-bouncy-cart" : ""}`}
               title="Ouvrir le panier"
               aria-label="Ouvrir le panier"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                style={isHomeLight ? { color: "#FFF8EC" } : undefined}
+              >
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
               {cartCount > 0 && (

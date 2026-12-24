@@ -10,9 +10,14 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 interface FooterProps {
   className?: string;
   isDark?: boolean;
+  variant?: "default" | "home-couleurs";
 }
 
-export default function Footer({ className = "", isDark = false }: FooterProps) {
+export default function Footer({
+  className = "",
+  isDark = false,
+  variant = "default",
+}: FooterProps) {
   const { t } = useTranslation();
   const [nlEmail, setNlEmail] = useState("");
   const [nlLoading, setNlLoading] = useState(false);
@@ -54,17 +59,57 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
     }
   };
 
-  const bgCls = isDark ? "bg-[#0d0617] border-t border-white/10 text-zinc-400" : "bg-zinc-50 border-t border-zinc-200 text-zinc-600";
-  const borderCls = isDark ? "border-white/10" : "border-zinc-200";
-  const titleCls = isDark ? "text-white" : "text-zinc-900";
-  const linkCls = isDark ? "text-zinc-400 hover:text-white" : "text-zinc-600 hover:text-[#ff4f00]";
-  const legalLinkCls = isDark ? "text-zinc-400 hover:text-white" : "text-zinc-500 hover:text-zinc-900";
-  const cardBgCls = isDark ? "bg-white/10 border-white/15" : "bg-white border-zinc-200";
-  const iconCls = isDark ? "text-zinc-300 bg-white/10 border-white/15" : "text-zinc-600 bg-white border-zinc-200";
+  const isHomeCouleurs = variant === "home-couleurs";
+  const useDarkPalette = isDark || isHomeCouleurs;
+
+  const bgCls = isHomeCouleurs
+    ? "no-invert bg-[#0D0D0D] text-[#FFF8EC]"
+    : isDark
+      ? "bg-[#0d0617] border-t border-white/10 text-zinc-400"
+      : "bg-zinc-50 border-t border-zinc-200 text-zinc-600";
+  const borderCls = isHomeCouleurs
+    ? "border-[#FFF8EC]/20"
+    : isDark
+      ? "border-white/10"
+      : "border-zinc-200";
+  const titleCls = isHomeCouleurs
+    ? "text-[#FFF8EC]"
+    : isDark
+      ? "text-white"
+      : "text-zinc-900";
+  const linkCls = isHomeCouleurs
+    ? "text-[#FFF8EC]/80 hover:text-[#FF5500]"
+    : isDark
+      ? "text-zinc-400 hover:text-white"
+      : "text-zinc-600 hover:text-[#ff4f00]";
+  const legalLinkCls = isHomeCouleurs
+    ? "text-[#FFF8EC]/70 hover:text-[#FFF8EC]"
+    : isDark
+      ? "text-zinc-400 hover:text-white"
+      : "text-zinc-500 hover:text-zinc-900";
+  const cardBgCls = isHomeCouleurs
+    ? "bg-[#FFF8EC] border-[#FFF8EC]/20"
+    : isDark
+      ? "bg-white/10 border-white/15"
+      : "bg-white border-zinc-200";
+  const iconCls = isHomeCouleurs
+    ? "text-[#FFF8EC] bg-[#FFF8EC]/10 border-[#FFF8EC]/25"
+    : isDark
+      ? "text-zinc-300 bg-white/10 border-white/15"
+      : "text-zinc-600 bg-white border-zinc-200";
 
   return (
-    <footer className={`w-full pt-12 pb-8 text-xs relative z-10 ${bgCls} ${className} font-sans`}>
-      <div className="max-w-[1200px] mx-auto px-6 space-y-10">
+    <footer
+      data-footer-theme={isHomeCouleurs ? "home-couleurs" : undefined}
+      className={`w-full pt-12 pb-8 text-xs relative z-10 ${bgCls} ${className} font-sans`}
+    >
+      <div
+        className={
+          isHomeCouleurs
+            ? "max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-10"
+            : "max-w-[1200px] mx-auto px-6 space-y-10"
+        }
+      >
         
         {/* Upper Section: Brand Bio, Newsletter (-10%) & Social Networks */}
         <div className={`flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 pb-8 border-b ${borderCls}`}>
@@ -86,7 +131,7 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
                   {t("footer.brand_by")}
                 </span>
               </div>
-              <p className={`text-[11px] ${isDark ? "text-zinc-400" : "text-zinc-500"} leading-relaxed font-medium`}>
+              <p className={`text-[11px] ${isHomeCouleurs ? "text-[#FFF8EC]/75" : useDarkPalette ? "text-zinc-400" : "text-zinc-500"} leading-relaxed font-medium`}>
                 {t("footer.description")}
               </p>
             </div>
@@ -116,9 +161,11 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
                     placeholder="ton@email.fr"
                     aria-label="Adresse email newsletter"
                     className={`flex-1 h-9 px-3 rounded-xl border text-xs focus:outline-none focus:border-[#ff4f00] transition-colors ${
-                      isDark
-                        ? "bg-white/10 border-white/15 text-white placeholder:text-zinc-400"
-                        : "bg-white border-zinc-200 text-zinc-900 placeholder:text-zinc-400"
+                      isHomeCouleurs
+                        ? "bg-[#FFF8EC]/10 border-[#FFF8EC]/25 text-[#FFF8EC] placeholder:text-[#FFF8EC]/50"
+                        : isDark
+                          ? "bg-white/10 border-white/15 text-white placeholder:text-zinc-400"
+                          : "bg-white border-zinc-200 text-zinc-900 placeholder:text-zinc-400"
                     }`}
                   />
                   <button
@@ -270,7 +317,7 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
         </div>
 
         {/* Bottom Bar: Copyright, Legal Links & Location Badge */}
-        <div className={`flex flex-col sm:flex-row flex-wrap items-center justify-between gap-3 text-[11px] ${isDark ? "text-zinc-400" : "text-zinc-500"} font-medium`}>
+        <div className={`flex flex-col sm:flex-row flex-wrap items-center justify-between gap-3 text-[11px] ${isHomeCouleurs ? "text-[#FFF8EC]/75" : isDark ? "text-zinc-400" : "text-zinc-500"} font-medium`}>
           <div>
             &copy; {new Date().getFullYear()} Spoolio. {t("footer.rights")}
           </div>
@@ -287,8 +334,11 @@ export default function Footer({ className = "", isDark = false }: FooterProps) 
             <Link href="/retours" className={`${legalLinkCls} transition-colors`}>
               Retours
             </Link>
+            <Link href="/pas-devant-mamie" className={`${legalLinkCls} transition-colors`}>
+              Pas devant Mamie (18+)
+            </Link>
           </nav>
-          <div className={`flex items-center gap-2 ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
+          <div className={`flex items-center gap-2 ${isHomeCouleurs ? "text-[#FFF8EC]/75" : isDark ? "text-zinc-400" : "text-zinc-600"}`}>
             <span>🇫🇷 Fabrication d&apos;art et créations à Comines (59)</span>
           </div>
         </div>

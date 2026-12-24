@@ -1,5 +1,12 @@
 import ProductDetailClient from "./ProductDetailClient";
+import ProductCouleursClient from "./ProductCouleursClient";
 import { notFound, redirect } from "next/navigation";
+
+/**
+ * Interrupteur pour basculer entre la nouvelle fiche produit (true)
+ * et l'ancienne fiche produit (false) sans rien supprimer.
+ */
+const NEW_PRODUCT = true;
 import { isPreprodEnv } from "@/lib/env";
 import { getProductBySlug, getRelatedProducts } from "@/lib/serverProducts";
 import { getPackBySlug, getPacksForProduct } from "@/lib/serverPacks";
@@ -259,16 +266,29 @@ export async function renderProductDetailPage(slug: string, allowDraftPreview = 
     <>
       <JsonLdScript data={productLd} id={`product-jsonld-${slug}`} />
       <JsonLdScript data={breadcrumbLd} id={`breadcrumb-jsonld-${slug}`} />
-      <ProductDetailClient
-        slug={slug}
-        isDraftPreview={isDraftPreview}
-        initialProduct={product}
-        initialRelatedProducts={relatedProducts}
-        initialReviews={initialReviews}
-        breadcrumbItems={breadcrumbItems}
-        initialUnavailableColors={initialUnavailableColors}
-        initialProductPacks={initialProductPacks}
-      />
+      {NEW_PRODUCT ? (
+        <ProductCouleursClient
+          slug={slug}
+          isDraftPreview={isDraftPreview}
+          initialProduct={product}
+          initialRelatedProducts={relatedProducts}
+          initialReviews={initialReviews}
+          breadcrumbItems={breadcrumbItems}
+          initialUnavailableColors={initialUnavailableColors}
+          initialProductPacks={initialProductPacks}
+        />
+      ) : (
+        <ProductDetailClient
+          slug={slug}
+          isDraftPreview={isDraftPreview}
+          initialProduct={product}
+          initialRelatedProducts={relatedProducts}
+          initialReviews={initialReviews}
+          breadcrumbItems={breadcrumbItems}
+          initialUnavailableColors={initialUnavailableColors}
+          initialProductPacks={initialProductPacks}
+        />
+      )}
     </>
   );
 }
