@@ -6,6 +6,7 @@ import Image from "next/image";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProductCard, { Product } from "@/components/ProductCard";
+import { MANUFACTURING_LEAD_TIME_LABEL } from "@/lib/deliveryEstimate";
 import DropCountdown from "@/components/drops/DropCountdown";
 import DropAlertForm from "@/components/drops/DropAlertForm";
 import { Drop, isTeaserDrop } from "@/lib/drops";
@@ -471,7 +472,7 @@ export default function NouveautesClient({ drops, products }: NouveautesClientPr
               <div>
                 <h4 className="text-xs sm:text-sm font-bold text-[#121212]">Expédition Soignée</h4>
                 <p className="text-[11px] sm:text-xs text-neutral-600 mt-0.5 leading-snug">
-                  Envoi sous 24/48h en point relais ou à domicile avec suivi en direct.
+                  {MANUFACTURING_LEAD_TIME_LABEL}, en point relais ou à domicile avec suivi en direct.
                 </p>
               </div>
             </div>

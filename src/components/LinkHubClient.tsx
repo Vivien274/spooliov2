@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { MANUFACTURING_LEAD_TIME_LABEL } from "@/lib/deliveryEstimate";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
@@ -412,7 +413,7 @@ export default function LinkHubClient({
               <div className="flex items-center justify-between gap-3">
                 <div className="space-y-1.5 min-w-0 flex-1">
                   <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-wider bg-[#0D0D0D] text-white px-2 py-0.5 rounded-md">
-                    Expédition 24/48h
+                    {MANUFACTURING_LEAD_TIME_LABEL}
                   </span>
                   <h2 className="text-2xl sm:text-3xl font-black tracking-tight leading-none text-white">
                     La boutique

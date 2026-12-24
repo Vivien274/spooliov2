@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import Footer from "@/components/Footer";
+import { MANUFACTURING_LEAD_TIME_LABEL } from "@/lib/deliveryEstimate";
 
 import { DEFAULT_SHIPPING_CONFIG, ShippingConfig } from "@/types/shipping";
 
@@ -38,7 +39,10 @@ export default function UpsellPage() {
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [addingIds, setAddingIds] = useState<Record<number, boolean>>({});
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [adultAgeCertified, setAdultAgeCertified] = useState<boolean>(false);
   const [shippingConfig, setShippingConfig] = useState<ShippingConfig>(DEFAULT_SHIPPING_CONFIG);
+
+  const hasAdultItems = cartItems.some((item) => Boolean(item.isAdult));
 
   // 1. Fetch shipping configuration and products from API
   useEffect(() => {
@@ -162,6 +166,12 @@ export default function UpsellPage() {
       } catch (e) {}
     }
 
+    if (hasAdultItems && !adultAgeCertified) {
+      setCheckoutError("Veuillez cocher la case « Je certifie avoir 18 ans ou plus » pour continuer.");
+      setCheckoutLoading(false);
+      return;
+    }
+
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
@@ -172,6 +182,7 @@ export default function UpsellPage() {
           selectedRelay,
           pickupSlot,
           promoCode: activePromoCode,
+          adultAgeCertified: hasAdultItems ? adultAgeCertified : undefined,
         }),
       });
 
@@ -375,6 +386,33 @@ export default function UpsellPage() {
             </div>
           </div>
 
+          {hasAdultItems && (
+            <div className="rounded-xl border-2 border-[#0D0D0D] bg-[#FAF9F6] p-3.5 text-left">
+              <label
+                htmlFor="adult-age-cert"
+                className="flex items-start gap-3 cursor-pointer select-none"
+              >
+                <input
+                  id="adult-age-cert"
+                  type="checkbox"
+                  checked={adultAgeCertified}
+                  onChange={(e) => {
+                    setAdultAgeCertified(e.target.checked);
+                    if (e.target.checked) setCheckoutError(null);
+                  }}
+                  required
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-[#FF5500] cursor-pointer rounded border-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5500]"
+                />
+                <span className="text-xs font-bold text-[#0D0D0D] leading-snug">
+                  Je certifie avoir 18 ans ou plus
+                  <span className="block text-[11px] font-medium text-[#0D0D0D]/65 mt-0.5">
+                    Obligatoire car votre panier contient au moins un article réservé aux adultes.
+                  </span>
+                </span>
+              </label>
+            </div>
+          )}
+
           {checkoutError && (
             <div className="text-[10px] text-red-500 bg-red-500/10 border border-red-500/20 px-3 py-2 rounded-lg text-left">
               {checkoutError}
@@ -384,7 +422,7 @@ export default function UpsellPage() {
           <div className="flex flex-col gap-3">
             <button
               onClick={handleFinalCheckout}
-              disabled={checkoutLoading}
+              disabled={checkoutLoading || (hasAdultItems && !adultAgeCertified)}
               className="w-full h-12 flex items-center justify-center gap-2 text-xs font-black uppercase tracking-wider text-white bg-[#ff4f00] hover:bg-[#e04500] disabled:bg-[#ff4f00]/50 rounded-xl transition-all shadow-xl shadow-[#ff4f00]/25 hover:scale-[1.01] active:scale-[0.99] cursor-pointer disabled:cursor-not-allowed"
             >
               {checkoutLoading ? (
@@ -402,15 +440,15 @@ export default function UpsellPage() {
 
             <button
               onClick={handleFinalCheckout}
-              disabled={checkoutLoading}
-              className="text-[10px] text-zinc-500 hover:text-zinc-900 dark:text-gray-500 dark:hover:text-white font-bold tracking-wide transition-colors cursor-pointer font-sans"
+              disabled={checkoutLoading || (hasAdultItems && !adultAgeCertified)}
+              className="text-[10px] text-zinc-500 hover:text-zinc-900 dark:text-gray-500 dark:hover:text-white font-bold tracking-wide transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed font-sans"
             >
               Non merci, procéder directement au paiement
             </button>
           </div>
 
           <span className="text-[9px] text-zinc-500 dark:text-gray-600 leading-normal block font-sans">
-            Paiement chiffré et sécurisé par Stripe. Expédié sous 48h.
+            Paiement chiffré et sécurisé par Stripe. {MANUFACTURING_LEAD_TIME_LABEL}.
           </span>
         </div>
       </main>

@@ -8,6 +8,7 @@ import { useCart } from "@/context/CartContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import EnjeuBanner from "@/components/EnjeuBanner";
+import { MANUFACTURING_LEAD_TIME_LABEL } from "@/lib/deliveryEstimate";
 
 function SuccessPageContent() {
   const { clearCart } = useCart();
@@ -130,7 +131,7 @@ function SuccessPageContent() {
           <div className="flex items-center justify-between text-xs">
             <span className="text-gray-500 font-bold uppercase tracking-wider font-sans">Délai de fabrication</span>
             <span className="text-gray-300 font-semibold font-sans">
-              24h à 48h (Comines, France)
+              {MANUFACTURING_LEAD_TIME_LABEL} (Comines, France)
             </span>
           </div>
         </div>

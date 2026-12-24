@@ -7,6 +7,10 @@ import { Product } from "@/components/ProductCard";
 import { Pack } from "@/types/packs";
 import { resolveVariationsPack, ResolvedVariationsPack } from "@/lib/variationsPack";
 import { resolveWaterproofOption } from "@/lib/waterproofOption";
+import {
+  getDeliveryDateRange,
+  MANUFACTURING_LEAD_TIME_LABEL,
+} from "@/lib/deliveryEstimate";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import EnjeuBanner from "@/components/EnjeuBanner";
@@ -486,7 +490,9 @@ export default function ProductDetailClient({
       }
     }
     if (product) {
-      fetchRelated();
+      if (!product.isAdult) {
+        fetchRelated();
+      }
       fetchReviews(product.id);
       setActiveImageIndex(0);
     }
@@ -745,23 +751,6 @@ export default function ProductDetailClient({
   const printMins = printTimeMin % 60;
   const printTimeString = printHours > 0 ? `${printHours}h${printMins > 0 ? printMins : ""}` : `${printMins} min`;
 
-  const getDeliveryDateRange = () => {
-    const today = new Date();
-    
-    // Delivery window: 3 to 5 business days
-    const minDelivery = new Date(today);
-    minDelivery.setDate(today.getDate() + 3);
-    
-    const maxDelivery = new Date(today);
-    maxDelivery.setDate(today.getDate() + 6);
-    
-    const formatOptions: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
-    const minStr = minDelivery.toLocaleDateString("fr-FR", formatOptions);
-    const maxStr = maxDelivery.toLocaleDateString("fr-FR", formatOptions);
-    
-    return { minStr, maxStr };
-  };
-
   // Check if video is present in product gallery
   const videoMediaIndex = product?.images?.findIndex(img => isVideoMedia(img.src)) ?? -1;
   const hasVideoMedia = videoMediaIndex !== -1;
@@ -895,6 +884,7 @@ export default function ProductDetailClient({
       price: currentPrice.toString(),
       selectedOptions: finalSelectedOptions,
       image: product.images?.[0]?.src || "/images/hero_background.jpg",
+      isAdult: Boolean(product.isAdult),
       isPack: Boolean(isPack),
       packId: pack?.id || (isPack ? product.slug : undefined),
       packComponents: isPack && pack?.items ? pack.items.map((it: any) => ({
@@ -1222,7 +1212,7 @@ export default function ProductDetailClient({
                     sizes={isHero ? "(max-width: 1024px) 100vw, 85vw" : "(max-width: 1024px) 100vw, 50vw"}
                     className="object-cover no-invert"
                     priority
-                    unoptimized={activeSrc?.startsWith("data:")}
+                    unoptimized={Boolean(product?.isAdult) || activeSrc?.startsWith("data:")}
                   />
                 </div>
               );
@@ -1412,7 +1402,7 @@ export default function ProductDetailClient({
                       fill
                       sizes="100px"
                       className="object-cover no-invert"
-                      unoptimized={img.src?.startsWith("data:")}
+                      unoptimized={Boolean(product?.isAdult) || img.src?.startsWith("data:")}
                     />
                   )}
                 </button>
@@ -2594,9 +2584,8 @@ export default function ProductDetailClient({
         <div className="flex items-center gap-2 p-2.5 rounded-xl bg-orange-50/80 border border-orange-200/80 text-xs text-zinc-900">
           <Truck className="w-4 h-4 text-[#ff4f00] shrink-0" strokeWidth={2.2} />
           <div className="flex flex-wrap items-center gap-x-1.5 leading-tight">
-            <span className="font-bold">Livraison estimée :</span>
-            <span className="text-[#ff4f00] font-black">{getDeliveryDateRange().minStr} au {getDeliveryDateRange().maxStr}</span>
-            <span className="text-[10px] text-zinc-500">(24/48h)</span>
+            <span className="font-bold">Fabriqué puis livré entre le</span>
+            <span className="text-[#ff4f00] font-black">{getDeliveryDateRange().minStr} et le {getDeliveryDateRange().maxStr}</span>
           </div>
         </div>
 
@@ -2631,7 +2620,7 @@ export default function ProductDetailClient({
             </div>
             <div>
               <p className="text-[#0D0D0D] font-bold text-sm">
-                Livraison estimée : <span className="text-[#FF5500] font-extrabold">{getDeliveryDateRange().minStr}</span> au <span className="text-[#FF5500] font-extrabold">{getDeliveryDateRange().maxStr}</span>
+                Fabriqué puis livré entre le <span className="text-[#FF5500] font-extrabold">{getDeliveryDateRange().minStr}</span> et le <span className="text-[#FF5500] font-extrabold">{getDeliveryDateRange().maxStr}</span>
               </p>
               <p className="text-xs text-zinc-500 mt-1 font-normal leading-relaxed">
                 Expédié depuis notre atelier de Comines dans un emballage kraft protecteur.
@@ -2765,6 +2754,7 @@ export default function ProductDetailClient({
                   fill
                   priority
                   sizes="100vw"
+                  unoptimized={Boolean(product?.isAdult) || activeMedia.src?.startsWith("data:")}
                   className="object-cover object-center group-hover/hero:scale-[1.015] transition-transform duration-700 ease-out"
                 />
               </div>
@@ -2887,7 +2877,7 @@ export default function ProductDetailClient({
                   <span className="text-white/30">·</span>
                   <span className="inline-flex items-center gap-1.5">
                     <Truck className="w-3.5 h-3.5 text-white/80" />
-                    Expédié sous 24/48h
+                    {MANUFACTURING_LEAD_TIME_LABEL}
                   </span>
                 </div>
 
@@ -3020,10 +3010,10 @@ export default function ProductDetailClient({
                     <Truck className="w-4 h-4 text-[#FF5500] shrink-0 mt-0.5" strokeWidth={2} />
                     <div className="leading-snug">
                       <p className="font-bold text-zinc-950">
-                        Livraison estimée : {getDeliveryDateRange().minStr} – {getDeliveryDateRange().maxStr}
+                        Fabriqué puis livré entre le {getDeliveryDateRange().minStr} et le {getDeliveryDateRange().maxStr}
                       </p>
                       <p className="text-xs text-zinc-500 mt-0.5">
-                        Expédié sous 24 à 48h ouvrées avec suivi, en emballage kraft protecteur.
+                        {MANUFACTURING_LEAD_TIME_LABEL}, puis expédié avec suivi en emballage kraft protecteur.
                       </p>
                     </div>
                   </li>
@@ -3948,7 +3938,7 @@ export default function ProductDetailClient({
                       fill
                       sizes="100vw"
                       className="w-full h-full object-contain no-invert"
-                      unoptimized={lightboxSrc?.startsWith("data:")}
+                      unoptimized={Boolean(product?.isAdult) || lightboxSrc?.startsWith("data:")}
                       priority
                     />
                   </div>
@@ -4003,7 +3993,7 @@ export default function ProductDetailClient({
                           : "border-white/20 opacity-50 hover:opacity-100"
                       }`}
                     >
-                      <Image src={img.src} alt={img.alt || product.name} fill sizes="48px" className="object-cover no-invert" unoptimized={img.src?.startsWith("data:")} />
+                      <Image src={img.src} alt={img.alt || product.name} fill sizes="48px" className="object-cover no-invert" unoptimized={Boolean(product?.isAdult) || img.src?.startsWith("data:")} />
                     </button>
                   ))}
                 </div>
@@ -4042,7 +4032,7 @@ export default function ProductDetailClient({
                   fill
                   className="object-cover"
                   sizes="44px"
-                  unoptimized={product.images[0]?.src?.startsWith("data:")}
+                  unoptimized={Boolean(product?.isAdult) || product.images[0]?.src?.startsWith("data:")}
                 />
               </div>
               <div className="flex flex-col min-w-0">

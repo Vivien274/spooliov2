@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useMemo } from "react";
 import Image from "next/image";
+import { MANUFACTURING_LEAD_TIME_LABEL } from "@/lib/deliveryEstimate";
 import Link from "next/link";
 import {
   Package,
@@ -575,7 +576,7 @@ export default function HandmadeProductView({
               <div className="pt-5 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px] text-zinc-400 font-medium">
                 <div className="flex items-center gap-2">
                   <Package color="#a1a1aa" style={{ color: "#a1a1aa", stroke: "#a1a1aa" }} className="w-4 h-4 shrink-0" />
-                  <span>Expédition protégée sous 48h</span>
+                  <span>{MANUFACTURING_LEAD_TIME_LABEL}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <ShieldCheck color="#a1a1aa" style={{ color: "#a1a1aa", stroke: "#a1a1aa" }} className="w-4 h-4 shrink-0" />

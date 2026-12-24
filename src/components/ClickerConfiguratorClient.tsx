@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { MANUFACTURING_LEAD_TIME_LABEL } from "@/lib/deliveryEstimate";
 import { useCart } from "@/context/CartContext";
 import AnimateDigits from "@/components/ui/AnimateDigits";
 import ModernBentoGallery, { GalleryItem } from "@/components/ui/ModernBentoGallery";
@@ -1393,7 +1394,7 @@ export default function ClickerConfiguratorClient({ className = "" }: { classNam
               </div>
 
               <div className="text-right font-mono text-[11px] text-[#666663]">
-                <span>EXPÉDITION RAPIDE 48H</span>
+                <span>{MANUFACTURING_LEAD_TIME_LABEL}</span>
               </div>
             </div>
 

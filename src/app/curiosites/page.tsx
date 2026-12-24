@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { MANUFACTURING_LEAD_TIME_LABEL } from "@/lib/deliveryEstimate";
 import {
   heroData,
   activeDrop,
@@ -477,7 +478,7 @@ export default function CuriositesPage() {
 
               <div className="flex items-center gap-2 text-[11px] font-mono text-neutral-600">
                 <ShieldCheck className="w-4 h-4 text-[#2F3CD9]" />
-                <span>Conditionné sous pochette kraft scellée • Expédition sous 48h</span>
+                <span>Conditionné sous pochette kraft scellée • {MANUFACTURING_LEAD_TIME_LABEL}</span>
               </div>
             </div>
           </div>

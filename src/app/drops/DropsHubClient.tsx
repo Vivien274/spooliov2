@@ -6,6 +6,7 @@ import Image from "next/image";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import DropCountdown from "@/components/drops/DropCountdown";
+import { MANUFACTURING_LEAD_TIME_LABEL } from "@/lib/deliveryEstimate";
 import DropAlertForm from "@/components/drops/DropAlertForm";
 import { Drop, getDropTitleScale, isTeaserDrop } from "@/lib/drops";
 import { Sparkles, Calendar, PackageCheck, Flame, ArrowRight, Clock, ShieldCheck, Box, Lock } from "lucide-react";
@@ -25,6 +26,14 @@ export default function DropsHubClient({ drops }: DropsHubClientProps) {
     drops.find((d) => d.status === "upcoming") ||
     drops.find((d) => isTeaserDrop(d)) ||
     drops[0];
+
+  // Un drop est considéré "prêt en stock" uniquement si le drop actif (live) contient des produits
+  // et que chaque produit dispose d'un stock physique positif (stock > 0, pas -1 "à la demande").
+  const featuredProducts = featuredDrop?.products || [];
+  const isFeaturedDropReadyInStock =
+    featuredDrop?.status === "live" &&
+    featuredProducts.length > 0 &&
+    featuredProducts.every((p) => typeof p.stock === "number" && p.stock > 0);
 
   // Other drops (excluding the top featured one)
   const otherDrops = drops.filter((d) => d.id !== featuredDrop?.id);
@@ -584,10 +593,12 @@ export default function DropsHubClient({ drops }: DropsHubClientProps) {
           <div className="p-4 rounded-2xl bg-white border border-zinc-200/90 shadow-2xs flex flex-col items-center gap-2">
             <span className="text-2xl">⚡</span>
             <span className="text-xs font-bold text-zinc-950 uppercase tracking-wide">
-              Expédition Express
+              {isFeaturedDropReadyInStock ? "Expédition Express" : "Fabrication Atelier"}
             </span>
             <span className="text-[11px] text-zinc-500">
-              Les créations du drop sont prêtes en stock et expédiées sous 24-48h.
+              {isFeaturedDropReadyInStock
+                ? "Les créations du drop sont prêtes en stock et expédiées sous 24-48h."
+                : `${MANUFACTURING_LEAD_TIME_LABEL}.`}
             </span>
           </div>
         </div>

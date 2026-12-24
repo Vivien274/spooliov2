@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Pack } from "@/types/packs";
 import { Product } from "@/components/ProductCard";
 import ProductCard from "@/components/ProductCard";
+import { MANUFACTURING_LEAD_TIME_LABEL } from "@/lib/deliveryEstimate";
 import { useCart } from "@/context/CartContext";
 import { event as trackEvent } from "@/lib/gtag";
 import {
@@ -257,7 +258,7 @@ export default function NoelClient({
                     </div>
                     <div>
                       <p className="text-sm font-black uppercase tracking-wide font-[family-name:var(--font-antonio)] text-white">
-                        Expédition 24–48h
+                        {MANUFACTURING_LEAD_TIME_LABEL}
                       </p>
                       <p className="text-xs text-white/75 font-sans">
                         Imprimé, vérifié et préparé à la main dans notre atelier à Comines.
@@ -726,7 +727,7 @@ export default function NoelClient({
               <Clock className="w-5 h-5" />
             </div>
             <h3 className="font-black text-sm uppercase text-zinc-950 font-[family-name:var(--font-antonio)]">
-              Fabrication 24-48h
+              {MANUFACTURING_LEAD_TIME_LABEL}
             </h3>
             <p className="text-xs text-zinc-600 leading-relaxed font-sans">
               Impression à la demande et assemblage rapide dans notre atelier des Hauts-de-France.

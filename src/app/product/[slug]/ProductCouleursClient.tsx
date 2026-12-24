@@ -11,6 +11,7 @@ import { Pack } from "@/types/packs";
 import { useCart } from "@/context/CartContext";
 import { resolveWaterproofOption } from "@/lib/waterproofOption";
 import { getSwatchCssColor } from "@/components/ColorSwatchSelector";
+import { getDeliveryDateRange } from "@/lib/deliveryEstimate";
 import {
   isVideoMedia,
   isYouTubeUrl,
@@ -157,27 +158,6 @@ function sanitizeMaterialLabel(raw: string): string {
     .replace(/\s+/g, " ")
     .trim();
   return cleaned || "PLA biosourcé";
-}
-
-/**
- * Calcul exact de la livraison estimée repris à l'identique de ProductDetailClient.tsx
- * (J+3 à J+6 calendaires bruts — non modifié).
- */
-function getDeliveryDateRange(): { minStr: string; maxStr: string } {
-  const today = new Date();
-  const minDelivery = new Date(today);
-  minDelivery.setDate(today.getDate() + 3);
-  const maxDelivery = new Date(today);
-  maxDelivery.setDate(today.getDate() + 6);
-
-  const formatOptions: Intl.DateTimeFormatOptions = {
-    day: "numeric",
-    month: "long",
-  };
-  return {
-    minStr: minDelivery.toLocaleDateString("fr-FR", formatOptions),
-    maxStr: maxDelivery.toLocaleDateString("fr-FR", formatOptions),
-  };
 }
 
 export default function ProductCouleursClient({
@@ -1138,7 +1118,7 @@ export default function ProductCouleursClient({
             {/* 3 lignes simples sans cadre : livraison estimée, fait à Comines, points de fidélité */}
             <ul className="pt-2 space-y-2.5 text-sm font-semibold text-[#0D0D0D]">
               <li>
-                Livraison estimée : du <strong>{deliveryRange.minStr}</strong> au{" "}
+                Fabriqué puis livré entre le <strong>{deliveryRange.minStr}</strong> et le{" "}
                 <strong>{deliveryRange.maxStr}</strong>
               </li>
               <li>Fait à Comines, imprimé et vérifié à l&apos;atelier</li>
@@ -1281,8 +1261,8 @@ export default function ProductCouleursClient({
               </summary>
               <div className="pb-7 max-w-3xl space-y-3 text-sm sm:text-base font-medium leading-relaxed text-[#0D0D0D]">
                 <p>
-                  <strong>Livraison estimée :</strong> du {deliveryRange.minStr} au{" "}
-                  {deliveryRange.maxStr}. Expédition suivie en France et en Belgique depuis notre atelier de Comines, ou retrait sur place en Click &amp; Collect.
+                  <strong>Livraison estimée :</strong> fabriqué puis livré entre le{" "}
+                  {deliveryRange.minStr} et le {deliveryRange.maxStr}. Expédition suivie en France et en Belgique depuis notre atelier de Comines, ou retrait sur place en Click &amp; Collect.
                 </p>
                 <p>
                   <strong>Retours :</strong> tu disposes de 14 jours après réception pour retourner un article non personnalisé dans son état d&apos;origine.{" "}

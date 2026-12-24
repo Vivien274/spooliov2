@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { getPageSeoMetadata } from "@/lib/seoPages";
+import { FAQ_DELIVERY_ANSWER } from "@/lib/deliveryEstimate";
 
 export async function generateMetadata(): Promise<Metadata> {
   return getPageSeoMetadata("faq");
@@ -42,7 +43,7 @@ export default function FAQPage() {
         },
         {
           q: "Quels sont les délais de livraison ?",
-          a: "Les délais varient entre 3 et 7 jours ouvrés selon votre localisation. Si vous avez choisi un produit personnalisé, cela peut prendre un peu plus de temps."
+          a: FAQ_DELIVERY_ANSWER
         },
         {
           q: "Livrez-vous à l’international ?",
