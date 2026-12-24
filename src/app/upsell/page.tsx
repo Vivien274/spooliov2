@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowRight, Check } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import Footer from "@/components/Footer";
+import { NbAlert } from "@/components/ui/nb";
 import { MANUFACTURING_LEAD_TIME_LABEL } from "@/lib/deliveryEstimate";
-
 import { DEFAULT_SHIPPING_CONFIG, ShippingConfig } from "@/types/shipping";
 
 interface Product {
@@ -36,15 +37,17 @@ export default function UpsellPage() {
   } = useCart();
   const [catalog, setCatalog] = useState<Product[]>([]);
   const [suggestions, setSuggestions] = useState<Product[]>([]);
+  const [loadingSuggestions, setLoadingSuggestions] = useState(true);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [addingIds, setAddingIds] = useState<Record<number, boolean>>({});
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [adultAgeCertified, setAdultAgeCertified] = useState<boolean>(false);
-  const [shippingConfig, setShippingConfig] = useState<ShippingConfig>(DEFAULT_SHIPPING_CONFIG);
+  const [shippingConfig, setShippingConfig] = useState<ShippingConfig>(
+    DEFAULT_SHIPPING_CONFIG
+  );
 
   const hasAdultItems = cartItems.some((item) => Boolean(item.isAdult));
 
-  // 1. Fetch shipping configuration and products from API
   useEffect(() => {
     const fetchConfig = async () => {
       try {
@@ -66,46 +69,40 @@ export default function UpsellPage() {
         const res = await fetch("/api/products");
         if (res.ok) {
           const data = await res.json();
-          const items = Array.isArray(data) ? data : (data.products || []);
+          const items = Array.isArray(data) ? data : data.products || [];
           setCatalog(items);
         }
       } catch (e) {
         console.error("Failed to load catalog products:", e);
+      } finally {
+        setLoadingSuggestions(false);
       }
     };
     fetchProducts();
   }, []);
 
-  // Filter 3 appropriate suggestions not already in cart, prioritizing those that help reach free shipping (>= missing amount)
   useEffect(() => {
     if (catalog.length === 0) return;
 
     const inCartIds = new Set(cartItems.map((item) => String(item.productId)));
     const missingAmount = shippingConfig.freeShippingThreshold - cartTotal;
-
-    // Filter out products already in cart
     const available = catalog.filter((p) => !inCartIds.has(String(p.id)));
 
     let filtered: Product[] = [];
     if (missingAmount > 0) {
-      // 1. Prioritize products that cost at least the missing amount to reach free shipping
-      const prioritize = available.filter((p) => parseFloat(p.price) >= missingAmount);
-      
-      // Sort those by price ascending so the user sees the cheapest option that gets them to free shipping first
+      const prioritize = available.filter(
+        (p) => parseFloat(p.price) >= missingAmount
+      );
       prioritize.sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
-
       filtered = prioritize.slice(0, 3);
 
-      // 2. If we have less than 3 products, backfill with other available products (cheapest first)
       if (filtered.length < 3) {
         const remaining = available
           .filter((p) => !filtered.some((f) => f.id === p.id))
           .sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
-        
-          filtered = [...filtered, ...remaining].slice(0, 3);
+        filtered = [...filtered, ...remaining].slice(0, 3);
       }
     } else {
-      // If free shipping is already reached, suggest cheapest items to add as little extra cost as possible
       filtered = available
         .sort((a, b) => parseFloat(a.price) - parseFloat(b.price))
         .slice(0, 3);
@@ -114,7 +111,6 @@ export default function UpsellPage() {
     setSuggestions(filtered);
   }, [catalog, cartItems, cartTotal, shippingConfig.freeShippingThreshold]);
 
-  // Redirect to home if cart is empty and not loading checkout
   useEffect(() => {
     if (cartItems.length === 0 && !checkoutLoading) {
       router.push("/");
@@ -123,18 +119,18 @@ export default function UpsellPage() {
 
   const handleAddSuggestion = (p: Product) => {
     setAddingIds((prev) => ({ ...prev, [p.id]: true }));
-    
-    // Add product to cart without opening the drawer
-    addToCart({
-      productId: p.id,
-      name: p.name,
-      slug: p.slug,
-      price: p.sale_price || p.price,
-      selectedOptions: {},
-      image: p.images[0]?.src || "/images/figma_keychains.jpg"
-    }, 1, false);
-
-    // Simulate success animation state
+    addToCart(
+      {
+        productId: p.id,
+        name: p.name,
+        slug: p.slug,
+        price: p.sale_price || p.price,
+        selectedOptions: {},
+        image: p.images[0]?.src || "/images/figma_keychains.jpg",
+      },
+      1,
+      false
+    );
     setTimeout(() => {
       setAddingIds((prev) => ({ ...prev, [p.id]: false }));
     }, 800);
@@ -144,15 +140,15 @@ export default function UpsellPage() {
     setCheckoutLoading(true);
     setCheckoutError(null);
 
-    // Retrieve shipping options saved in localStorage
-    const shippingMethod = localStorage.getItem("spoolio_shipping_method") || "pickup";
+    const shippingMethod =
+      localStorage.getItem("spoolio_shipping_method") || "pickup";
     const selectedRelayStr = localStorage.getItem("spoolio_selected_relay");
     const pickupSlot = localStorage.getItem("spoolio_pickup_slot") || null;
     let selectedRelay = null;
     if (selectedRelayStr) {
       try {
         selectedRelay = JSON.parse(selectedRelayStr);
-      } catch (e) {
+      } catch {
         console.warn("Could not parse saved selected relay");
       }
     }
@@ -163,11 +159,13 @@ export default function UpsellPage() {
       try {
         const parsed = JSON.parse(savedPromoStr);
         activePromoCode = parsed.code || null;
-      } catch (e) {}
+      } catch {}
     }
 
     if (hasAdultItems && !adultAgeCertified) {
-      setCheckoutError("Veuillez cocher la case « Je certifie avoir 18 ans ou plus » pour continuer.");
+      setCheckoutError(
+        "Veuillez cocher la case « Je certifie avoir 18 ans ou plus » pour continuer."
+      );
       setCheckoutLoading(false);
       return;
     }
@@ -188,7 +186,10 @@ export default function UpsellPage() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "Une erreur est survenue lors de l'initialisation de la commande.");
+        throw new Error(
+          data.error ||
+            "Une erreur est survenue lors de l'initialisation de la commande."
+        );
       }
 
       if (data.url) {
@@ -197,263 +198,313 @@ export default function UpsellPage() {
         throw new Error("L'URL de paiement est introuvable.");
       }
     } catch (e: any) {
-      setCheckoutError(e.message || "Erreur de connexion avec la passerelle Stripe.");
+      setCheckoutError(
+        e.message || "Erreur de connexion avec la passerelle Stripe."
+      );
       setCheckoutLoading(false);
     }
   };
 
   if (cartItems.length === 0) {
-    return null; // will redirect to home
+    return null;
   }
 
+  const threshold = shippingConfig.freeShippingThreshold;
+  const isFreeShipping =
+    cartTotal >= threshold || appliedPromo?.discountType === "free_shipping";
+  const missingAmount = Math.max(0, threshold - cartTotal);
+  const progressPercent = isFreeShipping
+    ? 100
+    : threshold > 0
+      ? Math.min((cartTotal / threshold) * 100, 100)
+      : 100;
+
   return (
-    <div className="min-h-screen bg-spoolio-bg text-zinc-900 dark:text-white flex flex-col justify-between selection:bg-[#ff4f00] selection:text-white">
-      {/* Centered Minimal Header */}
-      <header className="h-24 w-full flex items-center justify-center max-w-[1200px] mx-auto px-6">
-        <Link href="/" className="flex items-center justify-center">
+    <div className="min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col justify-between selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
+      {/* En-tête sobre avec logo noir */}
+      <header className="h-20 w-full border-b-2 border-[#0D0D0D] bg-[#FFF8EC] flex items-center justify-between max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+        <Link
+          href="/panier"
+          className="text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D] hover:text-[#FF5500] underline underline-offset-4"
+        >
+          Retour au panier
+        </Link>
+        <Link href="/" className="flex items-center justify-center no-invert">
           <Image
-            src="/images/logo.png"
+            src="/images/logo-spoolio-eyes.png"
             alt="Spoolio Logo"
             width={130}
             height={38}
-            className="h-10 w-auto object-contain"
+            className="h-8 w-auto object-contain"
             priority
           />
         </Link>
+        <span className="text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D] hidden sm:inline">
+          Paiement Stripe
+        </span>
       </header>
 
-      <main className="flex-1 max-w-4xl mx-auto w-full px-6 py-12 flex flex-col items-center justify-center">
-        {/* Progress Banner */}
-        <div className="w-full flex items-center justify-between text-xs text-zinc-500 dark:text-gray-500 uppercase tracking-widest font-bold mb-8 max-w-2xl font-sans">
-          <span className="text-[#005cff] flex items-center gap-1.5 font-sans">✓ Panier</span>
-          <span className="w-8 h-px bg-zinc-200 dark:bg-white/10" />
-          <span className="text-[#ff4f00] flex items-center gap-1.5 animate-pulse font-sans">🛒 Ventes Privées</span>
-          <span className="w-8 h-px bg-zinc-200 dark:bg-white/10" />
-          <span className="text-zinc-400 dark:text-gray-600 font-sans">Paiement sécurisé</span>
-        </div>
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-12">
+        {/* Fil d'étapes sobre */}
+        <ol
+          aria-label="Étapes de commande"
+          className="flex flex-wrap items-center gap-3 text-xs font-black uppercase tracking-[0.06em] pb-6 mb-8 border-b-2 border-[#0D0D0D]"
+        >
+          <li className="text-[#0D0D0D]/65">1. Panier</li>
+          <li aria-hidden="true">/</li>
+          <li className="text-[#FF5500]">2. Dernier ajout</li>
+          <li aria-hidden="true">/</li>
+          <li className="text-[#0D0D0D]/65">3. Paiement sécurisé</li>
+        </ol>
 
-        {/* Header Title */}
-        <div className="text-center max-w-xl mb-8">
-          <h2 className="text-3xl sm:text-4xl font-black font-antonio tracking-tight uppercase text-zinc-900 dark:text-white">
-            Vous aimeriez peut-être aussi...
-          </h2>
-          <p className="text-sm text-zinc-600 dark:text-gray-400 mt-3 leading-relaxed">
-            Profitez-en pour ajouter une touche de fun à votre colis ! Aucun frais de port supplémentaire ne s'appliquera pour ces objets.
-          </p>
-        </div>
+        <div className="flex flex-col lg:flex-row gap-8 items-start">
+          {/* Colonne gauche : jauge livraison + 3 suggestions */}
+          <div className="flex-1 w-full min-w-0 space-y-6">
+            <div className="space-y-2">
+              <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-[-0.025em] text-[#0D0D0D]">
+                Vous aimeriez peut-être aussi...
+              </h1>
+              <p className="text-sm font-medium text-[#0D0D0D]/80 leading-relaxed max-w-2xl">
+                Profitez-en pour ajouter une touche de fun à votre colis ! Aucun frais de port supplémentaire ne s&apos;appliquera pour ces objets.
+              </p>
+            </div>
 
-        {/* Free Shipping Progress Indicator */}
-        {(() => {
-          const threshold = shippingConfig.freeShippingThreshold;
-          const isFreeShipping = cartTotal >= threshold || appliedPromo?.discountType === "free_shipping";
-          const missingAmount = Math.max(0, threshold - cartTotal);
-          const progressPercent = isFreeShipping ? 100 : Math.min((cartTotal / threshold) * 100, 100);
-
-          return (
-            <div className="w-full max-w-2xl bg-spoolio-card border border-spoolio-border rounded-[24px] p-5 mb-10 flex flex-col gap-3 font-sans select-none shadow-xl">
-              <div className="flex items-center justify-between text-xs font-bold font-sans">
+            {/* Jauge livraison offerte */}
+            <div className="w-full bg-white border-2 border-[#0D0D0D] p-4 sm:p-5 space-y-2.5">
+              <div className="flex items-center justify-between gap-3 text-xs sm:text-sm font-semibold">
                 {!isFreeShipping ? (
-                  <>
-                    <span className="text-zinc-600 dark:text-gray-400 font-sans">
-                      Plus que <strong className="text-[#ff4f00] text-sm font-sans">{missingAmount.toFixed(2)}€</strong> pour profiter de la <span className="text-zinc-900 dark:text-white">livraison offerte</span> !
-                    </span>
-                    <span className="text-[#ff4f00] animate-bounce text-sm">🚀</span>
-                  </>
+                  <span>
+                    Plus que{" "}
+                    <strong className="font-black text-[#FF5500]">
+                      {missingAmount.toFixed(2).replace(".", ",")} €
+                    </strong>{" "}
+                    pour profiter de la{" "}
+                    <strong className="font-black text-[#0D0D0D]">livraison offerte</strong> !
+                  </span>
                 ) : (
-                  <>
-                    <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 text-sm font-sans font-bold">
-                      🎉 Livraison offerte active !
-                    </span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-black uppercase tracking-wider text-[11px] font-sans">Offerte</span>
-                  </>
+                  <span className="font-black uppercase text-[#0D0D0D]">
+                    Livraison offerte active
+                  </span>
                 )}
+                <span className="text-xs font-black uppercase tabular-nums text-[#0D0D0D] shrink-0">
+                  {isFreeShipping ? "Offerte" : `${Math.round(progressPercent)}%`}
+                </span>
               </div>
-              <div className="w-full h-2 bg-zinc-100 dark:bg-white/5 rounded-full overflow-hidden relative">
-                <div 
-                  className={`h-full rounded-full transition-all duration-500 ${
-                    !isFreeShipping ? "bg-gradient-to-r from-[#ff4f00]/60 to-[#ff4f00]" : "bg-emerald-500 dark:bg-emerald-400 shadow-[0_0_12px_#34d399]"
-                  }`}
-                  style={{ width: `${progressPercent}%` }}
+              <div
+                className="w-full h-3 border-2 border-[#0D0D0D] bg-[#FFF8EC] overflow-hidden"
+                role="progressbar"
+                aria-valuenow={Math.round(progressPercent)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div
+                  className="h-full"
+                  style={{
+                    width: `${progressPercent}%`,
+                    backgroundColor: isFreeShipping ? "#0D0D0D" : "#FF5500",
+                  }}
                 />
               </div>
             </div>
-          );
-        })()}
 
-        {/* Grille des suggestions */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-3xl mb-12">
-          {suggestions.length === 0 ? (
-            <div className="col-span-3 text-center py-12 text-zinc-500 dark:text-gray-500 text-xs font-sans">
-              Chargement des suggestions exclusives...
-            </div>
-          ) : (
-            suggestions.map((p) => {
-              const isAdding = addingIds[p.id];
-              const price = parseFloat(p.price);
-              return (
-                <div 
-                  key={p.id}
-                  className="bg-spoolio-card border border-spoolio-border rounded-[24px] p-5 flex flex-col justify-between hover:border-spoolio-orange/30 hover:shadow-2xl transition-all duration-300 shadow-xl group font-sans"
-                >
-                  <div className="flex flex-col gap-3">
-                    {/* Suggestion Image */}
-                    <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-zinc-100 dark:bg-black/20">
-                      <Image
-                        src={p.images[0]?.src || "/images/figma_keychains.jpg"}
-                        alt={p.images[0]?.alt || p.name}
-                        fill
-                        className="object-cover transition-transform duration-300 group-hover:scale-102 no-invert"
-                        sizes="(max-width: 768px) 100vw, 25vw"
-                      />
-                      <span className="absolute top-3 right-3 bg-white text-zinc-900 font-extrabold text-[10px] px-2.5 py-1 rounded-full shadow no-invert">
-                        {price.toFixed(2)}€
-                      </span>
-                    </div>
-
-                    {/* Metadata */}
-                    <div>
-                      <h4 className="font-bold text-sm text-zinc-900 dark:text-white group-hover:text-[#ff4f00] transition-colors leading-tight">
-                        {p.name}
-                      </h4>
-                      <p className="text-[10px] text-zinc-500 dark:text-gray-400 line-clamp-2 mt-1 leading-normal">
-                        {p.short_description?.replace(/<[^>]*>/g, "") || "Objet fun imprimé en 3D."}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Add button */}
-                  <button
-                    onClick={() => handleAddSuggestion(p)}
-                    disabled={cartItems.some((item) => String(item.productId) === String(p.id)) || isAdding}
-                    className={`w-full mt-4 h-9 flex items-center justify-center gap-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all no-invert ${
-                      cartItems.some((item) => String(item.productId) === String(p.id))
-                        ? "bg-zinc-100 dark:bg-white/5 text-zinc-400 dark:text-gray-500 border border-zinc-200 dark:border-white/10 cursor-not-allowed"
-                        : isAdding 
-                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 cursor-wait" 
-                          : "bg-[#005cff] text-white hover:bg-[#004ecc] hover:scale-[1.02] cursor-pointer"
-                    }`}
-                  >
-                    {cartItems.some((item) => String(item.productId) === String(p.id)) 
-                      ? "✓ Ajouté au colis" 
-                      : isAdding 
-                        ? "Ajout..." 
-                        : "Ajouter au colis"}
-                  </button>
+            {/* Grille des suggestions */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              {loadingSuggestions ? (
+                <div className="sm:col-span-3 bg-white border-2 border-[#0D0D0D] p-10 text-center text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]">
+                  Chargement des suggestions...
                 </div>
-              );
-            })
-          )}
-        </div>
+              ) : suggestions.length === 0 ? (
+                <div className="sm:col-span-3 bg-white border-2 border-[#0D0D0D] p-10 text-center text-xs font-semibold text-[#0D0D0D]/75">
+                  Aucune suggestion supplémentaire pour le moment.
+                </div>
+              ) : (
+                suggestions.map((p) => {
+                  const isAdding = addingIds[p.id];
+                  const alreadyInCart = cartItems.some(
+                    (item) => String(item.productId) === String(p.id)
+                  );
+                  const price = parseFloat(p.price);
 
-        {/* Total Summary and checkout actions */}
-        <div className="w-full max-w-md bg-spoolio-card border border-spoolio-border p-6 rounded-[28px] flex flex-col gap-4 font-sans text-center shadow-2xl">
-          <div className="flex flex-col gap-2 text-xs pb-3 border-b border-zinc-200 dark:border-white/5 font-sans">
-            <div className="flex items-center justify-between text-zinc-600 dark:text-gray-400">
-              <span>Sous-total</span>
-              <span className="font-extrabold text-zinc-900 dark:text-white font-mono">{cartTotal.toFixed(2)}€</span>
+                  return (
+                    <div
+                      key={p.id}
+                      className="bg-white border-2 border-[#0D0D0D] flex flex-col justify-between"
+                    >
+                      <div>
+                        <div className="relative aspect-square w-full bg-white border-b-2 border-[#0D0D0D] overflow-hidden">
+                          <Image
+                            src={p.images[0]?.src || "/images/figma_keychains.jpg"}
+                            alt={p.images[0]?.alt || p.name}
+                            fill
+                            className="object-cover no-invert"
+                            sizes="(max-width: 640px) 100vw, 25vw"
+                          />
+                        </div>
+
+                        <div className="p-4 space-y-1.5">
+                          <h2 className="font-black uppercase text-sm text-[#0D0D0D] leading-snug">
+                            {p.name}
+                          </h2>
+                          <p className="text-xs font-medium text-[#0D0D0D]/75 line-clamp-2 leading-snug">
+                            {p.short_description?.replace(/<[^>]*>/g, "") ||
+                              "Objet fun imprimé en 3D."}
+                          </p>
+                          <p className="text-base font-black tabular-nums text-[#0D0D0D] pt-1">
+                            {price.toFixed(2).replace(".", ",")} €
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="p-4 pt-0">
+                        <button
+                          type="button"
+                          onClick={() => handleAddSuggestion(p)}
+                          disabled={alreadyInCart || isAdding}
+                          className={`no-invert w-full h-11 flex items-center justify-center gap-1.5 border-2 border-[#0D0D0D] text-xs font-black uppercase tracking-[0.05em] transition-colors ${
+                            alreadyInCart
+                              ? "bg-[#FFF8EC] text-[#0D0D0D] cursor-not-allowed"
+                              : isAdding
+                                ? "bg-[#FFF8EC] text-[#0D0D0D] cursor-wait"
+                                : "bg-[#0D0D0D] hover:bg-[#FF5500] text-[#FFF8EC] cursor-pointer"
+                          }`}
+                          style={
+                            !alreadyInCart && !isAdding
+                              ? { color: "#FFF8EC" }
+                              : undefined
+                          }
+                        >
+                          {alreadyInCart ? (
+                            <>
+                              <Check className="w-4 h-4" aria-hidden="true" />
+                              <span>Ajouté au colis</span>
+                            </>
+                          ) : isAdding ? (
+                            <span>Ajout...</span>
+                          ) : (
+                            <span style={{ color: "#FFF8EC" }}>Ajouter au colis</span>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+
+          {/* Colonne droite : Total + Paiement (sticky desktop, toujours visible) */}
+          <div className="w-full lg:w-[400px] shrink-0 lg:sticky lg:top-8 bg-white border-2 border-[#0D0D0D] p-5 sm:p-6 space-y-5">
+            <h2 className="text-sm sm:text-base font-black uppercase tracking-[0.05em] pb-3 border-b-2 border-[#0D0D0D] text-[#0D0D0D]">
+              Récapitulatif
+            </h2>
+
+            <div className="flex flex-col gap-2.5 text-xs sm:text-sm font-semibold pb-4 border-b-2 border-[#0D0D0D]">
+              <div className="flex items-center justify-between">
+                <span>Sous-total</span>
+                <span className="font-black tabular-nums">
+                  {cartTotal.toFixed(2).replace(".", ",")} €
+                </span>
+              </div>
+
+              {appliedPromo &&
+                (discountAmount > 0 ||
+                  appliedPromo.discountType === "free_shipping") && (
+                  <div className="flex items-center justify-between bg-[#FFF8EC] border-2 border-[#0D0D0D] px-3 py-2 font-black">
+                    <span>Remise ({appliedPromo.code})</span>
+                    <span className="tabular-nums text-[#FF5500]">
+                      {appliedPromo.discountType === "free_shipping"
+                        ? "Port offert"
+                        : `-${discountAmount.toFixed(2).replace(".", ",")} €`}
+                    </span>
+                  </div>
+                )}
+
+              <div className="flex items-center justify-between">
+                <span>Frais de livraison</span>
+                <span className="font-black tabular-nums">
+                  {shippingCost === 0
+                    ? "Offert"
+                    : `${shippingCost.toFixed(2).replace(".", ",")} €`}
+                </span>
+              </div>
+
+              <div className="flex items-baseline justify-between pt-3 border-t-2 border-[#0D0D0D]">
+                <span className="text-xs font-black uppercase tracking-[0.06em]">
+                  Total final
+                </span>
+                <span className="font-black text-2xl tabular-nums text-[#0D0D0D]">
+                  {cartTotalWithShipping.toFixed(2).replace(".", ",")} €
+                </span>
+              </div>
             </div>
 
-            {appliedPromo && (discountAmount > 0 || appliedPromo.discountType === "free_shipping") && (
-              <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 px-3 py-1.5 rounded-xl border border-emerald-500/20">
-                <span className="flex items-center gap-1.5">
-                  <span>🏷️</span>
-                  <span>Remise ({appliedPromo.code})</span>
-                </span>
-                <span className="font-mono font-black">
-                  {appliedPromo.discountType === "free_shipping"
-                    ? "Port Offert"
-                    : `-${discountAmount.toFixed(2)}€`}
-                </span>
+            {hasAdultItems && (
+              <div className="border-2 border-[#0D0D0D] bg-[#FFF8EC] p-3.5 text-left">
+                <label
+                  htmlFor="adult-age-cert"
+                  className="flex items-start gap-3 cursor-pointer select-none"
+                >
+                  <input
+                    id="adult-age-cert"
+                    type="checkbox"
+                    checked={adultAgeCertified}
+                    onChange={(e) => {
+                      setAdultAgeCertified(e.target.checked);
+                      if (e.target.checked) setCheckoutError(null);
+                    }}
+                    required
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-[#0D0D0D] cursor-pointer"
+                  />
+                  <span className="text-xs font-bold text-[#0D0D0D] leading-snug">
+                    Je certifie avoir 18 ans ou plus
+                    <span className="block text-[11px] font-medium text-[#0D0D0D]/75 mt-0.5">
+                      Obligatoire car votre panier contient au moins un article réservé aux adultes.
+                    </span>
+                  </span>
+                </label>
               </div>
             )}
 
-            <div className="flex items-center justify-between text-zinc-600 dark:text-gray-400">
-              <span>Frais de livraison</span>
-              <span className="font-extrabold text-zinc-900 dark:text-white">
-                {shippingCost === 0 ? (
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">Offert</span>
-                ) : (
-                  `${shippingCost.toFixed(2)}€`
-                )}
-              </span>
-            </div>
+            {checkoutError && <NbAlert variant="error">{checkoutError}</NbAlert>}
 
-            <div className="flex items-center justify-between text-sm pt-2 border-t border-zinc-200 dark:border-white/10">
-              <span className="text-zinc-600 dark:text-gray-300 font-bold uppercase tracking-wider">Total final</span>
-              <span className="font-black text-2xl text-zinc-900 dark:text-white font-antonio tracking-tight">
-                {cartTotalWithShipping.toFixed(2)}€
-              </span>
-            </div>
-          </div>
-
-          {hasAdultItems && (
-            <div className="rounded-xl border-2 border-[#0D0D0D] bg-[#FAF9F6] p-3.5 text-left">
-              <label
-                htmlFor="adult-age-cert"
-                className="flex items-start gap-3 cursor-pointer select-none"
+            <div className="flex flex-col gap-3">
+              <button
+                type="button"
+                onClick={handleFinalCheckout}
+                disabled={checkoutLoading || (hasAdultItems && !adultAgeCertified)}
+                className="no-invert w-full h-14 px-5 flex items-center justify-center gap-2 text-sm font-black uppercase tracking-[0.05em] text-[#0D0D0D] hover:text-[#FFF8EC] bg-[#FF5500] hover:bg-[#0D0D0D] disabled:opacity-45 border-2 border-[#0D0D0D] transition-colors cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D0D0D]"
               >
-                <input
-                  id="adult-age-cert"
-                  type="checkbox"
-                  checked={adultAgeCertified}
-                  onChange={(e) => {
-                    setAdultAgeCertified(e.target.checked);
-                    if (e.target.checked) setCheckoutError(null);
-                  }}
-                  required
-                  className="mt-0.5 h-5 w-5 shrink-0 accent-[#FF5500] cursor-pointer rounded border-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5500]"
-                />
-                <span className="text-xs font-bold text-[#0D0D0D] leading-snug">
-                  Je certifie avoir 18 ans ou plus
-                  <span className="block text-[11px] font-medium text-[#0D0D0D]/65 mt-0.5">
-                    Obligatoire car votre panier contient au moins un article réservé aux adultes.
-                  </span>
-                </span>
-              </label>
+                {checkoutLoading ? (
+                  <span>Connexion à Stripe...</span>
+                ) : (
+                  <>
+                    <span>
+                      Payer ma commande (
+                      {cartTotalWithShipping.toFixed(2).replace(".", ",")} €)
+                    </span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleFinalCheckout}
+                disabled={checkoutLoading || (hasAdultItems && !adultAgeCertified)}
+                className="text-xs font-bold text-[#0D0D0D] hover:text-[#FF5500] underline underline-offset-4 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Non merci, procéder directement au paiement
+              </button>
             </div>
-          )}
 
-          {checkoutError && (
-            <div className="text-[10px] text-red-500 bg-red-500/10 border border-red-500/20 px-3 py-2 rounded-lg text-left">
-              {checkoutError}
-            </div>
-          )}
-
-          <div className="flex flex-col gap-3">
-            <button
-              onClick={handleFinalCheckout}
-              disabled={checkoutLoading || (hasAdultItems && !adultAgeCertified)}
-              className="w-full h-12 flex items-center justify-center gap-2 text-xs font-black uppercase tracking-wider text-white bg-[#ff4f00] hover:bg-[#e04500] disabled:bg-[#ff4f00]/50 rounded-xl transition-all shadow-xl shadow-[#ff4f00]/25 hover:scale-[1.01] active:scale-[0.99] cursor-pointer disabled:cursor-not-allowed"
-            >
-              {checkoutLoading ? (
-                <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-              ) : (
-                <>
-                  <span>Payer ma commande ({cartTotalWithShipping.toFixed(2)}€)</span>
-                  <span>&rarr;</span>
-                </>
-              )}
-            </button>
-
-            <button
-              onClick={handleFinalCheckout}
-              disabled={checkoutLoading || (hasAdultItems && !adultAgeCertified)}
-              className="text-[10px] text-zinc-500 hover:text-zinc-900 dark:text-gray-500 dark:hover:text-white font-bold tracking-wide transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed font-sans"
-            >
-              Non merci, procéder directement au paiement
-            </button>
+            <p className="text-[11px] font-semibold text-[#0D0D0D]/75 text-center leading-normal">
+              Paiement chiffré et sécurisé par Stripe. {MANUFACTURING_LEAD_TIME_LABEL}.
+            </p>
           </div>
-
-          <span className="text-[9px] text-zinc-500 dark:text-gray-600 leading-normal block font-sans">
-            Paiement chiffré et sécurisé par Stripe. {MANUFACTURING_LEAD_TIME_LABEL}.
-          </span>
         </div>
       </main>
 
-      <Footer />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }

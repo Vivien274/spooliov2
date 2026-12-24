@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
-import { Plus, Check, Sparkles, ShoppingBag } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 
 export interface CrossSellItem {
   id: number;
@@ -26,7 +26,7 @@ export const REAL_SPOOLIO_CROSS_SELL: CrossSellItem[] = [
   },
   {
     id: 11074,
-    name: "Fidget \"Twist\"",
+    name: 'Fidget "Twist"',
     price: "3.00",
     slug: "fidget-twist",
     image: "/images/imported/Spoolio-fidget-twist-2-scaled.webp",
@@ -69,66 +69,80 @@ export default function CartCrossSell({ variant = "drawer" }: CartCrossSellProps
   };
 
   return (
-    <div className={`w-full space-y-3.5 ${variant === 'drawer' ? 'bg-[#f8f8f9] px-6 py-5 border-t border-zinc-200/70' : ''}`}>
+    <div
+      className={`w-full space-y-3.5 font-be-vietnam ${
+        variant === "drawer"
+          ? "bg-white px-5 sm:px-6 py-5 border-t-2 border-[#0D0D0D]"
+          : ""
+      }`}
+    >
       <div className="flex items-center justify-between">
-        <h3 className="text-[11px] font-bold tracking-widest uppercase text-zinc-500 dark:text-zinc-400 font-sans">
+        <h3 className="text-xs font-black tracking-[0.08em] uppercase text-[#0D0D0D]">
           Vous aimerez aussi
         </h3>
       </div>
 
-      <div className="space-y-3">
+      <div className="divide-y-2 divide-[#0D0D0D]/15">
         {REAL_SPOOLIO_CROSS_SELL.map((item) => {
-          const isAlreadyInCart = cartItems.some((ci) => ci.productId === item.id || ci.slug === item.slug);
+          const isAlreadyInCart = cartItems.some(
+            (ci) => ci.productId === item.id || ci.slug === item.slug
+          );
           const wasJustAdded = justAddedId === item.id;
+          const isDone = isAlreadyInCart || wasJustAdded;
 
           return (
             <div
               key={item.id}
-              className="flex items-center justify-between gap-3"
+              className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
             >
-              {/* Product Thumbnail + Info */}
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <Link
                   href={`/product/${item.slug}`}
-                  className="relative w-12 h-12 aspect-square rounded-xl bg-zinc-100 overflow-hidden shrink-0 group/img block"
+                  className="relative w-12 h-12 aspect-square border-2 border-[#0D0D0D] bg-white overflow-hidden shrink-0 block"
                 >
                   <Image
                     src={item.image}
                     alt={item.name}
                     fill
                     sizes="48px"
-                    className="object-cover group-hover/img:scale-105 transition-transform no-invert"
+                    className="object-cover no-invert"
                   />
                 </Link>
 
                 <div className="flex flex-col min-w-0">
                   <Link
                     href={`/product/${item.slug}`}
-                    className="text-xs font-semibold text-zinc-900 hover:text-[#ff4f00] transition-colors truncate leading-tight"
+                    className="text-xs sm:text-sm font-black uppercase text-[#0D0D0D] hover:text-[#FF5500] transition-colors truncate leading-tight"
                   >
                     {item.name}
                   </Link>
-                  <span className="text-xs text-zinc-600 font-medium mt-0.5">
-                    {parseFloat(item.price).toFixed(2).replace('.', ',')} €
+                  <span className="text-xs text-[#0D0D0D] font-bold tabular-nums mt-0.5">
+                    {parseFloat(item.price).toFixed(2).replace(".", ",")} €
                   </span>
                 </div>
               </div>
 
-              {/* Circular Action Button with Shopping Bag */}
               <button
                 type="button"
                 onClick={() => handleAdd(item)}
                 aria-label={`Ajouter ${item.name} au panier`}
-                className={`w-9 h-9 rounded-full border transition-all flex items-center justify-center shrink-0 cursor-pointer active:scale-95 ${
-                  isAlreadyInCart || wasJustAdded
-                    ? "border-emerald-500 bg-emerald-50 text-emerald-600"
-                    : "border-[#ff4f00] text-[#ff4f00] hover:bg-[#ff4f00]/10"
+                className={`no-invert h-9 px-3 border-2 border-[#0D0D0D] text-[11px] font-black uppercase tracking-[0.04em] inline-flex items-center justify-center gap-1 shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D0D0D] ${
+                  isDone
+                    ? "bg-[#FFF8EC] text-[#0D0D0D]"
+                    : "bg-[#0D0D0D] hover:bg-[#FF5500] text-[#FFF8EC]"
                 }`}
+                style={isDone ? undefined : { color: "#FFF8EC" }}
               >
-                {isAlreadyInCart || wasJustAdded ? (
-                  <Check className="w-4 h-4 text-emerald-600" />
+                {isDone ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Ajouté</span>
+                  </>
                 ) : (
-                  <ShoppingBag className="w-4 h-4 text-[#ff4f00]" />
+                  <>
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span style={{ color: "#FFF8EC" }}>Ajouter</span>
+                  </>
                 )}
               </button>
             </div>

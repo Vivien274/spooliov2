@@ -1,12 +1,12 @@
 "use client";
 
+import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import CartCrossSell from "@/components/CartCrossSell";
-import { ShoppingBag, X, Plus, Minus, Trash2, ArrowRight, Sparkles, Truck } from "lucide-react";
-import { isPreprodEnv } from "@/lib/env";
+import { X, Plus, Minus, ShoppingBag } from "lucide-react";
 
 export default function CartDrawer() {
   const {
@@ -23,6 +23,16 @@ export default function CartDrawer() {
 
   const router = useRouter();
 
+  // Fermer au clavier avec Escape
+  useEffect(() => {
+    if (!isCartOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsCartOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isCartOpen, setIsCartOpen]);
+
   if (!isCartOpen) return null;
 
   const handleGoToCart = () => {
@@ -30,12 +40,19 @@ export default function CartDrawer() {
     router.push("/panier");
   };
 
-  const totalQuantity = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const finalTotal = Math.max(0, cartTotal - discountAmount);
   const freeShippingThreshold = shippingConfig.freeShippingThreshold;
-  const isFreeShippingByPromo = shippingConfig.enablePromoFreeShipping && appliedPromo?.discountType === "free_shipping";
-  const missingForFreeShipping = isFreeShippingByPromo ? 0 : Math.max(0, freeShippingThreshold - finalTotal);
-  const shippingProgress = isFreeShippingByPromo ? 100 : Math.min(100, (finalTotal / freeShippingThreshold) * 100);
+  const isFreeShippingByPromo =
+    shippingConfig.enablePromoFreeShipping &&
+    appliedPromo?.discountType === "free_shipping";
+  const missingForFreeShipping = isFreeShippingByPromo
+    ? 0
+    : Math.max(0, freeShippingThreshold - finalTotal);
+  const shippingProgress = isFreeShippingByPromo
+    ? 100
+    : freeShippingThreshold > 0
+      ? Math.min(100, (finalTotal / freeShippingThreshold) * 100)
+      : 100;
 
   const eligibleTotal = cartItems
     .filter((item) => item.productId > 0 && !item.isLoyaltyReward)
@@ -43,214 +60,275 @@ export default function CartDrawer() {
   const pointsEarned = Math.floor(eligibleTotal / 2);
 
   return (
-    <div className="fixed inset-0 z-[100000] flex justify-end font-sans select-none animate-fade-in pointer-events-auto">
-      {/* Soft Backdrop Overlay */}
+    <div
+      className="fixed inset-0 z-[100000] flex justify-end font-be-vietnam pointer-events-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Panier"
+    >
+      {/* Voile plat sans flou */}
       <div
         onClick={() => setIsCartOpen(false)}
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300"
+        className="absolute inset-0 bg-[#0D0D0D]/70"
+        aria-hidden="true"
       />
 
-      {/* Cart Panel Drawer */}
-      <div className="relative w-full sm:max-w-[440px] md:max-w-[460px] h-full bg-white shadow-2xl flex flex-col z-10 overflow-hidden transition-transform duration-300 animate-slide-in text-zinc-900">
-        
-        {/* 1. Header & Free Shipping Progress (Seamless, NO liseré above shipping bar) */}
-        <div className="shrink-0 px-6 pt-5 pb-4 bg-white border-b border-zinc-100 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-zinc-950 tracking-tight">
+      {/* Panneau latéral néo-brutalisme pop : fond crème, traits noirs 2px, angles droits */}
+      <div className="relative w-full sm:max-w-[440px] md:max-w-[460px] h-full bg-[#FFF8EC] border-l-2 border-[#0D0D0D] flex flex-col z-10 overflow-hidden text-[#0D0D0D]">
+        {/* 1. En-tête + jauge livraison offerte */}
+        <div className="shrink-0 px-5 sm:px-6 pt-5 pb-4 bg-[#FFF8EC] border-b-2 border-[#0D0D0D] space-y-3">
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="text-xl font-black uppercase tracking-[-0.02em] text-[#0D0D0D]">
               Panier
             </h2>
             <button
+              type="button"
               onClick={() => setIsCartOpen(false)}
-              className="text-zinc-500 hover:text-zinc-950 transition-colors p-1 cursor-pointer"
+              className="w-10 h-10 border-2 border-[#0D0D0D] bg-white hover:bg-[#0D0D0D] text-[#0D0D0D] hover:text-[#FFF8EC] flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D0D0D]"
               title="Fermer"
               aria-label="Fermer le panier"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
 
-          {/* Integrated Free Shipping Gauge (Directly integrated, no border above) */}
           {cartItems.length > 0 && (
-            <div className="space-y-1.5 pt-1">
-              <div className="flex items-center justify-between text-xs text-zinc-600">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#0D0D0D] gap-2">
                 {missingForFreeShipping > 0 ? (
                   <span>
-                    Plus que <strong className="text-zinc-950 font-semibold">{missingForFreeShipping.toFixed(2).replace('.', ',')} €</strong> pour la livraison offerte
+                    Plus que{" "}
+                    <strong className="font-black text-[#FF5500]">
+                      {missingForFreeShipping.toFixed(2).replace(".", ",")} €
+                    </strong>{" "}
+                    pour la livraison offerte
                   </span>
                 ) : (
-                  <span className="text-emerald-600 font-semibold flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-                    Livraison offerte débloquée ! 🎉
+                  <span className="font-black uppercase text-[#0D0D0D]">
+                    Livraison offerte débloquée
                   </span>
                 )}
-                <span className="text-[10px] font-mono text-zinc-400">{Math.round(shippingProgress)}%</span>
+                <span className="text-[11px] font-black tabular-nums text-[#0D0D0D]">
+                  {Math.round(shippingProgress)}%
+                </span>
               </div>
-              <div className="w-full bg-zinc-100 h-1.5 rounded-full overflow-hidden">
+              <div
+                className="w-full bg-white border-2 border-[#0D0D0D] h-3 overflow-hidden"
+                role="progressbar"
+                aria-valuenow={Math.round(shippingProgress)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Progression vers la livraison offerte"
+              >
                 <div
-                  className={`h-full rounded-full transition-all duration-300 ${
-                    missingForFreeShipping > 0 ? "bg-[#ff4f00]" : "bg-emerald-500"
-                  }`}
-                  style={{ width: `${Math.max(shippingProgress > 0 ? 3 : 0, shippingProgress)}%` }}
+                  className="h-full"
+                  style={{
+                    width: `${Math.max(shippingProgress > 0 ? 3 : 0, shippingProgress)}%`,
+                    backgroundColor:
+                      missingForFreeShipping > 0 ? "#FF5500" : "#0D0D0D",
+                  }}
                 />
               </div>
             </div>
           )}
         </div>
 
-        {/* 3. Cart Items Scroll Container */}
-        <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar flex flex-col justify-between">
+        {/* 2. Liste des articles ou panier vide */}
+        <div className="flex-1 min-h-0 overflow-y-auto flex flex-col justify-between bg-[#FFF8EC]">
           {cartItems.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-center select-none py-16 px-6">
-              <div className="w-16 h-16 rounded-2xl bg-zinc-100 border border-zinc-200 flex items-center justify-center text-3xl mb-3 shadow-xs">
-                🛍️
+            <div className="h-full flex flex-col items-center justify-center text-center py-16 px-6">
+              <div className="w-16 h-16 bg-white border-2 border-[#0D0D0D] flex items-center justify-center mb-5 text-[#0D0D0D]">
+                <ShoppingBag className="w-7 h-7" aria-hidden="true" />
               </div>
-              <h3 className="text-base font-bold text-zinc-950 tracking-tight mb-1">
+              <h3 className="text-lg font-black uppercase tracking-[-0.02em] text-[#0D0D0D] mb-2">
                 Votre panier est vide
               </h3>
-              <p className="text-xs text-zinc-500 max-w-xs leading-relaxed mb-6">
-                Découvrez nos créations 3D, objets tactiles et pochettes surprises d'atelier faites main.
+              <p className="text-xs sm:text-sm font-medium text-[#0D0D0D]/80 max-w-xs leading-relaxed mb-6">
+                Découvrez nos créations 3D, objets tactiles et pochettes surprises d&apos;atelier faites main.
               </p>
               <button
+                type="button"
                 onClick={() => setIsCartOpen(false)}
-                className="px-6 py-3 text-xs font-bold text-white bg-zinc-950 hover:bg-[#ff4f00] rounded-full transition-all shadow-md cursor-pointer tracking-wider uppercase"
+                className="no-invert h-12 px-6 text-xs font-black text-[#FFF8EC] bg-[#0D0D0D] hover:bg-[#FF5500] border-2 border-[#0D0D0D] cursor-pointer tracking-[0.06em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D0D0D]"
+                style={{ color: "#FFF8EC" }}
               >
-                Explorer la boutique
+                <span style={{ color: "#FFF8EC" }}>Explorer la boutique</span>
               </button>
             </div>
           ) : (
             <div>
-              {/* Items List */}
-              <div className="px-6 py-5 space-y-6">
+              <div className="px-5 sm:px-6 py-5 divide-y-2 divide-[#0D0D0D]">
                 {cartItems.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-start gap-4"
+                    className="flex items-start gap-4 py-4 first:pt-0 last:pb-0"
                   >
-                    {/* Thumbnail Image - Generous Cropped square */}
-                    <div className="relative w-24 h-24 sm:w-28 sm:h-28 aspect-square rounded-2xl overflow-hidden shrink-0 bg-zinc-100 flex items-center justify-center text-3xl shadow-2xs">
+                    {/* Vignette carrée angles droits */}
+                    <div className="relative w-22 h-22 sm:w-24 sm:h-24 aspect-square border-2 border-[#0D0D0D] overflow-hidden shrink-0 bg-white flex items-center justify-center text-xs font-black uppercase text-[#0D0D0D]">
                       {item.productId === -1 ? (
-                        <span>🌾</span>
+                        <span>DON</span>
                       ) : item.productId === -2 ? (
-                        <span>☕</span>
-                      ) : (item.slug === "clicker-mecanique-sur-mesure" || !item.image) && (!item.image || item.image.includes("clicker-sur-mesure-thumb.jpg")) ? (
-                        <span>⌨️</span>
+                        <span>CAFÉ</span>
+                      ) : (item.slug === "clicker-mecanique-sur-mesure" || !item.image) &&
+                        (!item.image || item.image.includes("clicker-sur-mesure-thumb.jpg")) ? (
+                        <span>3D</span>
                       ) : item.image ? (
                         <Image
                           src={item.image}
                           alt={item.name}
                           fill
-                          sizes="(max-width: 640px) 96px, 112px"
+                          sizes="96px"
+                          unoptimized={
+                            Boolean(item.isAdult) ||
+                            item.image.startsWith("data:") ||
+                            item.image.startsWith("/api/product-image/")
+                          }
                           className="object-cover no-invert"
                         />
                       ) : (
-                        <span>⌨️</span>
+                        <span>3D</span>
                       )}
                     </div>
 
-                    {/* Info & Quantity Controls */}
-                    <div className="flex-1 flex flex-col min-w-0 justify-between py-0.5">
+                    {/* Infos & quantité */}
+                    <div className="flex-1 flex flex-col min-w-0 justify-between">
                       <div>
-                        <h4 className="text-sm font-semibold text-zinc-900 leading-snug">
+                        <h4 className="text-sm font-black uppercase leading-snug text-[#0D0D0D]">
                           {item.slug === "tombola" ? (
-                            <Link href="/tombola" prefetch={false} onClick={() => setIsCartOpen(false)} className="hover:text-[#ff4f00] transition-colors">
+                            <Link
+                              href="/tombola"
+                              prefetch={false}
+                              onClick={() => setIsCartOpen(false)}
+                              className="hover:text-[#FF5500] transition-colors"
+                            >
                               {item.name}
                             </Link>
                           ) : item.slug === "calendrier-avent" ? (
-                            <Link href="/calendrier-avent" onClick={() => setIsCartOpen(false)} className="hover:text-[#ff4f00] transition-colors">
+                            <Link
+                              href="/calendrier-avent"
+                              onClick={() => setIsCartOpen(false)}
+                              className="hover:text-[#FF5500] transition-colors"
+                            >
                               {item.name}
                             </Link>
                           ) : item.slug === "clicker-mecanique-sur-mesure" ? (
-                            <Link href={item.selectedOptions._configUrl || "/createur-cliqueur"} onClick={() => setIsCartOpen(false)} className="hover:text-[#ff4f00] transition-colors">
+                            <Link
+                              href={item.selectedOptions._configUrl || "/createur-cliqueur"}
+                              onClick={() => setIsCartOpen(false)}
+                              className="hover:text-[#FF5500] transition-colors"
+                            >
                               {item.name}
                             </Link>
                           ) : item.isPack ? (
-                            <Link href={`/product/${item.slug}`} onClick={() => setIsCartOpen(false)} className="hover:text-[#ff4f00] transition-colors flex items-center gap-1.5 flex-wrap">
-                              <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-orange-100 text-[#ff4f00]">
-                                🎁 Pack
+                            <Link
+                              href={`/product/${item.slug}`}
+                              onClick={() => setIsCartOpen(false)}
+                              className="hover:text-[#FF5500] transition-colors inline-flex items-center gap-1.5 flex-wrap"
+                            >
+                              <span className="text-[10px] font-black uppercase px-1.5 py-0.5 border border-[#0D0D0D] bg-[#FF5500] text-[#0D0D0D]">
+                                Pack
                               </span>
                               <span>{item.name}</span>
                             </Link>
                           ) : item.productId < 0 ? (
                             <span>{item.name}</span>
                           ) : (
-                            <Link href={`/product/${item.slug}`} onClick={() => setIsCartOpen(false)} className="hover:text-[#ff4f00] transition-colors">
+                            <Link
+                              href={
+                                item.isAdult
+                                  ? `/pas-devant-mamie/${item.slug}`
+                                  : `/product/${item.slug}`
+                              }
+                              onClick={() => setIsCartOpen(false)}
+                              className="hover:text-[#FF5500] transition-colors"
+                            >
                               {item.name}
                             </Link>
                           )}
                         </h4>
 
-                        {/* Pack Components Summary */}
                         {item.isPack && item.packComponents && item.packComponents.length > 0 && (
-                          <div className="mt-1 p-2 rounded-lg bg-zinc-50 border border-zinc-200 text-[11px] text-zinc-600 space-y-0.5">
-                            <span className="font-bold text-zinc-700 block text-[10px] uppercase font-mono tracking-wider">Contenu du pack :</span>
+                          <div className="mt-1.5 p-2 bg-white border-2 border-[#0D0D0D] text-[11px] text-[#0D0D0D] space-y-0.5">
+                            <span className="font-black block text-[10px] uppercase tracking-wider">
+                              Contenu du pack :
+                            </span>
                             {item.packComponents.map((c, cIdx) => (
                               <div key={cIdx} className="flex items-center gap-1.5 truncate">
-                                <span className="font-mono font-bold text-[#ff4f00]">x{c.quantity * item.quantity}</span>
-                                <span className="truncate">{c.name}</span>
-                                {c.variant && <span className="text-zinc-400">({c.variant})</span>}
+                                <span className="font-black text-[#FF5500]">
+                                  x{c.quantity * item.quantity}
+                                </span>
+                                <span className="truncate font-semibold">{c.name}</span>
+                                {c.variant && (
+                                  <span className="text-[#0D0D0D]/70">({c.variant})</span>
+                                )}
                               </div>
                             ))}
                           </div>
                         )}
 
-                        {/* Selected Options */}
                         {Object.keys(item.selectedOptions).length > 0 && (
-                          <div className="flex flex-wrap gap-x-2 text-xs text-zinc-500 mt-0.5">
+                          <div className="flex flex-wrap gap-x-2.5 text-xs text-[#0D0D0D]/80 mt-1">
                             {Object.entries(item.selectedOptions)
                               .filter(([key]) => !key.startsWith("_"))
                               .map(([key, val]) => (
                                 <span key={key}>
-                                  {key}: <strong className="text-zinc-700 font-semibold">{val}</strong>
+                                  {key} : <strong className="font-bold text-[#0D0D0D]">{val}</strong>
                                 </span>
                               ))}
                           </div>
                         )}
 
-                        {/* Price */}
-                        <div className="text-sm text-zinc-700 font-medium mt-1">
+                        <div className="text-sm font-black tabular-nums text-[#0D0D0D] mt-1.5">
                           {item.isLoyaltyReward || parseFloat(item.price) === 0 ? (
-                            <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                            <span className="text-[11px] font-black uppercase px-2 py-0.5 bg-[#0D0D0D] text-[#FFF8EC] no-invert" style={{ color: "#FFF8EC" }}>
                               OFFERT
                             </span>
                           ) : (
                             <span>
-                              {(parseFloat(item.price) * item.quantity).toFixed(2).replace('.', ',')} €
+                              {(parseFloat(item.price) * item.quantity)
+                                .toFixed(2)
+                                .replace(".", ",")}{" "}
+                              €
                             </span>
                           )}
                         </div>
                       </div>
 
-                      {/* Stepper + Supprimer link */}
                       <div className="flex items-center gap-3 mt-3">
                         {item.productId < 0 && !item.isPack ? (
-                          <span className="text-xs font-medium text-zinc-500">
+                          <span className="text-xs font-bold uppercase text-[#0D0D0D]/75">
                             Qté : {item.quantity}
                           </span>
                         ) : (
-                          <div className="inline-flex items-center border border-zinc-250 rounded-full px-3 py-1 bg-white text-zinc-800">
+                          <div className="inline-flex items-center border-2 border-[#0D0D0D] bg-white text-[#0D0D0D]">
                             <button
+                              type="button"
                               onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                              className="text-zinc-500 hover:text-zinc-950 active:scale-90 transition-transform p-0.5 cursor-pointer"
+                              className="w-8 h-8 flex items-center justify-center hover:bg-[#0D0D0D] hover:text-[#FFF8EC] cursor-pointer transition-colors"
                               title="Réduire"
+                              aria-label={`Réduire la quantité de ${item.name}`}
                             >
-                              <Minus className="w-3.5 h-3.5" />
+                              <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
-                            <span className="w-7 text-center text-xs font-semibold">
+                            <span className="w-8 h-8 flex items-center justify-center text-xs font-black tabular-nums border-x-2 border-[#0D0D0D]">
                               {item.quantity}
                             </span>
                             <button
+                              type="button"
                               onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                              className="text-zinc-500 hover:text-zinc-950 active:scale-90 transition-transform p-0.5 cursor-pointer"
+                              className="w-8 h-8 flex items-center justify-center hover:bg-[#0D0D0D] hover:text-[#FFF8EC] cursor-pointer transition-colors"
                               title="Augmenter"
+                              aria-label={`Augmenter la quantité de ${item.name}`}
                             >
-                              <Plus className="w-3.5 h-3.5" />
+                              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
                           </div>
                         )}
 
                         <button
+                          type="button"
                           onClick={() => removeFromCart(item.id)}
-                          className="text-xs text-zinc-400 hover:text-zinc-700 underline underline-offset-2 transition-colors cursor-pointer ml-1"
+                          className="text-xs font-bold uppercase tracking-[0.04em] text-[#0D0D0D] hover:text-[#FF5500] underline underline-offset-2 cursor-pointer transition-colors"
                         >
                           Supprimer
                         </button>
@@ -260,49 +338,48 @@ export default function CartDrawer() {
                 ))}
               </div>
 
-              {/* Cross-Sell Block */}
               <CartCrossSell variant="drawer" />
             </div>
           )}
         </div>
 
-        {/* 4. Docked Bottom Footer */}
+        {/* 3. Pied fixe : total + bouton de commande orange (élément important) */}
         {cartItems.length > 0 && (
-          <div className="shrink-0 px-6 py-5 border-t border-zinc-100 bg-white space-y-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-            
-            {/* Loyalty Points Info Line */}
+          <div className="shrink-0 px-5 sm:px-6 py-4 border-t-2 border-[#0D0D0D] bg-[#FFF8EC] space-y-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             {pointsEarned > 0 && (
-              <div className="flex items-center justify-between text-xs text-zinc-600 font-sans px-1">
-                <span className="flex items-center gap-1.5 text-xs">
-                  <span>👑</span>
-                  <span><strong>+{pointsEarned} points</strong> Spoolio gagnés</span>
+              <div className="flex items-center justify-between text-xs font-semibold text-[#0D0D0D]">
+                <span>
+                  <strong className="font-black">+{pointsEarned} points</strong> Spoolio gagnés
                 </span>
-                <span className="text-[10px] font-mono font-bold text-[#ff4f00] bg-[#ff4f00]/10 border border-[#ff4f00]/25 px-2 py-0.5 rounded-full">
+                <span className="text-[11px] font-black uppercase px-2 py-0.5 border-2 border-[#0D0D0D] bg-white">
                   +{pointsEarned} PTS
                 </span>
               </div>
             )}
 
-            {/* Promo Discount Row */}
-            {appliedPromo && (discountAmount > 0 || appliedPromo.discountType === "free_shipping") && (
-              <div className="flex items-center justify-between text-xs text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-200">
-                <span>Code promo : {appliedPromo.code}</span>
-                <span className="font-mono">
-                  {appliedPromo.discountType === "free_shipping" ? "Port Offert" : `-${discountAmount.toFixed(2).replace('.', ',')} €`}
-                </span>
-              </div>
-            )}
+            {appliedPromo &&
+              (discountAmount > 0 || appliedPromo.discountType === "free_shipping") && (
+                <div className="flex items-center justify-between text-xs font-black bg-white border-2 border-[#0D0D0D] px-3 py-2 text-[#0D0D0D]">
+                  <span>Code promo : {appliedPromo.code}</span>
+                  <span className="tabular-nums">
+                    {appliedPromo.discountType === "free_shipping"
+                      ? "Port offert"
+                      : `-${discountAmount.toFixed(2).replace(".", ",")} €`}
+                  </span>
+                </div>
+              )}
 
-            {/* Main Action Button - Spoolio Orange Pill */}
             <button
+              type="button"
               onClick={handleGoToCart}
-              className="w-full py-4 px-6 rounded-full bg-[#ff4f00] hover:bg-[#e04500] text-white font-bold text-sm sm:text-base tracking-wide transition-all shadow-md shadow-[#ff4f00]/20 active:scale-[0.99] flex items-center justify-center cursor-pointer"
+              className="no-invert w-full h-13 px-6 bg-[#FF5500] hover:bg-[#0D0D0D] text-[#0D0D0D] hover:text-[#FFF8EC] border-2 border-[#0D0D0D] font-be-vietnam font-black uppercase text-sm tracking-[0.05em] flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D0D0D]"
             >
-              <span>Passer la commande • {finalTotal.toFixed(2).replace('.', ',')} €</span>
+              <span>
+                Passer la commande — {finalTotal.toFixed(2).replace(".", ",")} €
+              </span>
             </button>
 
-            {/* Subtext */}
-            <p className="text-xs text-zinc-400 text-center font-normal">
+            <p className="text-[11px] font-semibold text-[#0D0D0D]/75 text-center">
               Livraison et taxes calculées à l&apos;étape suivante
             </p>
           </div>
