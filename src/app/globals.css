@@ -18,6 +18,29 @@
   --font-mono: monospace;
 }
 
+/* =========================================================================
+   SPOOLIO NEO-BRUTALISME POP — DESIGN TOKENS (LOT 0)
+   ========================================================================= */
+:root {
+  --nb-cream: #FFF8EC;
+  --nb-black: #0D0D0D;
+  --nb-orange: #FF5500;
+  --nb-yellow: #FFD23F;
+  --nb-sky: #7CC6FF;
+  --nb-white: #FFFFFF;
+
+  --nb-border-width: 2px;
+  --nb-border: 2px solid #0D0D0D;
+  --nb-radius: 0px;
+
+  --nb-font: var(--font-be-vietnam-pro), sans-serif;
+  --nb-h1: clamp(32px, 5vw, 68px);
+  --nb-h2: clamp(26px, 4vw, 52px);
+  --nb-h3: clamp(18px, 2.2vw, 28px);
+  --nb-h4: clamp(14px, 1.4vw, 18px);
+  --nb-container-max: 1440px;
+}
+
 .font-righteous {
   font-family: var(--font-righteous), cursive, sans-serif;
 }
