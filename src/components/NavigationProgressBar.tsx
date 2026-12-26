@@ -3,13 +3,38 @@
 import { useEffect, useState, useRef, useCallback, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
-function ProgressWatcher({ onComplete }: { onComplete: () => void }) {
+function ProgressWatcher({
+  onComplete,
+  isPopStateRef,
+}: {
+  onComplete: () => void;
+  isPopStateRef: React.MutableRefObject<boolean>;
+}) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const prevPathnameRef = useRef<string | null>(null);
 
   useEffect(() => {
     onComplete();
-  }, [pathname, searchParams, onComplete]);
+
+    const prevPath = prevPathnameRef.current;
+    prevPathnameRef.current = pathname;
+
+    // On client-side forward navigation to a different route (no hash), always reset scroll to top
+    if (
+      prevPath !== null &&
+      prevPath !== pathname &&
+      !isPopStateRef.current &&
+      typeof window !== "undefined" &&
+      !window.location.hash
+    ) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      });
+    }
+    isPopStateRef.current = false;
+  }, [pathname, searchParams, onComplete, isPopStateRef]);
 
   return null;
 }
@@ -19,6 +44,7 @@ export default function NavigationProgressBar() {
   const [visible, setVisible] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const resetTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const isPopStateRef = useRef<boolean>(false);
 
   const startProgress = useCallback(() => {
     if (resetTimerRef.current) {
@@ -88,6 +114,7 @@ export default function NavigationProgressBar() {
     };
 
     const handlePopState = () => {
+      isPopStateRef.current = true;
       startProgress();
     };
 
@@ -105,7 +132,7 @@ export default function NavigationProgressBar() {
   return (
     <>
       <Suspense fallback={null}>
-        <ProgressWatcher onComplete={completeProgress} />
+        <ProgressWatcher onComplete={completeProgress} isPopStateRef={isPopStateRef} />
       </Suspense>
 
       {visible && (
