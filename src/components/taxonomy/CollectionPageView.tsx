@@ -5,13 +5,9 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
+import { NbLinkButton } from "@/components/ui/nb";
 import type { CollectionPageData } from "@/services/collectionService";
-import {
-  Sparkles,
-  ArrowRight,
-  Boxes,
-  Layers,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 interface CollectionPageViewProps {
   data: CollectionPageData;
@@ -38,7 +34,6 @@ export default function CollectionPageView({ data }: CollectionPageViewProps) {
     <div className="min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col justify-between selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
       <Header variant="home-light" />
 
-      {/* Un seul bandeau de couleur en haut de page */}
       <section className="w-full bg-[#FFD23F] border-b-2 border-[#0D0D0D] pt-24 sm:pt-28 pb-8 sm:pb-10">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -66,7 +61,7 @@ export default function CollectionPageView({ data }: CollectionPageViewProps) {
               className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.04em] text-[#0D0D0D] hover:underline shrink-0"
             >
               <span>Toute la boutique</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
           </div>
 
@@ -85,13 +80,11 @@ export default function CollectionPageView({ data }: CollectionPageViewProps) {
       </section>
 
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-8 pb-16">
-
-        {/* 3. NAVIGATION CONTEXTUELLE DES COLLECTIONS (Chips élégantes) */}
         {siblingCollections.length > 1 && (
           <nav className="mb-8" aria-label="Autres collections">
             <div className="flex items-center justify-between mb-2.5">
-              <span className="text-xs font-mono uppercase tracking-wider text-zinc-500 font-semibold flex items-center gap-1.5">
-                <span>Collections Spoolio</span>
+              <span className="text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]/75">
+                Collections Spoolio
               </span>
             </div>
 
@@ -102,19 +95,20 @@ export default function CollectionPageView({ data }: CollectionPageViewProps) {
                   <Link
                     key={sib.id}
                     href={sib.url}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all whitespace-nowrap shrink-0 border flex items-center gap-2 ${
+                    className={`px-3.5 py-2 text-xs font-black uppercase tracking-[0.04em] transition-colors whitespace-nowrap shrink-0 border-2 border-[#0D0D0D] flex items-center gap-2 ${
                       isCurrent
-                        ? "bg-zinc-900 text-white border-zinc-900 shadow-xs"
-                        : "bg-white text-zinc-700 border-[#E4E4E0] hover:border-zinc-300 hover:bg-[#FAF9F6]"
+                        ? "no-invert bg-[#0D0D0D] text-[#FFF8EC]"
+                        : "bg-white text-[#0D0D0D] hover:bg-[#FFD23F]"
                     }`}
+                    style={isCurrent ? { color: "#FFF8EC" } : undefined}
                   >
                     <span>{sib.name}</span>
                     {sib.productCount > 0 && (
                       <span
-                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
+                        className={`text-[10px] font-black px-1.5 py-0.5 border ${
                           isCurrent
-                            ? "bg-zinc-800 text-zinc-300"
-                            : "bg-zinc-100 text-zinc-500"
+                            ? "border-[#FFF8EC]/40 text-[#FFF8EC]"
+                            : "border-[#0D0D0D] bg-[#FFF8EC] text-[#0D0D0D]"
                         }`}
                       >
                         {sib.productCount}
@@ -127,24 +121,20 @@ export default function CollectionPageView({ data }: CollectionPageViewProps) {
           </nav>
         )}
 
-        {/* 4. BARRE DE STATUT & TRI */}
-        <div className="flex items-center justify-between gap-4 py-3 mb-6 border-b border-[#E4E4E0]/60">
-          <div className="text-xs font-mono text-zinc-500">
-            <span>
-              Affichage de <strong className="text-zinc-900">{sortedProducts.length}</strong> pièce
-              {sortedProducts.length > 1 ? "s" : ""}
-            </span>
+        <div className="flex flex-wrap items-center justify-between gap-4 py-3 mb-6 border-b-2 border-[#0D0D0D]">
+          <div className="text-xs font-black uppercase tracking-[0.05em] text-[#0D0D0D]">
+            Affichage de {sortedProducts.length} pièce{sortedProducts.length > 1 ? "s" : ""}
           </div>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="collection-sort-select" className="text-xs font-mono text-zinc-500 hidden sm:inline">
+            <label htmlFor="collection-sort-select" className="text-xs font-black uppercase tracking-[0.05em] text-[#0D0D0D] hidden sm:inline">
               Tri :
             </label>
             <select
               id="collection-sort-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="text-xs font-mono bg-white border border-[#E4E4E0] rounded-lg px-2.5 py-1.5 text-zinc-800 focus:outline-none focus:border-[#FF5500] cursor-pointer"
+              className="nb-field h-12 min-h-[48px] text-base font-bold bg-white border-2 border-[#0D0D0D] px-3.5 text-[#0D0D0D] cursor-pointer"
             >
               <option value="default">Ordre catalogue</option>
               <option value="price-asc">Prix croissant</option>
@@ -154,17 +144,15 @@ export default function CollectionPageView({ data }: CollectionPageViewProps) {
           </div>
         </div>
 
-        {/* 5. GRILLE PRODUITS AVEC CONTEXTE SUBTIL */}
         {sortedProducts.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 mb-12">
             {sortedProducts.map((p, index) => {
               const ctx = productContextMap[p.id];
               return (
                 <div key={p.id} className="h-full flex flex-col">
-                  {/* Petit badge contextuel discret au-dessus de la carte */}
                   {ctx?.universeName && (
-                    <div className="text-[10px] font-mono text-zinc-400 mb-1 px-1 truncate">
-                      {ctx.universeName} {ctx.categoryName ? `› ${ctx.categoryName}` : ""}
+                    <div className="text-[11px] font-black uppercase tracking-[0.04em] text-[#0D0D0D]/70 mb-1 truncate">
+                      {ctx.universeName} {ctx.categoryName ? `· ${ctx.categoryName}` : ""}
                     </div>
                   )}
                   <div className="flex-1">
@@ -175,42 +163,32 @@ export default function CollectionPageView({ data }: CollectionPageViewProps) {
             })}
           </div>
         ) : (
-          /* 6. ÉTAT VIDE */
-          <div className="py-20 flex flex-col items-center justify-center gap-3 bg-white border border-[#E4E4E0] rounded-2xl max-w-lg mx-auto text-center shadow-xs my-8 px-6">
-            <span className="text-4xl select-none" aria-hidden="true">
-              ✨
-            </span>
-            <h3 className="text-base font-extrabold text-zinc-950 mt-2">
+          <div className="py-16 flex flex-col items-center justify-center gap-4 bg-white border-2 border-[#0D0D0D] max-w-lg mx-auto text-center my-8 px-6">
+            <h3 className="text-lg font-black uppercase text-[#0D0D0D]">
               Cette collection sera bientôt disponible
             </h3>
-            <p className="text-xs text-zinc-500 max-w-sm leading-relaxed">
-              Les pièces de la collection {collection.name} sont actuellement en cours de préparation
-              dans notre atelier.
+            <p className="text-sm text-[#0D0D0D]/80 max-w-sm leading-relaxed font-medium">
+              Les pièces de la collection {collection.name} sont actuellement en cours de préparation dans notre atelier.
             </p>
-            <Link
-              href="/boutique"
-              className="mt-4 px-4 py-2 text-xs font-bold text-white bg-zinc-900 hover:bg-black rounded-lg transition-colors cursor-pointer"
-            >
+            <NbLinkButton href="/boutique" variant="black" size="md">
               Découvrir la boutique
-            </Link>
+            </NbLinkButton>
           </div>
         )}
 
-        {/* 7. FOOTER ÉDITORIAL DE LA COLLECTION */}
-        <section className="mt-16 pt-8 border-t border-[#E4E4E0] text-center max-w-xl mx-auto">
-          <p className="text-xs font-mono text-zinc-400 uppercase tracking-widest mb-2">
-            // SÉLECTION EXCLUSIVE SPOOLIO V2.1
+        <section className="mt-16 pt-8 border-t-2 border-[#0D0D0D] text-center max-w-xl mx-auto">
+          <p className="text-xs font-black text-[#0D0D0D] uppercase tracking-[0.08em] mb-2">
+            Sélection Spoolio · Atelier Comines
           </p>
-          <p className="text-xs text-zinc-500 leading-relaxed">
-            Chaque pièce de la collection <strong>{collection.name}</strong> répond à une direction
-            artistique précise, conçue et fabriquée avec passion dans notre atelier à Comines.
+          <p className="text-sm text-[#0D0D0D]/80 font-medium leading-relaxed">
+            Chaque pièce de la collection <strong>{collection.name}</strong> répond à une direction artistique précise, conçue et fabriquée dans notre atelier à Comines.
           </p>
-          <div className="mt-4 flex items-center justify-center gap-4 text-xs font-semibold">
+          <div className="mt-4 flex items-center justify-center gap-4 text-xs font-black uppercase tracking-[0.05em]">
             <Link
               href="/boutique"
-              className="text-zinc-700 hover:text-[#FF5500] transition-colors inline-flex items-center gap-1"
+              className="text-[#0D0D0D] hover:text-[#FF5500] transition-colors"
             >
-              <span>Voir tout le catalogue boutique →</span>
+              Voir tout le catalogue boutique →
             </Link>
           </div>
         </section>

@@ -5,14 +5,9 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
+import { NbLinkButton } from "@/components/ui/nb";
 import type { CategoryPageData } from "@/services/categoryService";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Boxes,
-  RotateCcw,
-  Compass,
-} from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 interface CategoryPageViewProps {
   data: CategoryPageData;
@@ -39,7 +34,6 @@ export default function CategoryPageView({ data }: CategoryPageViewProps) {
     <div className="min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col justify-between selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
       <Header variant="home-light" />
 
-      {/* Un seul bandeau de couleur en haut de page */}
       <section className="w-full bg-[#7CC6FF] border-b-2 border-[#0D0D0D] pt-24 sm:pt-28 pb-8 sm:pb-10">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -69,7 +63,7 @@ export default function CategoryPageView({ data }: CategoryPageViewProps) {
               href={`/${universe.slug}`}
               className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.04em] text-[#0D0D0D] hover:underline shrink-0"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Univers {universe.name}</span>
             </Link>
           </div>
@@ -93,45 +87,42 @@ export default function CategoryPageView({ data }: CategoryPageViewProps) {
       </section>
 
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-8 pb-16">
-
-        {/* 3. NAVIGATION CONTEXTUELLE (Catégories du même univers) */}
         {siblingCategories.length > 1 && (
           <nav className="mb-8" aria-label="Catégories du même univers">
             <div className="flex items-center justify-between mb-2.5">
-              <span className="text-xs font-mono uppercase tracking-wider text-zinc-500 font-semibold">
-                Dans l'univers {universe.name} :
+              <span className="text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]/75">
+                Dans l&apos;univers {universe.name} :
               </span>
             </div>
 
             <div className="flex items-center gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar">
-              {/* Lien vers tout l'univers */}
               <Link
                 href={`/${universe.slug}`}
-                className="px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-zinc-600 border border-[#E4E4E0] hover:border-zinc-300 hover:bg-[#FAF9F6] transition-all whitespace-nowrap shrink-0"
+                className="px-3.5 py-2 text-xs font-black uppercase tracking-[0.04em] bg-white text-[#0D0D0D] border-2 border-[#0D0D0D] hover:bg-[#FFD23F] transition-colors whitespace-nowrap shrink-0"
               >
-                <span>Tout l'univers</span>
+                Tout l&apos;univers
               </Link>
 
-              {/* Chips des catégories sœurs */}
               {siblingCategories.map((sib) => {
                 const isCurrent = sib.slug === category.slug;
                 return (
                   <Link
                     key={sib.id}
                     href={sib.url}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all whitespace-nowrap shrink-0 border flex items-center gap-1.5 ${
+                    className={`px-3.5 py-2 text-xs font-black uppercase tracking-[0.04em] transition-colors whitespace-nowrap shrink-0 border-2 border-[#0D0D0D] flex items-center gap-2 ${
                       isCurrent
-                        ? "bg-zinc-900 text-white border-zinc-900 shadow-xs"
-                        : "bg-white text-zinc-700 border-[#E4E4E0] hover:border-zinc-300 hover:bg-[#FAF9F6]"
+                        ? "no-invert bg-[#0D0D0D] text-[#FFF8EC]"
+                        : "bg-white text-[#0D0D0D] hover:bg-[#FFD23F]"
                     }`}
+                    style={isCurrent ? { color: "#FFF8EC" } : undefined}
                   >
                     <span>{sib.name}</span>
                     {sib.productCount > 0 && (
                       <span
-                        className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                        className={`text-[10px] font-black px-1.5 py-0.5 border ${
                           isCurrent
-                            ? "bg-zinc-800 text-zinc-300"
-                            : "bg-zinc-100 text-zinc-500"
+                            ? "border-[#FFF8EC]/40 text-[#FFF8EC]"
+                            : "border-[#0D0D0D] bg-[#FFF8EC] text-[#0D0D0D]"
                         }`}
                       >
                         {sib.productCount}
@@ -144,24 +135,20 @@ export default function CategoryPageView({ data }: CategoryPageViewProps) {
           </nav>
         )}
 
-        {/* 4. BARRE DE TRI & RÉSULTATS */}
-        <div className="flex items-center justify-between gap-4 py-3 mb-6 border-b border-[#E4E4E0]/60">
-          <div className="text-xs font-mono text-zinc-500">
-            <span>
-              Affichage de <strong className="text-zinc-900">{sortedProducts.length}</strong> pièce
-              {sortedProducts.length > 1 ? "s" : ""}
-            </span>
+        <div className="flex flex-wrap items-center justify-between gap-4 py-3 mb-6 border-b-2 border-[#0D0D0D]">
+          <div className="text-xs font-black uppercase tracking-[0.05em] text-[#0D0D0D]">
+            Affichage de {sortedProducts.length} pièce{sortedProducts.length > 1 ? "s" : ""}
           </div>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="category-sort-select" className="text-xs font-mono text-zinc-500 hidden sm:inline">
+            <label htmlFor="category-sort-select" className="text-xs font-black uppercase tracking-[0.05em] text-[#0D0D0D] hidden sm:inline">
               Tri :
             </label>
             <select
               id="category-sort-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="text-xs font-mono bg-white border border-[#E4E4E0] rounded-lg px-2.5 py-1.5 text-zinc-800 focus:outline-none focus:border-[#FF5500] cursor-pointer"
+              className="nb-field h-12 min-h-[48px] text-base font-bold bg-white border-2 border-[#0D0D0D] px-3.5 text-[#0D0D0D] cursor-pointer"
             >
               <option value="default">Ordre catalogue</option>
               <option value="price-asc">Prix croissant</option>
@@ -171,7 +158,6 @@ export default function CategoryPageView({ data }: CategoryPageViewProps) {
           </div>
         </div>
 
-        {/* 5. GRILLE PRODUITS */}
         {sortedProducts.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 mb-12">
             {sortedProducts.map((p, index) => (
@@ -181,49 +167,40 @@ export default function CategoryPageView({ data }: CategoryPageViewProps) {
             ))}
           </div>
         ) : (
-          /* 6. ÉTAT VIDE */
-          <div className="py-20 flex flex-col items-center justify-center gap-3 bg-white border border-[#E4E4E0] rounded-2xl max-w-lg mx-auto text-center shadow-xs my-8 px-6">
-            <span className="text-4xl select-none" aria-hidden="true">
-              📦
-            </span>
-            <h3 className="text-base font-extrabold text-zinc-950 mt-2">
+          <div className="py-16 flex flex-col items-center justify-center gap-4 bg-white border-2 border-[#0D0D0D] max-w-lg mx-auto text-center my-8 px-6">
+            <h3 className="text-lg font-black uppercase text-[#0D0D0D]">
               Aucune création active dans cette catégorie
             </h3>
-            <p className="text-xs text-zinc-500 max-w-sm leading-relaxed">
-              Il n'y a pas encore d'objet publié pour {category.name}. Découvrez les autres créations
-              de l'univers {universe.name}.
+            <p className="text-sm text-[#0D0D0D]/80 max-w-sm leading-relaxed font-medium">
+              Il n&apos;y a pas encore d&apos;objet publié pour {category.name}. Découvre les autres créations de l&apos;univers {universe.name}.
             </p>
-            <Link
-              href={`/${universe.slug}`}
-              className="mt-4 px-4 py-2 text-xs font-bold text-white bg-zinc-900 hover:bg-black rounded-lg transition-colors cursor-pointer"
-            >
-              Explorer l'univers {universe.name}
-            </Link>
+            <NbLinkButton href={`/${universe.slug}`} variant="black" size="md">
+              Explorer l&apos;univers {universe.name}
+            </NbLinkButton>
           </div>
         )}
 
-        {/* 7. PIED DE PAGE CONTEXTUEL */}
-        <section className="mt-16 pt-8 border-t border-[#E4E4E0] text-center max-w-xl mx-auto">
-          <p className="text-xs font-mono text-zinc-400 uppercase tracking-widest mb-2">
-            // FABRICATION ATELIER COMINES
+        <section className="mt-16 pt-8 border-t-2 border-[#0D0D0D] text-center max-w-xl mx-auto">
+          <p className="text-xs font-black text-[#0D0D0D] uppercase tracking-[0.08em] mb-2">
+            Fabrication atelier Comines
           </p>
-          <p className="text-xs text-zinc-500 leading-relaxed">
+          <p className="text-sm text-[#0D0D0D]/80 font-medium leading-relaxed">
             Chaque pièce de la catégorie <strong>{category.name}</strong> est conçue et imprimée en 3D
-            dans notre atelier à Comines avec des matériaux durables et une finition manuelle soignée.
+            dans notre atelier à Comines avec du PLA biosourcé et une finition soignée.
           </p>
-          <div className="mt-4 flex items-center justify-center gap-4 text-xs font-semibold">
+          <div className="mt-4 flex items-center justify-center gap-4 text-xs font-black uppercase tracking-[0.05em]">
             <Link
               href={`/${universe.slug}`}
-              className="text-zinc-700 hover:text-[#FF5500] transition-colors inline-flex items-center gap-1"
+              className="text-[#0D0D0D] hover:text-[#FF5500] transition-colors"
             >
-              <span>← Univers {universe.name}</span>
+              ← Univers {universe.name}
             </Link>
-            <span className="text-zinc-300">•</span>
+            <span>·</span>
             <Link
               href="/boutique"
-              className="text-zinc-700 hover:text-[#FF5500] transition-colors inline-flex items-center gap-1"
+              className="text-[#0D0D0D] hover:text-[#FF5500] transition-colors"
             >
-              <span>Toute la boutique →</span>
+              Toute la boutique →
             </Link>
           </div>
         </section>

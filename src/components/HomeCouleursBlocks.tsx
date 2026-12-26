@@ -284,7 +284,7 @@ function DropColorBlock({ drop }: { drop: Drop }) {
                 }}
               >
                 <span
-                  className="w-2 h-2 rounded-full"
+                  className="w-2 h-2"
                   style={{
                     backgroundColor:
                       currentStatus === "live"
@@ -334,25 +334,29 @@ function DropColorBlock({ drop }: { drop: Drop }) {
                   <span>C&apos;est noté ! Tu seras prévenu dès l&apos;ouverture.</span>
                 </div>
               ) : (
-                <form onSubmit={handleNotifySubmit} className="flex flex-col gap-2 max-w-md">
+                <form onSubmit={handleNotifySubmit} noValidate className="flex flex-col gap-2 max-w-md">
                   <div className="flex flex-col sm:flex-row gap-2.5">
                     <input
                       type="email"
                       required
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (error) setError(null);
+                      }}
                       placeholder="ton@email.fr"
-                      aria-label="Adresse email pour être prévenu de la sortie du drop"
-                      className="w-full sm:flex-1 h-12 sm:h-13 min-h-[48px] px-4 py-3 bg-[#FFF8EC] text-[#0D0D0D] placeholder:text-[#0D0D0D]/55 border-2 border-[#0D0D0D] text-base sm:text-sm font-semibold focus:outline-none"
+                      aria-label="Adresse e-mail pour être prévenu de la sortie du drop"
+                      aria-invalid={error ? true : undefined}
+                      className="nb-field w-full sm:flex-1 h-12 min-h-[48px] px-4 bg-white text-[#0D0D0D] placeholder:text-[#0D0D0D]/55 border-2 border-[#0D0D0D] text-base font-semibold"
                     />
                     <button
                       type="submit"
                       disabled={loading}
-                      className="no-invert w-full sm:w-auto h-12 sm:h-13 min-h-[48px] px-6 bg-[#0D0D0D] hover:bg-[#0D0D0D]/85 disabled:opacity-50 text-[#FFF8EC] font-be-vietnam font-black uppercase text-xs sm:text-sm tracking-[0.04em] inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-colors"
+                      className="no-invert w-full sm:w-auto h-12 min-h-[48px] px-6 bg-[#0D0D0D] hover:bg-[#0D0D0D]/85 disabled:opacity-50 text-[#FFF8EC] border-2 border-[#0D0D0D] font-be-vietnam font-black uppercase text-xs sm:text-sm tracking-[0.04em] inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-colors"
                       style={{ color: "#FFF8EC" }}
                     >
                       {loading ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                       ) : (
                         <>
                           <span style={{ color: "#FFF8EC" }}>Me prévenir</span>
@@ -363,8 +367,8 @@ function DropColorBlock({ drop }: { drop: Drop }) {
                   </div>
                   {error && (
                     <p
-                      className="text-xs font-bold px-2.5 py-1 bg-[#0D0D0D] text-[#FFD23F] w-fit"
-                      style={{ color: "#FFD23F" }}
+                      role="alert"
+                      className="text-xs font-black px-2.5 py-1.5 bg-[#FFD23F] border-2 border-[#0D0D0D] text-[#0D0D0D] w-fit"
                     >
                       {error}
                     </p>

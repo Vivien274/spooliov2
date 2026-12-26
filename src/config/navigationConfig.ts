@@ -1,5 +1,5 @@
 /**
- * Spoolio Navigation Configuration V2.1
+ * Spoolio Navigation Configuration V2.2
  * Architecture centralisée du header, du mega-menu et du menu mobile.
  */
 
@@ -50,6 +50,7 @@ export interface MainNavItem {
 
 /**
  * Entrées principales de la barre de navigation desktop
+ * (Noël retiré du menu sans supprimer la page /noel)
  */
 export const MAIN_NAV_ITEMS: MainNavItem[] = [
   {
@@ -58,14 +59,6 @@ export const MAIN_NAV_ITEMS: MainNavItem[] = [
     href: "/boutique",
     hasDropdown: true,
     type: "shop",
-  },
-  {
-    id: "noel",
-    label: "Noël",
-    href: "/noel",
-    hasDropdown: false,
-    type: "link",
-    badge: "✦",
   },
   {
     id: "drops",
@@ -106,11 +99,12 @@ export const MAIN_NAV_ITEMS: MainNavItem[] = [
 
 /**
  * Mega-Menu Boutique : 4 Univers & Catégories
+ * Mêmes noms d'univers que sur la page d'accueil.
  */
 export const SHOP_UNIVERSES: NavUnivers[] = [
   {
     id: "art-toys",
-    label: "Art Toys & Collectibles",
+    label: "Art Toys & Curiosités",
     href: "/art-toys",
     shortDesc: "Personnages & curiosités",
     iconName: "Sparkles",
@@ -128,10 +122,8 @@ export const SHOP_UNIVERSES: NavUnivers[] = [
     iconName: "Zap",
     categories: [
       { label: "Clickers", href: "/tactile/clickers" },
-      { label: "Créateur de Clicker", href: "/createur-cliqueur", badge: "Sur-mesure" },
       { label: "Fidgets", href: "/tactile/fidgets" },
       { label: "Mécanismes", href: "/tactile/mecanismes" },
-      { label: "Boussole sensorielle", href: "/boussole-sensorielle", badge: "Quiz" },
     ],
   },
   {
@@ -152,7 +144,7 @@ export const SHOP_UNIVERSES: NavUnivers[] = [
   },
   {
     id: "tabletop",
-    label: "Tabletop",
+    label: "Tabletop & Jeux",
     href: "/tabletop",
     shortDesc: "Jeux & accessoires",
     iconName: "Dices",
@@ -165,7 +157,7 @@ export const SHOP_UNIVERSES: NavUnivers[] = [
 ];
 
 /**
- * Dropdown Collections : 8 collections thématiques
+ * Dropdown Collections : collections thématiques
  */
 export const COLLECTIONS_LIST: NavCollection[] = [
   {
@@ -173,7 +165,6 @@ export const COLLECTIONS_LIST: NavCollection[] = [
     label: "Cabinet noir",
     href: "/collections/cabinet-noir",
     tagline: "Édition dark & matières sombres",
-    badge: "Capsule",
     iconName: "Moon",
   },
   {
@@ -242,15 +233,9 @@ export const COLLECTIONS_LIST: NavCollection[] = [
 ];
 
 /**
- * Dropdown L'Atelier : Pages institutionnelles & support
+ * Dropdown L'Atelier : pages institutionnelles & support
  */
 export const WORKSHOP_PAGES = [
-  {
-    label: "Boussole Sensorielle",
-    href: "/boussole-sensorielle",
-    desc: "Guide interactif des sensations tactiles",
-    iconName: "Compass" as const,
-  },
   {
     label: "Histoire & Savoir-faire",
     href: "/a-propos",
@@ -264,21 +249,33 @@ export const WORKSHOP_PAGES = [
     iconName: "BookOpen" as const,
   },
   {
-    label: "FAQ & Contact",
+    label: "FAQ",
     href: "/faq",
     desc: "Questions fréquentes, retraits & SAV",
     iconName: "HelpCircle" as const,
   },
   {
-    label: "Espace Professionnels",
+    label: "Contact",
+    href: "/contact",
+    desc: "Écrire à l'atelier de Comines",
+    iconName: "HelpCircle" as const,
+  },
+  {
+    label: "Espace Pro",
     href: "/pro",
     desc: "Commandes volumiques, B2B & sur-mesure",
     iconName: "Building2" as const,
   },
+  {
+    label: "Carte cadeau",
+    href: "/carte-cadeau",
+    desc: "Offrir un bon valable sur toute la boutique",
+    iconName: "Palette" as const,
+  },
 ];
 
 /**
- * Carte éditoriale du mega-menu Boutique
+ * Carte éditoriale du mega-menu Boutique (legacy)
  */
 export const EDITORIAL_MEGA_CARD = {
   badge: "CONCEPT STORE ATELIER",

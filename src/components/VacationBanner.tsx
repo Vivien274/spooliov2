@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Palmtree, X, ArrowRight, Pause, Play } from "lucide-react";
+import { X, ArrowRight, Pause, Play } from "lucide-react";
 import { AnnouncementBannerConfig, DEFAULT_BANNER_CONFIG } from "@/app/api/announcement-banner/route";
 
 export default function VacationBanner() {
@@ -12,7 +12,6 @@ export default function VacationBanner() {
   const [isPaused, setIsPaused] = useState<boolean>(false);
 
   useEffect(() => {
-    // Check local dismissal status first
     try {
       const isDismissed = sessionStorage.getItem("spoolio_vacation_banner_dismissed");
       if (isDismissed === "true") {
@@ -20,9 +19,8 @@ export default function VacationBanner() {
         setLoading(false);
         return;
       }
-    } catch (e) {}
+    } catch {}
 
-    // Fetch dynamic banner configuration from server
     const fetchConfig = async () => {
       try {
         const res = await fetch("/api/announcement-banner", { cache: "no-store" });
@@ -47,25 +45,23 @@ export default function VacationBanner() {
     setIsVisible(false);
     try {
       sessionStorage.setItem("spoolio_vacation_banner_dismissed", "true");
-    } catch (e) {}
+    } catch {}
   };
 
   if (loading || !isVisible || !config.enabled) return null;
 
-  const gradientClass = config.bgGradient || "from-[#12131c] via-[#1c1e2d] to-[#12131c]";
   const totalChars = (config.badgeText?.length || 0) + (config.message?.length || 0) + (config.buttonText?.length || 0);
   const marqueeDuration = Math.max(14, Math.round(totalChars * 0.22));
 
   const renderBannerContent = (isDuplicate = false) => (
     <>
       {config.badgeText && (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 text-white text-[9px] sm:text-[10px] font-black uppercase tracking-wider shrink-0 shadow-xs">
-          <Palmtree className="w-3 h-3 text-amber-200 shrink-0" aria-hidden="true" />
-          <span>{config.badgeText}</span>
+        <span className="inline-flex items-center px-2 py-0.5 bg-[#FFD23F] text-[#0D0D0D] text-[10px] font-black uppercase tracking-wider shrink-0">
+          {config.badgeText}
         </span>
       )}
 
-      <p className="leading-tight font-sans tracking-wide text-white">
+      <p className="leading-tight font-be-vietnam font-bold tracking-wide text-[#FFF8EC]" style={{ color: "#FFF8EC" }}>
         {config.message}
       </p>
 
@@ -73,7 +69,8 @@ export default function VacationBanner() {
         <Link
           href={config.buttonLink}
           tabIndex={isDuplicate ? -1 : undefined}
-          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-gray-900 font-bold text-[10px] sm:text-xs hover:bg-amber-100 transition-colors shadow-xs shrink-0 ml-1"
+          className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#FFF8EC] text-[#0D0D0D] font-black uppercase text-[10px] hover:bg-[#FF5500] transition-colors shrink-0 ml-1"
+          style={{ color: "#0D0D0D" }}
         >
           <span>{config.buttonText}</span>
           <ArrowRight className="w-3 h-3" aria-hidden="true" />
@@ -84,16 +81,10 @@ export default function VacationBanner() {
 
   return (
     <div
-      className={`no-invert w-full bg-gradient-to-r ${gradientClass} text-white py-1.5 px-2.5 sm:px-6 relative z-50 border-b border-white/10 shadow-sm flex items-center justify-between gap-2 text-[11px] sm:text-xs font-medium transition-colors duration-300`}
+      className="no-invert w-full bg-[#0D0D0D] text-[#FFF8EC] py-2 px-3 sm:px-6 relative z-50 border-b-2 border-[#0D0D0D] flex items-center justify-between gap-2 text-[11px] sm:text-xs font-bold"
+      style={{ color: "#FFF8EC" }}
     >
-      {/* Mobile: défilement continu (marquee) pour lire tout le message sans troncature */}
-      <div
-        className="flex sm:hidden flex-1 min-w-0 overflow-hidden"
-        style={{
-          maskImage: "linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%)",
-          WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%)",
-        }}
-      >
+      <div className="flex sm:hidden flex-1 min-w-0 overflow-hidden">
         <div
           className="animate-announcement-marquee items-center motion-reduce:w-full motion-reduce:justify-center"
           data-paused={isPaused ? "true" : "false"}
@@ -111,17 +102,15 @@ export default function VacationBanner() {
         </div>
       </div>
 
-      {/* Desktop: affichage statique centré */}
       <div className="hidden sm:flex mx-auto items-center justify-center gap-2.5 text-center flex-1 min-w-0">
         {renderBannerContent(false)}
       </div>
 
-      {/* Contrôles (pause sur mobile + fermeture si activée) */}
       <div className="flex items-center gap-1 shrink-0">
         <button
           type="button"
           onClick={() => setIsPaused((prev) => !prev)}
-          className="sm:hidden motion-reduce:hidden p-1 rounded-full hover:bg-white/20 transition-colors text-white/80 hover:text-white cursor-pointer"
+          className="sm:hidden motion-reduce:hidden p-1 hover:bg-[#FFF8EC]/20 transition-colors text-[#FFF8EC] cursor-pointer"
           aria-label={isPaused ? "Reprendre le défilement du bandeau" : "Mettre en pause le défilement du bandeau"}
           title={isPaused ? "Reprendre le défilement" : "Mettre en pause"}
         >
@@ -132,7 +121,7 @@ export default function VacationBanner() {
           <button
             type="button"
             onClick={handleDismiss}
-            className="p-0.5 sm:p-1 rounded-full hover:bg-white/20 transition-colors text-white/80 hover:text-white shrink-0 cursor-pointer"
+            className="p-0.5 sm:p-1 hover:bg-[#FFF8EC]/20 transition-colors text-[#FFF8EC] shrink-0 cursor-pointer"
             title="Masquer l'information"
             aria-label="Fermer le bandeau d'information"
           >

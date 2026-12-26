@@ -4,6 +4,19 @@ import { useState } from "react";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import {
+  NbInput,
+  NbSelect,
+  NbTextarea,
+  NbButton,
+  NbAlert,
+} from "@/components/ui/nb";
+
+interface ProFieldErrors {
+  name?: string;
+  email?: string;
+  projectDesc?: string;
+}
 
 export default function ProClient() {
   const [name, setName] = useState<string>("");
@@ -16,25 +29,39 @@ export default function ProClient() {
   const [loading, setLoading] = useState<boolean>(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<ProFieldErrors>({});
+
+  const validateFields = (): boolean => {
+    const next: ProFieldErrors = {};
+    if (!name.trim()) next.name = "Indique ton nom.";
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      next.email = "Indique une adresse e-mail valide.";
+    }
+    if (!projectDesc.trim()) next.projectDesc = "Décris ton projet avant d'envoyer.";
+    setFieldErrors(next);
+    return Object.keys(next).length === 0;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError(null);
     setSuccessMessage(null);
+    if (!validateFields()) return;
 
+    setLoading(true);
     try {
       const res = await fetch("/api/contact-pro", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name,
-          company,
-          email,
-          phone,
+          name: name.trim(),
+          company: company.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
           clientType,
-          quantity,
-          projectDesc
+          quantity: quantity.trim(),
+          projectDesc: projectDesc.trim(),
         }),
       });
 
@@ -44,13 +71,13 @@ export default function ProClient() {
       }
 
       setSuccessMessage(data.message);
-      // Reset form
       setName("");
       setCompany("");
       setEmail("");
       setPhone("");
       setQuantity("");
       setProjectDesc("");
+      setFieldErrors({});
     } catch (err: any) {
       setError(err.message || "Erreur de connexion.");
     } finally {
@@ -62,7 +89,6 @@ export default function ProClient() {
     <div className="min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col justify-between selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
       <Header variant="home-light" />
 
-      {/* Un seul bandeau de couleur en haut de page */}
       <section className="w-full bg-[#FFD23F] border-b-2 border-[#0D0D0D] pt-24 sm:pt-28 pb-10 sm:pb-12">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
           <nav className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]/75 mb-4 select-none">
@@ -91,104 +117,101 @@ export default function ProClient() {
         </div>
       </section>
 
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-12 pb-16">
-
-        {/* Target Clients Grid */}
-        <section className="mb-20">
-          <h2 className="text-2xl sm:text-4xl font-bold tracking-tight font-righteous text-zinc-950 text-center mb-12">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-12 pb-20 space-y-16">
+        <section>
+          <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-[-0.025em] text-[#0D0D0D] mb-8">
             À qui s&apos;adresse l&apos;offre Pro ?
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 font-sans">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[
               {
-                title: "🏆 Clubs Sportifs & Associations",
-                desc: "Valorisez vos événements, fédérez vos membres ou offrez des récompenses uniques. Nous créons des goodies de club personnalisés à votre logo, des porte-clés et des badges de fidélité originaux en petite ou moyenne série.",
-                examples: "Porte-clés logotés, jetons de caddie personnalisés, médailles en PLA biosourcé."
+                title: "Clubs sportifs & associations",
+                desc: "Valorisez vos événements, fédérez vos membres ou offrez des récompenses uniques. Nous créons des goodies de club personnalisés à votre logo, des porte-clés et des badges de fidélité en petite ou moyenne série.",
+                examples: "Porte-clés logotés, jetons de caddie personnalisés, médailles en PLA biosourcé.",
               },
               {
-                title: "🌸 Fleuristes & Décorateurs",
-                desc: "Présentez vos créations de manière esthétique et durable. Nous fabriquons des supports d'étiquettes de prix designs, des pinces pour plantes, des pots de fleurs auto-irrigants et des accessoires de décoration sur-mesure.",
-                examples: "Piquets de prix gravés, supports de fioles, cache-pots design."
+                title: "Fleuristes & décorateurs",
+                desc: "Présentez vos créations de manière nette et durable. Nous fabriquons des supports d'étiquettes de prix, des pinces pour plantes, des pots auto-irrigants et des accessoires de décoration sur-mesure.",
+                examples: "Piquets de prix gravés, supports de fioles, cache-pots.",
               },
               {
-                title: "🧼 Artisans, Créateurs & Commerces",
-                desc: "Donnez de la visibilité à vos produits sur les comptoirs. Nous concevons des porte-savons ergonomiques logotés (en partenariat avec des savonneries comme Cyaness), des présentoirs de comptoir et des enseignes publicitaires.",
-                examples: "Enseignes de comptoir, porte-savons de marque, supports de cartes de visite."
+                title: "Artisans, créateurs & commerces",
+                desc: "Donnez de la visibilité à vos produits sur les comptoirs. Nous concevons des porte-savons logotés (en partenariat avec des savonneries comme Cyaness), des présentoirs de comptoir et des enseignes.",
+                examples: "Enseignes de comptoir, porte-savons de marque, supports de cartes de visite.",
               },
               {
-                title: "💼 Entreprises & CSE",
-                desc: "Faites le choix de cadeaux d'affaires imprimés en France en PLA biosourcé qui se démarquent des goodies en plastique importés. Offrez à vos collaborateurs ou partenaires des objets personnalisés utiles et fabriqués localement en France.",
-                examples: "Supports de téléphone de bureau, organiseurs personnalisés, badges nominatifs."
-              }
+                title: "Entreprises & CSE",
+                desc: "Faites le choix de cadeaux d'affaires imprimés en France en PLA biosourcé qui se démarquent des goodies importés. Offrez à vos équipes ou partenaires des objets utiles et fabriqués localement.",
+                examples: "Supports de téléphone de bureau, organiseurs personnalisés, badges nominatifs.",
+              },
             ].map((client, idx) => (
               <div
                 key={idx}
-                className="bg-white border border-zinc-200/90 rounded-3xl p-6 sm:p-8 flex flex-col gap-4 hover:border-zinc-300 hover:shadow-md transition-all shadow-xs"
+                className="bg-white border-2 border-[#0D0D0D] p-6 sm:p-8 flex flex-col gap-4"
               >
-                <h3 className="text-lg sm:text-xl font-bold text-zinc-950 leading-tight font-outfit">
+                <h3 className="text-lg sm:text-xl font-black uppercase text-[#0D0D0D] leading-tight">
                   {client.title}
                 </h3>
-                <p className="text-sm sm:text-base text-zinc-600 leading-relaxed font-sans">
+                <p className="text-sm sm:text-base text-[#0D0D0D]/80 leading-relaxed font-medium">
                   {client.desc}
                 </p>
-                <div className="mt-auto pt-4 border-t border-zinc-100">
-                  <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider block mb-1 font-mono">Applications :</span>
-                  <span className="text-xs sm:text-sm text-[#ff4f00] font-semibold block">{client.examples}</span>
+                <div className="mt-auto pt-4 border-t-2 border-[#0D0D0D]">
+                  <span className="text-[11px] font-black text-[#0D0D0D]/70 uppercase tracking-[0.06em] block mb-1">
+                    Applications :
+                  </span>
+                  <span className="text-xs sm:text-sm text-[#0D0D0D] font-bold block">
+                    {client.examples}
+                  </span>
                 </div>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Services & Capabilities */}
-        <section className="mb-20">
-          <h2 className="text-2xl sm:text-4xl font-bold tracking-tight font-righteous text-zinc-950 text-center mb-12">
-            Nos Savoir-faire &amp; Prestations
+        <section>
+          <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-[-0.025em] text-[#0D0D0D] mb-8">
+            Nos savoir-faire &amp; prestations
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 font-sans">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {[
               {
-                icon: "✏️",
-                title: "Objets Personnalisés",
-                desc: "Des objets adaptés à votre identité : intégration de votre logo, de votre texte ou de vos couleurs spécifiques pour un rendu unique."
+                title: "Objets personnalisés",
+                desc: "Des objets adaptés à votre identité : intégration de votre logo, de votre texte ou de vos couleurs spécifiques.",
               },
               {
-                icon: "📐",
-                title: "Produits Sur-Mesure",
-                desc: "Un besoin ou un usage particulier ? Nous concevons ensemble des objets uniques pensés pour répondre à une problématique concrète."
+                title: "Produits sur-mesure",
+                desc: "Un besoin ou un usage particulier ? Nous concevons ensemble des objets uniques pensés pour répondre à une problématique concrète.",
               },
               {
-                icon: "📦",
-                title: "Petites Séries",
-                desc: "Idéal pour tester un produit, équiper une boutique ou lancer une collection. Aucun minimum industriel requis."
+                title: "Petites séries",
+                desc: "Idéal pour tester un produit, équiper une boutique ou lancer une collection. Aucun minimum industriel requis.",
               },
               {
-                icon: "🛠️",
-                title: "Prototypage Validation",
-                desc: "Avant de lancer la fabrication, nous testons et ajustons les dimensions et l'usage pour un produit 100% fonctionnel."
+                title: "Prototypage & validation",
+                desc: "Avant de lancer la fabrication, nous testons et ajustons les dimensions et l'usage pour un produit 100 % fonctionnel.",
               },
               {
-                icon: "🌱",
-                title: "Matière Biosourcée",
-                desc: "Toutes nos créations pro sont imprimées en PLA à base d'amidon de maïs recyclé et biosourcé, alliant design et écologie."
+                title: "PLA biosourcé",
+                desc: "Toutes nos créations pro sont imprimées en PLA biosourcé avec une finition soignée et constante.",
               },
               {
-                icon: "🇫🇷",
-                title: "Atelier Local",
-                desc: "Conçu et fabriqué directement dans notre atelier du Nord à Comines, garantissant réactivité et circuits courts."
-              }
+                title: "Atelier local",
+                desc: "Conçu et fabriqué directement dans notre atelier du Nord à Comines, garantissant réactivité et circuits courts.",
+              },
             ].map((service, idx) => (
               <div
                 key={idx}
-                className="bg-white border border-zinc-200/90 rounded-2xl p-6 flex flex-col gap-3 hover:border-zinc-300 hover:shadow-xs transition-all shadow-2xs"
+                className="bg-white border-2 border-[#0D0D0D] p-6 flex flex-col gap-2"
               >
-                <span className="text-3xl select-none">{service.icon}</span>
-                <h3 className="text-sm sm:text-base font-bold text-zinc-950 uppercase tracking-wider font-outfit">
+                <span className="text-xs font-black uppercase tracking-[0.08em] text-[#FF5500]">
+                  0{idx + 1}
+                </span>
+                <h3 className="text-base font-black uppercase text-[#0D0D0D]">
                   {service.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed font-sans">
+                <p className="text-xs sm:text-sm text-[#0D0D0D]/80 font-medium leading-relaxed">
                   {service.desc}
                 </p>
               </div>
@@ -196,181 +219,157 @@ export default function ProClient() {
           </div>
         </section>
 
-        {/* Customer Case Study (Cyaness) */}
-        <section className="mb-20 bg-white border border-zinc-200/90 rounded-3xl p-6 sm:p-10 flex flex-col md:flex-row gap-8 items-center shadow-xs">
+        <section className="bg-white border-2 border-[#0D0D0D] p-6 sm:p-10 flex flex-col md:flex-row gap-8 items-center">
           <div className="flex-1 space-y-4">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-orange-200 bg-orange-50 text-xs font-semibold text-orange-700">
+            <span className="inline-block px-3 py-1 bg-[#FFD23F] border-2 border-[#0D0D0D] text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]">
               Partenariat Artisan Pro
             </span>
-            <h3 className="text-2xl sm:text-3xl font-bold text-zinc-950 leading-tight font-righteous">
-              🧼 Cyaness &amp; Spoolio : Des porte-savons sur-mesure en PLA biosourcé
+            <h3 className="text-2xl sm:text-3xl font-black uppercase text-[#0D0D0D] leading-tight">
+              Cyaness &amp; Spoolio : des porte-savons sur-mesure en PLA biosourcé
             </h3>
-            <p className="text-sm sm:text-base text-zinc-600 leading-relaxed font-sans">
-              Cynthia, fondatrice de la savonnerie artisanale <strong>Cyaness</strong>, a fait appel à Spoolio pour concevoir des porte-savons entièrement personnalisés en PLA biosourcé de Comines, adaptés à ses formats de savons et floqués de sa marque. Une solution qui a séduit ses clients et valorisé ses emballages !
+            <p className="text-sm sm:text-base text-[#0D0D0D]/80 font-medium leading-relaxed">
+              Cynthia, fondatrice de la savonnerie artisanale <strong>Cyaness</strong>, a fait appel à Spoolio pour concevoir des porte-savons entièrement personnalisés en PLA biosourcé de Comines, adaptés à ses formats de savons et floqués de sa marque.
             </p>
             <a
               href="https://cyaness.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block text-sm font-bold text-[#ff4f00] hover:text-[#e04500] transition-colors pt-2"
+              className="inline-block text-sm font-black uppercase underline underline-offset-4 text-[#0D0D0D] hover:text-[#FF5500] transition-colors pt-1"
             >
-              Découvrir le site de Cyaness &raquo;
+              Découvrir le site de Cyaness →
             </a>
           </div>
-          <div className="w-full md:w-2/5 bg-amber-50/80 border border-amber-200/80 rounded-2xl p-6 text-sm sm:text-base text-zinc-800 font-sans italic relative leading-relaxed shadow-xs">
-            <span className="text-4xl text-amber-400 absolute -top-4 -left-2 opacity-50 select-none font-serif">“</span>
-            <p className="relative z-10 text-zinc-800 font-medium">
-              Très belle initiative écologique grâce à l&apos;utilisation de maïs de grande qualité. Nous adorons l&apos;aspect personnalisable de nos porte-savons et de nos futures boîtes de transport, un vrai plus pour nos clients ! Un projet porteur de sens.
+          <div className="w-full md:w-2/5 bg-[#FFF8EC] border-2 border-[#0D0D0D] p-6 text-sm sm:text-base text-[#0D0D0D] leading-relaxed">
+            <p className="font-semibold">
+              &laquo;&nbsp;Nous adorons l&apos;aspect personnalisable de nos porte-savons et de nos futures boîtes de transport, un vrai plus pour nos clients ! Un projet porteur de sens.&nbsp;&raquo;
             </p>
-            <span className="block text-xs font-bold text-amber-900 uppercase tracking-widest not-italic mt-4">
+            <span className="block text-xs font-black uppercase tracking-[0.08em] mt-4">
               Cynthia — Savonnerie Cyaness
             </span>
           </div>
         </section>
 
-        {/* Contact Form Section */}
-        <section id="contact-form" className="max-w-[700px] mx-auto bg-white border border-zinc-200/90 rounded-3xl p-8 sm:p-12 shadow-xs">
-          <h2 className="text-2xl sm:text-3xl font-bold uppercase tracking-tight text-center text-zinc-950 font-righteous mb-3">
-            Discuter de votre projet
+        <section id="contact-form" className="max-w-2xl">
+          <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-[-0.025em] text-[#0D0D0D] mb-2">
+            Parle-nous de ton projet
           </h2>
-          <p className="text-sm sm:text-base text-zinc-600 font-sans text-center mb-8 leading-relaxed">
-            Racontez-nous vos besoins en personnalisation, en sur-mesure ou en prototypage. Nous vous répondrons avec une étude de faisabilité et un devis personnalisé.
+          <p className="text-sm sm:text-base text-[#0D0D0D]/80 font-medium mb-8 leading-relaxed">
+            Décris ton besoin en personnalisation, sur-mesure ou prototypage. On te répond avec une étude de faisabilité et un devis.
           </p>
 
           {successMessage ? (
-            <div className="p-8 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-center text-sm sm:text-base font-sans flex flex-col gap-4">
-              <span className="text-3xl">🎉</span>
-              <p className="font-bold leading-relaxed">{successMessage}</p>
+            <NbAlert variant="success" title="Demande envoyée">
+              <p className="mb-3">{successMessage}</p>
               <button
+                type="button"
                 onClick={() => setSuccessMessage(null)}
-                className="mt-2 text-xs text-emerald-700 hover:text-emerald-950 transition-colors font-bold uppercase tracking-wider underline cursor-pointer"
+                className="text-xs font-black uppercase tracking-[0.06em] underline underline-offset-4 cursor-pointer"
               >
                 Envoyer une autre demande
               </button>
-            </div>
+            </NbAlert>
           ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-5 font-sans text-sm">
+            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div className="flex flex-col gap-2">
-                  <label className="text-xs font-bold text-zinc-700">
-                    Nom &amp; Prénom *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Jean Dupont"
-                    className="h-12 text-sm border border-zinc-200 bg-zinc-50 rounded-xl px-4 outline-none transition-colors text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:border-[#ff4f00] focus:ring-2 focus:ring-[#ff4f00]/10"
-                  />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <label className="text-xs font-bold text-zinc-700">
-                    Nom de l&apos;entreprise / Structure
-                  </label>
-                  <input
-                    type="text"
-                    value={company}
-                    onChange={(e) => setCompany(e.target.value)}
-                    placeholder="Club, Fleuriste, Association..."
-                    className="h-12 text-sm border border-zinc-200 bg-zinc-50 rounded-xl px-4 outline-none transition-colors text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:border-[#ff4f00] focus:ring-2 focus:ring-[#ff4f00]/10"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div className="flex flex-col gap-2">
-                  <label className="text-xs font-bold text-zinc-700">
-                    Adresse e-mail *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="nom@entreprise.com"
-                    className="h-12 text-sm border border-zinc-200 bg-zinc-50 rounded-xl px-4 outline-none transition-colors text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:border-[#ff4f00] focus:ring-2 focus:ring-[#ff4f00]/10"
-                  />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <label className="text-xs font-bold text-zinc-700">
-                    Téléphone
-                  </label>
-                  <input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="06 00 00 00 00"
-                    className="h-12 text-sm border border-zinc-200 bg-zinc-50 rounded-xl px-4 outline-none transition-colors text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:border-[#ff4f00] focus:ring-2 focus:ring-[#ff4f00]/10"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div className="flex flex-col gap-2">
-                  <label className="text-xs font-bold text-zinc-700">
-                    Secteur / Profil *
-                  </label>
-                  <select
-                    value={clientType}
-                    onChange={(e) => setClientType(e.target.value)}
-                    className="h-12 text-sm border border-zinc-200 bg-zinc-50 rounded-xl px-4 outline-none transition-colors appearance-none cursor-pointer text-zinc-900 focus:bg-white focus:border-[#ff4f00] focus:ring-2 focus:ring-[#ff4f00]/10"
-                  >
-                    <option value="association">Association / Club Sportif</option>
-                    <option value="fleuriste">Fleuriste / Créateur floral</option>
-                    <option value="artisan">Artisan / Commerce local</option>
-                    <option value="entreprise">Entreprise / CSE / Bureau</option>
-                    <option value="autre">Autre profil</option>
-                  </select>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <label className="text-xs font-bold text-zinc-700">
-                    Quantité estimée (Optionnel)
-                  </label>
-                  <input
-                    type="text"
-                    value={quantity}
-                    onChange={(e) => setQuantity(e.target.value)}
-                    placeholder="ex: 10, 50, 100..."
-                    className="h-12 text-sm border border-zinc-200 bg-zinc-50 rounded-xl px-4 outline-none transition-colors text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:border-[#ff4f00] focus:ring-2 focus:ring-[#ff4f00]/10"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <label className="text-xs font-bold text-zinc-700">
-                  Décrivez votre projet (besoin, délais, dimensions...) *
-                </label>
-                <textarea
+                <NbInput
+                  id="pro-name"
+                  type="text"
                   required
-                  rows={4}
-                  value={projectDesc}
-                  onChange={(e) => setProjectDesc(e.target.value)}
-                  placeholder="Décrivez ici ce que vous souhaitez fabriquer..."
-                  className="border border-zinc-200 bg-zinc-50 text-sm rounded-xl p-4 outline-none transition-colors resize-y leading-relaxed font-sans text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:border-[#ff4f00] focus:ring-2 focus:ring-[#ff4f00]/10"
+                  label="Ton nom"
+                  placeholder="Camille Dupont"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: undefined }));
+                  }}
+                  error={fieldErrors.name}
+                />
+                <NbInput
+                  id="pro-company"
+                  type="text"
+                  label="Entreprise ou structure"
+                  placeholder="Club, fleuriste, association..."
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
                 />
               </div>
 
-              {error && (
-                <div className="text-xs sm:text-sm text-red-700 bg-red-50 border border-red-200 p-4 rounded-xl font-sans">
-                  ⚠️ {error}
-                </div>
-              )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <NbInput
+                  id="pro-email"
+                  type="email"
+                  required
+                  label="Ton e-mail"
+                  placeholder="nom@entreprise.fr"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined }));
+                  }}
+                  error={fieldErrors.email}
+                />
+                <NbInput
+                  id="pro-phone"
+                  type="tel"
+                  label="Téléphone"
+                  placeholder="06 00 00 00 00"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                />
+              </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full h-14 flex items-center justify-center bg-[#ff4f00] hover:bg-[#e04500] disabled:opacity-50 text-white text-sm sm:text-base font-bold rounded-full transition-all shadow-md shadow-[#ff4f00]/25 mt-3 cursor-pointer font-outfit active:scale-[0.99]"
-              >
-                {loading ? (
-                  <svg className="animate-spin h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                ) : (
-                  "Envoyer ma demande de projet"
-                )}
-              </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <NbSelect
+                  id="pro-type"
+                  label="Secteur"
+                  value={clientType}
+                  onChange={(e) => setClientType(e.target.value)}
+                >
+                  <option value="association">Association / Club Sportif</option>
+                  <option value="fleuriste">Fleuriste / Créateur floral</option>
+                  <option value="artisan">Artisan / Commerce local</option>
+                  <option value="entreprise">Entreprise / CSE / Bureau</option>
+                  <option value="autre">Autre profil</option>
+                </NbSelect>
+                <NbInput
+                  id="pro-qty"
+                  type="text"
+                  label="Quantité estimée (optionnel)"
+                  placeholder="ex : 10, 50, 100..."
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                />
+              </div>
+
+              <NbTextarea
+                id="pro-desc"
+                required
+                rows={4}
+                label="Ton message"
+                placeholder="Dis-nous tout."
+                value={projectDesc}
+                onChange={(e) => {
+                  setProjectDesc(e.target.value);
+                  if (fieldErrors.projectDesc) {
+                    setFieldErrors((p) => ({ ...p, projectDesc: undefined }));
+                  }
+                }}
+                error={fieldErrors.projectDesc}
+              />
+
+              {error && <NbAlert variant="error">{error}</NbAlert>}
+
+              <div>
+                <NbButton
+                  type="submit"
+                  variant="black"
+                  size="lg"
+                  disabled={loading}
+                  className="w-full sm:w-auto sm:min-w-[240px]"
+                >
+                  {loading ? "Envoi..." : "Envoyer"}
+                </NbButton>
+              </div>
             </form>
           )}
         </section>

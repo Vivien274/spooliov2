@@ -649,13 +649,13 @@ export default function PanierClient() {
                       onChange={(e) => setPostalCode(e.target.value.replace(/\D/g, ""))}
                       placeholder="Code postal (ex: 59560)"
                       aria-label="Code postal pour rechercher un point relais"
-                      className="flex-1 h-11 bg-[#FFF8EC] border-2 border-[#0D0D0D] px-3 text-xs font-semibold text-[#0D0D0D] placeholder:text-[#0D0D0D]/50 focus:outline-none"
+                      className="nb-field flex-1 h-12 min-h-[48px] bg-white border-2 border-[#0D0D0D] px-3 text-base font-semibold text-[#0D0D0D] placeholder:text-[#0D0D0D]/50"
                     />
                     <button
                       type="button"
                       onClick={handleSearchRelays}
                       disabled={loadingRelays}
-                      className="no-invert h-11 px-4 bg-[#0D0D0D] text-[#FFF8EC] hover:bg-[#FF5500] disabled:opacity-50 border-2 border-[#0D0D0D] text-xs font-black uppercase tracking-[0.04em] transition-colors cursor-pointer shrink-0"
+                      className="no-invert h-12 px-4 bg-[#0D0D0D] text-[#FFF8EC] hover:bg-[#FF5500] disabled:opacity-50 border-2 border-[#0D0D0D] text-xs font-black uppercase tracking-[0.04em] transition-colors cursor-pointer shrink-0"
                       style={{ color: "#FFF8EC" }}
                     >
                       <span style={{ color: "#FFF8EC" }}>
@@ -773,12 +773,12 @@ export default function PanierClient() {
                       onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                       placeholder="Code promo"
                       aria-label="Code promo"
-                      className="flex-1 h-11 bg-[#FFF8EC] border-2 border-[#0D0D0D] px-3 text-xs text-[#0D0D0D] placeholder:text-[#0D0D0D]/50 font-mono uppercase focus:outline-none"
+                      className="nb-field flex-1 h-12 min-h-[48px] bg-white border-2 border-[#0D0D0D] px-3 text-base text-[#0D0D0D] placeholder:text-[#0D0D0D]/50 font-mono uppercase"
                     />
                     <button
                       type="submit"
                       disabled={promoLoading || !promoInput.trim()}
-                      className="no-invert h-11 px-4 bg-[#0D0D0D] hover:bg-[#FF5500] text-[#FFF8EC] border-2 border-[#0D0D0D] disabled:opacity-45 font-black uppercase text-xs cursor-pointer shrink-0"
+                      className="no-invert h-12 px-4 bg-[#0D0D0D] hover:bg-[#FF5500] text-[#FFF8EC] border-2 border-[#0D0D0D] disabled:opacity-45 font-black uppercase text-xs cursor-pointer shrink-0"
                       style={{ color: "#FFF8EC" }}
                     >
                       <span style={{ color: "#FFF8EC" }}>
@@ -828,7 +828,7 @@ export default function PanierClient() {
                           id="gift-card-input-panier"
                           placeholder="Carte cadeau"
                           aria-label="Code de carte cadeau"
-                          className="w-full h-11 bg-[#FFF8EC] border-2 border-[#0D0D0D] pl-8 pr-3 text-xs text-[#0D0D0D] placeholder:text-[#0D0D0D]/50 font-mono uppercase focus:outline-none"
+                          className="nb-field w-full h-12 min-h-[48px] bg-white border-2 border-[#0D0D0D] pl-8 pr-3 text-base text-[#0D0D0D] placeholder:text-[#0D0D0D]/50 font-mono uppercase"
                         />
                       </div>
                       <button
@@ -841,7 +841,7 @@ export default function PanierClient() {
                             await applyGiftCardCode(input.value);
                           }
                         }}
-                        className="no-invert h-11 px-4 bg-[#0D0D0D] hover:bg-[#FF5500] text-[#FFF8EC] border-2 border-[#0D0D0D] font-black uppercase text-xs cursor-pointer shrink-0"
+                        className="no-invert h-12 px-4 bg-[#0D0D0D] hover:bg-[#FF5500] text-[#FFF8EC] border-2 border-[#0D0D0D] font-black uppercase text-xs cursor-pointer shrink-0"
                         style={{ color: "#FFF8EC" }}
                       >
                         <span style={{ color: "#FFF8EC" }}>OK</span>

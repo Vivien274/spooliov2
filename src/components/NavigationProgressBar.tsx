@@ -118,7 +118,7 @@ export default function NavigationProgressBar() {
           style={{ opacity: visible ? 1 : 0 }}
         >
           <div
-            className="h-full bg-gradient-to-r from-orange-500 via-[#FF5500] to-amber-500 shadow-[0_0_10px_rgba(255,85,0,0.8),0_0_4px_rgba(255,85,0,0.6)] transition-all duration-200 ease-out"
+            className="h-full bg-[#FF5500] transition-all duration-200 ease-out"
             style={{ width: `${progress}%` }}
           />
         </div>

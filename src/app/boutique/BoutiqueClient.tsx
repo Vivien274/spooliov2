@@ -498,7 +498,7 @@ function BoutiqueClientContent({
                   placeholder="Rechercher un objet..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-11 pl-9 pr-8 text-xs font-semibold bg-white border-2 border-[#0D0D0D] text-[#0D0D0D] placeholder:text-[#0D0D0D]/45 outline-none"
+                  className="nb-field w-full h-12 min-h-[48px] pl-10 pr-8 text-base font-semibold bg-white border-2 border-[#0D0D0D] text-[#0D0D0D] placeholder:text-[#0D0D0D]/50"
                   aria-label="Rechercher un objet dans la boutique"
                 />
                 <svg
@@ -524,7 +524,7 @@ function BoutiqueClientContent({
               <button
                 type="button"
                 onClick={() => setOnlyOnSale(!onlyOnSale)}
-                className={`h-11 px-4 text-xs font-black uppercase tracking-[0.04em] border-2 border-[#0D0D0D] flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                className={`h-12 px-4 text-xs font-black uppercase tracking-[0.04em] border-2 border-[#0D0D0D] flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   onlyOnSale
                     ? "bg-[#FF5500] text-[#0D0D0D]"
                     : "bg-white text-[#0D0D0D] hover:bg-[#FFD23F]"
@@ -563,18 +563,20 @@ function BoutiqueClientContent({
             maxPrice !== null ||
             onlyOnSale ||
             sortOption !== "newest") && (
-            <div className="flex flex-wrap items-center gap-2 mb-6 font-sans select-none">
-              <span className="text-xs text-zinc-500 font-bold mr-1">Filtres actifs :</span>
+            <div className="flex flex-wrap items-center gap-2 mb-6 font-be-vietnam select-none">
+              <span className="text-xs text-[#0D0D0D] font-black uppercase tracking-[0.04em] mr-1">
+                Filtres actifs :
+              </span>
 
-              {/* Active Universe Badge */}
               {selectedUniverse && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 text-[#ff4f00] border border-orange-200 text-xs font-semibold">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#FFD23F] text-[#0D0D0D] border-2 border-[#0D0D0D] text-xs font-black uppercase">
                   <span>
-                    🪐 Univers : {BOUTIQUE_UNIVERSES.find((u) => u.id === selectedUniverse)?.title}
+                    Univers : {BOUTIQUE_UNIVERSES.find((u) => u.id === selectedUniverse)?.title}
                   </span>
                   <button
+                    type="button"
                     onClick={() => setSelectedUniverse(null)}
-                    className="hover:text-orange-950 font-bold cursor-pointer"
+                    className="hover:text-[#FF5500] font-black cursor-pointer"
                     aria-label="Supprimer le filtre univers"
                   >
                     &times;
@@ -582,13 +584,13 @@ function BoutiqueClientContent({
                 </span>
               )}
 
-              {/* Active Max Price Badge */}
               {maxPrice !== null && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
-                  <span>🏷️ Prix ≤ {maxPrice} €</span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#7CC6FF] text-[#0D0D0D] border-2 border-[#0D0D0D] text-xs font-black uppercase">
+                  <span>Prix ≤ {maxPrice} €</span>
                   <button
+                    type="button"
                     onClick={() => setMaxPrice(null)}
-                    className="hover:text-emerald-950 font-bold cursor-pointer"
+                    className="hover:text-[#FF5500] font-black cursor-pointer"
                     aria-label="Supprimer la limite de prix"
                   >
                     &times;
@@ -597,11 +599,12 @@ function BoutiqueClientContent({
               )}
 
               {searchQuery && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold">
-                  <span>🔍 "{searchQuery}"</span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white text-[#0D0D0D] border-2 border-[#0D0D0D] text-xs font-black uppercase">
+                  <span>&laquo;&nbsp;{searchQuery}&nbsp;&raquo;</span>
                   <button
+                    type="button"
                     onClick={() => setSearchQuery("")}
-                    className="hover:text-indigo-950 font-bold cursor-pointer"
+                    className="hover:text-[#FF5500] font-black cursor-pointer"
                     aria-label="Effacer le mot-clé de recherche"
                   >
                     &times;
@@ -610,11 +613,12 @@ function BoutiqueClientContent({
               )}
 
               {selectedCategory !== "all" && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 text-xs font-semibold">
-                  <span>🏷️ {selectedCategory}</span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white text-[#0D0D0D] border-2 border-[#0D0D0D] text-xs font-black uppercase">
+                  <span>{selectedCategory}</span>
                   <button
+                    type="button"
                     onClick={() => setSelectedCategory("all")}
-                    className="hover:text-orange-950 font-bold cursor-pointer"
+                    className="hover:text-[#FF5500] font-black cursor-pointer"
                     aria-label="Effacer la catégorie"
                   >
                     &times;
@@ -623,11 +627,12 @@ function BoutiqueClientContent({
               )}
 
               {onlyOnSale && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
-                  <span>🏷️ Promotions</span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#FF5500] text-[#0D0D0D] border-2 border-[#0D0D0D] text-xs font-black uppercase">
+                  <span>Promotions</span>
                   <button
+                    type="button"
                     onClick={() => setOnlyOnSale(false)}
-                    className="hover:text-amber-950 font-bold cursor-pointer"
+                    className="hover:text-[#FFF8EC] font-black cursor-pointer"
                     aria-label="Désactiver le filtre promotion"
                   >
                     &times;
@@ -636,11 +641,12 @@ function BoutiqueClientContent({
               )}
 
               {sortOption !== "newest" && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
-                  <span>⚙️ {sortSelectOptions.find((o) => o.value === sortOption)?.label}</span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white text-[#0D0D0D] border-2 border-[#0D0D0D] text-xs font-black uppercase">
+                  <span>{sortSelectOptions.find((o) => o.value === sortOption)?.label}</span>
                   <button
+                    type="button"
                     onClick={() => setSortOption("newest")}
-                    className="hover:text-emerald-950 font-bold cursor-pointer"
+                    className="hover:text-[#FF5500] font-black cursor-pointer"
                     aria-label="Réinitialiser le tri"
                   >
                     &times;
@@ -658,9 +664,9 @@ function BoutiqueClientContent({
                   setOnlyOnSale(false);
                   setSortOption("newest");
                 }}
-                className="text-xs text-zinc-500 hover:text-zinc-900 underline font-bold ml-1 cursor-pointer transition-colors"
+                className="text-xs text-[#0D0D0D] hover:text-[#FF5500] underline underline-offset-4 font-black uppercase ml-1 cursor-pointer transition-colors"
               >
-                Réinitialiser tout ↺
+                Réinitialiser tout
               </button>
             </div>
           )}
@@ -687,25 +693,27 @@ function BoutiqueClientContent({
               </span>
             </div>
           ) : error ? (
-            <div className="flex flex-col items-center justify-center p-12 bg-white border border-zinc-200/90 rounded-2xl max-w-md mx-auto text-center shadow-xs">
-              <span className="text-3xl mb-4" aria-hidden="true">⚠️</span>
-              <h3 className="text-lg font-bold text-zinc-950 mb-2">Erreur de Chargement</h3>
-              <p className="text-sm text-zinc-600 mb-6">{error}</p>
+            <div className="flex flex-col items-center justify-center p-10 bg-white border-2 border-[#0D0D0D] max-w-md mx-auto text-center gap-4">
+              <h3 className="text-lg font-black uppercase text-[#0D0D0D]">
+                Erreur de chargement
+              </h3>
+              <p className="text-sm font-medium text-[#0D0D0D]/80">{error}</p>
               <button
+                type="button"
                 onClick={() => window.location.reload()}
-                className="px-5 py-2.5 text-xs font-bold text-white bg-[#ff4f00] hover:bg-[#e04500] rounded-lg transition-colors cursor-pointer shadow-md no-invert keep-white"
+                className="no-invert h-12 px-6 text-xs font-black uppercase tracking-[0.06em] text-[#FFF8EC] bg-[#0D0D0D] hover:bg-[#FF5500] border-2 border-[#0D0D0D] transition-colors cursor-pointer"
+                style={{ color: "#FFF8EC" }}
               >
-                Réessayer
+                <span style={{ color: "#FFF8EC" }}>Réessayer</span>
               </button>
             </div>
           ) : processedProducts.length === 0 ? (
-            <div className="py-20 flex flex-col items-center justify-center gap-3 bg-white border border-zinc-200/90 rounded-3xl max-w-xl mx-auto text-center shadow-xs">
-              <span className="text-4xl select-none" aria-hidden="true">📦</span>
-              <h3 className="text-lg font-extrabold text-zinc-950 mt-2">
-                Aucun objet ne correspond à votre sélection
+            <div className="py-16 px-6 flex flex-col items-center justify-center gap-4 bg-white border-2 border-[#0D0D0D] max-w-xl mx-auto text-center">
+              <h3 className="text-lg font-black uppercase text-[#0D0D0D]">
+                Aucun objet ne correspond à ta sélection
               </h3>
-              <p className="text-xs text-zinc-600 max-w-md leading-relaxed px-4">
-                Essayez de modifier vos filtres, de vider la barre de recherche ou de choisir un autre univers.
+              <p className="text-sm font-medium text-[#0D0D0D]/80 max-w-md leading-relaxed">
+                Essaie de modifier tes filtres, de vider la barre de recherche ou de choisir un autre univers.
               </p>
               <button
                 type="button"
@@ -717,9 +725,10 @@ function BoutiqueClientContent({
                   setOnlyOnSale(false);
                   setSortOption("newest");
                 }}
-                className="mt-3 px-5 py-2.5 text-xs font-bold text-white bg-zinc-900 hover:bg-black rounded-lg transition-colors cursor-pointer shadow-md no-invert keep-white"
+                className="no-invert h-12 px-6 text-xs font-black uppercase tracking-[0.06em] text-[#FFF8EC] bg-[#0D0D0D] hover:bg-[#FF5500] border-2 border-[#0D0D0D] transition-colors cursor-pointer"
+                style={{ color: "#FFF8EC" }}
               >
-                Réinitialiser les filtres
+                <span style={{ color: "#FFF8EC" }}>Réinitialiser les filtres</span>
               </button>
             </div>
           ) : (

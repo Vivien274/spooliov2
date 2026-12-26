@@ -105,6 +105,11 @@ function GiftCardContent({ initialSearchParams = {} }: { initialSearchParams?: R
 
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    amount?: string;
+    buyerEmail?: string;
+    recipientEmail?: string;
+  }>({});
   const [copied, setCopied] = useState<boolean>(false);
 
   // 3D Motion Tilt Values
@@ -149,20 +154,23 @@ function GiftCardContent({ initialSearchParams = {} }: { initialSearchParams?: R
     e.preventDefault();
     setError(null);
 
+    const nextErr: { amount?: string; buyerEmail?: string; recipientEmail?: string } = {};
     if (effectiveAmount < 5 || effectiveAmount > 500) {
-      setError("Le montant de la carte cadeau doit être compris entre 5€ et 500€.");
-      return;
+      nextErr.amount = "Le montant doit être compris entre 5 € et 500 €.";
+    }
+    if (!buyerEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyerEmail.trim())) {
+      nextErr.buyerEmail = "Indique une adresse e-mail valide.";
+    }
+    if (
+      isForRecipient &&
+      recipientEmail.trim() &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail.trim())
+    ) {
+      nextErr.recipientEmail = "L'adresse e-mail du destinataire est invalide.";
     }
 
-    if (!buyerEmail || !buyerEmail.includes("@")) {
-      setError("Veuillez renseigner votre adresse email.");
-      return;
-    }
-
-    if (isForRecipient && recipientEmail && !recipientEmail.includes("@")) {
-      setError("L'adresse email du destinataire est invalide.");
-      return;
-    }
+    setFieldErrors(nextErr);
+    if (Object.keys(nextErr).length > 0) return;
 
     setLoading(true);
 
@@ -217,27 +225,26 @@ function GiftCardContent({ initialSearchParams = {} }: { initialSearchParams?: R
         {/* SUCCESS SCREEN STATE                                          */}
         {/* ============================================================ */}
         {success && codeParam ? (
-          <div className="w-full max-w-xl bg-white border border-zinc-200/90 rounded-3xl p-8 shadow-xl flex flex-col items-center text-center space-y-6 animate-fade-in">
-            <div className="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-600">
-              <Check className="w-8 h-8" />
+          <div className="w-full max-w-xl bg-white border-2 border-[#0D0D0D] p-8 flex flex-col items-center text-center space-y-6">
+            <div className="w-14 h-14 bg-[#FFD23F] border-2 border-[#0D0D0D] flex items-center justify-center text-[#0D0D0D]">
+              <Check className="w-7 h-7" aria-hidden="true" />
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-2xl font-black uppercase tracking-tight text-zinc-950 font-antonio">
-                Carte Cadeau Activée ! 🎉
+              <h2 className="text-2xl font-black uppercase tracking-[-0.02em] text-[#0D0D0D]">
+                Carte cadeau activée
               </h2>
-              <p className="text-xs text-zinc-500 font-medium">
-                Un e-mail de confirmation a été envoyé. Voici votre code unique :
+              <p className="text-sm text-[#0D0D0D]/80 font-medium">
+                Un e-mail de confirmation a été envoyé. Voici ton code unique :
               </p>
             </div>
 
-            {/* Code Box */}
-            <div className="w-full bg-zinc-900 border-2 border-dashed border-amber-400/60 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 no-invert keep-white">
+            <div className="no-invert w-full bg-[#0D0D0D] border-2 border-[#0D0D0D] p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex flex-col items-start min-w-0">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300">
-                  CODE CARTE CADEAU ({amountParam || "25"}€)
+                <span className="text-[11px] font-black uppercase tracking-[0.08em] text-[#FFD23F]">
+                  CODE CARTE CADEAU ({amountParam || "25"} €)
                 </span>
-                <strong className="text-xl sm:text-2xl font-mono font-black text-white tracking-widest truncate">
+                <strong className="text-xl sm:text-2xl font-mono font-black text-[#FFF8EC] tracking-widest truncate" style={{ color: "#FFF8EC" }}>
                   {codeParam}
                 </strong>
               </div>
@@ -245,24 +252,26 @@ function GiftCardContent({ initialSearchParams = {} }: { initialSearchParams?: R
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black font-extrabold text-xs uppercase tracking-wider transition-all flex items-center gap-2 shrink-0 border border-white/20 cursor-pointer"
+                className="h-11 px-4 bg-[#FFF8EC] hover:bg-[#FFD23F] text-[#0D0D0D] border-2 border-[#FFF8EC] font-black text-xs uppercase tracking-[0.06em] transition-colors flex items-center gap-2 shrink-0 cursor-pointer"
+                style={{ color: "#0D0D0D" }}
               >
-                {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-                <span>{copied ? "Copié !" : "Copier"}</span>
+                {copied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                <span>{copied ? "Copié" : "Copier"}</span>
               </button>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 w-full pt-2">
               <Link
                 href="/boutique"
-                className="flex-1 py-3 px-6 rounded-xl bg-[#ff4f00] hover:bg-[#ff4f00]/90 text-white font-black text-xs uppercase tracking-wider text-center transition-all shadow-md shadow-[#ff4f00]/25 no-invert keep-white"
+                className="no-invert flex-1 h-12 px-6 bg-[#0D0D0D] hover:bg-[#FF5500] text-[#FFF8EC] border-2 border-[#0D0D0D] font-black text-xs uppercase tracking-[0.06em] flex items-center justify-center transition-colors"
+                style={{ color: "#FFF8EC" }}
               >
                 Utiliser dans la boutique
               </Link>
               <button
                 type="button"
                 onClick={() => (window.location.href = "/carte-cadeau")}
-                className="py-3 px-6 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-900 font-extrabold text-xs uppercase tracking-wider text-center transition-all border border-zinc-200"
+                className="h-12 px-6 bg-white hover:bg-[#FFD23F] text-[#0D0D0D] border-2 border-[#0D0D0D] font-black text-xs uppercase tracking-[0.06em] transition-colors cursor-pointer"
               >
                 Acheter une autre carte
               </button>
@@ -351,13 +360,12 @@ function GiftCardContent({ initialSearchParams = {} }: { initialSearchParams?: R
                 </motion.div>
               </div>
 
-              {/* Theme Palette Switcher Buttons */}
-              <div className="p-4 rounded-2xl bg-white border border-zinc-200/90 shadow-2xs space-y-3 font-sans">
+              <div className="p-4 bg-white border-2 border-[#0D0D0D] space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5 font-mono">
-                    <Palette className="w-3.5 h-3.5 text-amber-500" /> Thème visuel de la carte
+                  <span className="text-xs font-black text-[#0D0D0D] uppercase tracking-[0.06em]">
+                    Thème visuel de la carte
                   </span>
-                  <span className="text-[10px] font-bold text-zinc-500">{selectedTheme.name}</span>
+                  <span className="text-xs font-bold text-[#0D0D0D]/75">{selectedTheme.name}</span>
                 </div>
 
                 <div className="flex items-center gap-2 overflow-x-auto pb-1">
@@ -366,47 +374,46 @@ function GiftCardContent({ initialSearchParams = {} }: { initialSearchParams?: R
                       key={theme.id}
                       type="button"
                       onClick={() => setSelectedTheme(theme)}
-                      className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer shrink-0 ${
+                      className={`flex items-center gap-2 px-3 py-2 border-2 border-[#0D0D0D] text-xs font-black uppercase transition-colors cursor-pointer shrink-0 ${
                         selectedTheme.id === theme.id
-                          ? "bg-zinc-900 text-white border-zinc-900 shadow-sm scale-105 no-invert keep-white"
-                          : "bg-zinc-100 text-zinc-700 border-zinc-200 hover:bg-zinc-200 hover:text-zinc-950"
+                          ? "no-invert bg-[#0D0D0D] text-[#FFF8EC]"
+                          : "bg-white text-[#0D0D0D] hover:bg-[#FFD23F]"
                       }`}
+                      style={selectedTheme.id === theme.id ? { color: "#FFF8EC" } : undefined}
                     >
-                      <span className={`w-2.5 h-2.5 rounded-full ${theme.dot}`} />
+                      <span className={`w-2.5 h-2.5 ${theme.dot}`} />
                       <span>{theme.name}</span>
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Guarantees Box */}
-              <div className="p-4 rounded-2xl bg-white border border-zinc-200/90 shadow-2xs space-y-3 font-sans">
-                <div className="flex items-center gap-3 text-xs text-zinc-600">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Valable 1 an sur l'ensemble de la boutique Spoolio.</span>
-                </div>
-                <div className="flex items-center gap-3 text-xs text-zinc-600">
-                  <Zap className="w-4 h-4 text-amber-500 shrink-0" />
-                  <span>Utilisable en une ou plusieurs fois jusqu'à épuisement du solde.</span>
-                </div>
+              <div className="p-4 bg-white border-2 border-[#0D0D0D] space-y-2 text-xs font-semibold text-[#0D0D0D]">
+                <p>Valable 1 an sur l&apos;ensemble de la boutique Spoolio.</p>
+                <p>Utilisable en une ou plusieurs fois jusqu&apos;à épuisement du solde.</p>
               </div>
             </div>
 
             {/* RIGHT COLUMN: CONFIGURATION FORM (Col 6 to 12) */}
             <form
               onSubmit={handlePurchase}
-              className="lg:col-span-7 bg-white border border-zinc-200/90 rounded-3xl p-6 sm:p-8 space-y-8 shadow-2xs text-zinc-900"
+              noValidate
+              className="lg:col-span-7 bg-white border-2 border-[#0D0D0D] p-6 sm:p-8 space-y-8 text-[#0D0D0D]"
             >
               {error && (
-                <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-600 text-xs font-bold">
-                  ⚠️ {error}
+                <div
+                  role="alert"
+                  className="no-invert p-4 bg-[#0D0D0D] border-2 border-[#0D0D0D] text-[#FFF8EC] text-xs font-bold"
+                  style={{ color: "#FFF8EC" }}
+                >
+                  {error}
                 </div>
               )}
 
               {/* Step 1: Choose Amount */}
               <div className="space-y-3">
-                <label className="text-xs font-black uppercase tracking-wider text-zinc-950 font-mono flex items-center gap-2">
-                  <span>1. Choisissez le montant</span>
+                <label className="text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D] block">
+                  1. Choisis le montant
                 </label>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -417,12 +424,14 @@ function GiftCardContent({ initialSearchParams = {} }: { initialSearchParams?: R
                       onClick={() => {
                         setSelectedAmount(amt);
                         setIsCustom(false);
+                        setFieldErrors((p) => ({ ...p, amount: undefined }));
                       }}
-                      className={`h-12 rounded-xl text-sm font-black transition-all border cursor-pointer ${
+                      className={`h-12 text-sm font-black transition-colors border-2 border-[#0D0D0D] cursor-pointer ${
                         !isCustom && selectedAmount === amt
-                          ? "bg-[#ff4f00] text-white border-[#ff4f00] shadow-md scale-105 no-invert keep-white"
-                          : "bg-zinc-100 text-zinc-700 border-zinc-200 hover:bg-zinc-200 hover:text-zinc-950"
+                          ? "no-invert bg-[#0D0D0D] text-[#FFF8EC]"
+                          : "bg-white text-[#0D0D0D] hover:bg-[#FFD23F]"
                       }`}
+                      style={!isCustom && selectedAmount === amt ? { color: "#FFF8EC" } : undefined}
                     >
                       {amt} €
                     </button>
@@ -434,11 +443,11 @@ function GiftCardContent({ initialSearchParams = {} }: { initialSearchParams?: R
                   <button
                     type="button"
                     onClick={() => setIsCustom(true)}
-                    className={`text-xs font-bold hover:underline transition-colors ${
-                      isCustom ? "text-[#ff4f00]" : "text-zinc-500"
+                    className={`text-xs font-black uppercase tracking-[0.04em] underline underline-offset-4 cursor-pointer ${
+                      isCustom ? "text-[#FF5500]" : "text-[#0D0D0D]"
                     }`}
                   >
-                    Ou saisir un montant libre (entre 5€ et 500€)...
+                    Ou saisir un montant libre (entre 5 € et 500 €)
                   </button>
 
                   {isCustom && (
@@ -447,42 +456,55 @@ function GiftCardContent({ initialSearchParams = {} }: { initialSearchParams?: R
                         type="number"
                         min="5"
                         max="500"
-                        placeholder="Montant libre (ex: 35)"
+                        placeholder="Montant libre (ex : 35)"
                         value={customAmount}
-                        onChange={(e) => setCustomAmount(e.target.value)}
-                        className="w-full h-11 px-4 pr-8 rounded-xl bg-zinc-50 border border-zinc-200 text-zinc-900 font-bold text-sm focus:outline-none focus:border-[#ff4f00]"
+                        onChange={(e) => {
+                          setCustomAmount(e.target.value);
+                          setFieldErrors((p) => ({ ...p, amount: undefined }));
+                        }}
+                        aria-invalid={fieldErrors.amount ? true : undefined}
+                        className="nb-field w-full h-12 min-h-[48px] px-4 pr-9 bg-white border-2 border-[#0D0D0D] text-[#0D0D0D] font-bold text-base"
                       />
-                      <span className="absolute right-3 top-3 text-sm font-bold text-zinc-400">
+                      <span className="absolute right-3.5 top-3 text-base font-black text-[#0D0D0D]">
                         €
                       </span>
                     </div>
+                  )}
+                  {fieldErrors.amount && (
+                    <p
+                      role="alert"
+                      className="mt-2 text-xs font-black text-[#0D0D0D] bg-[#FFD23F] border-2 border-[#0D0D0D] px-2.5 py-1.5 w-fit"
+                    >
+                      {fieldErrors.amount}
+                    </p>
                   )}
                 </div>
               </div>
 
               {/* Step 2: Occasion Picker */}
               <div className="space-y-3">
-                <label className="text-xs font-black uppercase tracking-wider text-zinc-950 font-mono flex items-center gap-2">
-                  <span>2. Occasion &amp; Thème</span>
+                <label className="text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D] block">
+                  2. Occasion &amp; thème
                 </label>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   {OCCASIONS.map((occ) => {
-                    const Icon = occ.icon;
                     const isSelected = selectedOccasion.id === occ.id;
                     return (
                       <button
                         key={occ.id}
                         type="button"
                         onClick={() => setSelectedOccasion(occ)}
-                        className={`p-3 rounded-xl border text-left flex flex-col items-start gap-1 transition-all cursor-pointer ${
+                        className={`p-3 border-2 border-[#0D0D0D] text-left transition-colors cursor-pointer ${
                           isSelected
-                            ? "bg-zinc-900 border-zinc-900 text-white font-black shadow-sm no-invert keep-white"
-                            : "bg-zinc-100 border-zinc-200 text-zinc-700 hover:bg-zinc-200"
+                            ? "no-invert bg-[#0D0D0D] text-[#FFF8EC]"
+                            : "bg-white text-[#0D0D0D] hover:bg-[#FFD23F]"
                         }`}
+                        style={isSelected ? { color: "#FFF8EC" } : undefined}
                       >
-                        <Icon className={`w-4 h-4 ${isSelected ? "text-amber-300" : "text-zinc-500"}`} />
-                        <span className="text-[11px] font-bold leading-tight">{occ.label}</span>
+                        <span className="text-xs font-black uppercase leading-tight block">
+                          {occ.label}
+                        </span>
                       </button>
                     );
                   })}
@@ -491,104 +513,162 @@ function GiftCardContent({ initialSearchParams = {} }: { initialSearchParams?: R
 
               {/* Step 3: Recipient Type */}
               <div className="space-y-3">
-                <label className="text-xs font-black uppercase tracking-wider text-zinc-950 font-mono flex items-center gap-2">
-                  <span>3. Pour qui est cette carte ?</span>
+                <label className="text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D] block">
+                  3. Pour qui est cette carte ?
                 </label>
 
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={() => setIsForRecipient(true)}
-                    className={`h-11 rounded-xl text-xs font-bold transition-all border flex items-center justify-center gap-2 cursor-pointer ${
+                    className={`h-12 text-xs font-black uppercase tracking-[0.04em] transition-colors border-2 border-[#0D0D0D] flex items-center justify-center cursor-pointer ${
                       isForRecipient
-                        ? "bg-zinc-900 text-white border-zinc-900 shadow-sm font-extrabold no-invert keep-white"
-                        : "bg-zinc-100 text-zinc-700 border-zinc-200 hover:bg-zinc-200"
+                        ? "no-invert bg-[#0D0D0D] text-[#FFF8EC]"
+                        : "bg-white text-[#0D0D0D] hover:bg-[#FFD23F]"
                     }`}
+                    style={isForRecipient ? { color: "#FFF8EC" } : undefined}
                   >
-                    <Heart className="w-4 h-4 text-pink-500" />
-                    <span>Offrir à un proche</span>
+                    Offrir à un proche
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setIsForRecipient(false)}
-                    className={`h-11 rounded-xl text-xs font-bold transition-all border flex items-center justify-center gap-2 cursor-pointer ${
+                    className={`h-12 text-xs font-black uppercase tracking-[0.04em] transition-colors border-2 border-[#0D0D0D] flex items-center justify-center cursor-pointer ${
                       !isForRecipient
-                        ? "bg-zinc-900 text-white border-zinc-900 shadow-sm font-extrabold no-invert keep-white"
-                        : "bg-zinc-100 text-zinc-700 border-zinc-200 hover:bg-zinc-200"
+                        ? "no-invert bg-[#0D0D0D] text-[#FFF8EC]"
+                        : "bg-white text-[#0D0D0D] hover:bg-[#FFD23F]"
                     }`}
+                    style={!isForRecipient ? { color: "#FFF8EC" } : undefined}
                   >
-                    <User className="w-4 h-4 text-zinc-600" />
-                    <span>Pour moi-même</span>
+                    Pour moi-même
                   </button>
                 </div>
               </div>
 
               {/* Step 4: Details & Personalization */}
-              <div className="space-y-4 pt-2 border-t border-zinc-100">
-                <label className="text-xs font-black uppercase tracking-wider text-zinc-950 font-mono flex items-center gap-2">
-                  <span>4. Informations de commande</span>
+              <div className="space-y-4 pt-4 border-t-2 border-[#0D0D0D]">
+                <label className="text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D] block">
+                  4. Tes informations
                 </label>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-zinc-500">Votre Nom</span>
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="gc-buyer-name"
+                      className="text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]"
+                    >
+                      Ton nom
+                    </label>
                     <input
+                      id="gc-buyer-name"
                       type="text"
-                      placeholder="Ex: Camille Dupont"
+                      placeholder="Camille Dupont"
                       value={buyerName}
                       onChange={(e) => setBuyerName(e.target.value)}
-                      className="w-full h-11 px-4 rounded-xl bg-zinc-50 border border-zinc-200 text-zinc-900 text-xs font-medium focus:outline-none focus:border-[#ff4f00]"
+                      className="nb-field w-full h-12 min-h-[48px] px-3.5 bg-white border-2 border-[#0D0D0D] text-[#0D0D0D] text-base font-semibold"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-zinc-500">Votre Email (Acheteur) *</span>
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="gc-buyer-email"
+                      className="text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]"
+                    >
+                      Ton e-mail *
+                    </label>
                     <input
+                      id="gc-buyer-email"
                       type="email"
                       required
-                      placeholder="votre@email.com"
+                      placeholder="camille@exemple.fr"
                       value={buyerEmail}
-                      onChange={(e) => setBuyerEmail(e.target.value)}
-                      className="w-full h-11 px-4 rounded-xl bg-zinc-50 border border-zinc-200 text-zinc-900 text-xs font-medium focus:outline-none focus:border-[#ff4f00]"
+                      onChange={(e) => {
+                        setBuyerEmail(e.target.value);
+                        if (fieldErrors.buyerEmail) {
+                          setFieldErrors((p) => ({ ...p, buyerEmail: undefined }));
+                        }
+                      }}
+                      aria-invalid={fieldErrors.buyerEmail ? true : undefined}
+                      className="nb-field w-full h-12 min-h-[48px] px-3.5 bg-white border-2 border-[#0D0D0D] text-[#0D0D0D] text-base font-semibold"
                     />
+                    {fieldErrors.buyerEmail && (
+                      <span
+                        role="alert"
+                        className="text-xs font-black text-[#0D0D0D] bg-[#FFD23F] border-2 border-[#0D0D0D] px-2.5 py-1"
+                      >
+                        {fieldErrors.buyerEmail}
+                      </span>
+                    )}
                   </div>
                 </div>
 
                 {isForRecipient && (
-                  <div className="space-y-4 pt-4 border-t border-zinc-100">
+                  <div className="space-y-4 pt-4 border-t-2 border-[#0D0D0D]">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-1">
-                        <span className="text-[11px] font-bold text-zinc-500">Nom du destinataire</span>
+                      <div className="flex flex-col gap-1.5">
+                        <label
+                          htmlFor="gc-recipient-name"
+                          className="text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]"
+                        >
+                          Nom du destinataire
+                        </label>
                         <input
+                          id="gc-recipient-name"
                           type="text"
-                          placeholder="Ex: Alex"
+                          placeholder="Alex"
                           value={recipientName}
                           onChange={(e) => setRecipientName(e.target.value)}
-                          className="w-full h-11 px-4 rounded-xl bg-zinc-50 border border-zinc-200 text-zinc-900 text-xs font-medium focus:outline-none focus:border-[#ff4f00]"
+                          className="nb-field w-full h-12 min-h-[48px] px-3.5 bg-white border-2 border-[#0D0D0D] text-[#0D0D0D] text-base font-semibold"
                         />
                       </div>
 
-                      <div className="space-y-1">
-                        <span className="text-[11px] font-bold text-zinc-500">Email du destinataire (optionnel)</span>
+                      <div className="flex flex-col gap-1.5">
+                        <label
+                          htmlFor="gc-recipient-email"
+                          className="text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]"
+                        >
+                          E-mail du destinataire (optionnel)
+                        </label>
                         <input
+                          id="gc-recipient-email"
                           type="email"
-                          placeholder="alex@email.com"
+                          placeholder="alex@exemple.fr"
                           value={recipientEmail}
-                          onChange={(e) => setRecipientEmail(e.target.value)}
-                          className="w-full h-11 px-4 rounded-xl bg-zinc-50 border border-zinc-200 text-zinc-900 text-xs font-medium focus:outline-none focus:border-[#ff4f00]"
+                          onChange={(e) => {
+                            setRecipientEmail(e.target.value);
+                            if (fieldErrors.recipientEmail) {
+                              setFieldErrors((p) => ({ ...p, recipientEmail: undefined }));
+                            }
+                          }}
+                          aria-invalid={fieldErrors.recipientEmail ? true : undefined}
+                          className="nb-field w-full h-12 min-h-[48px] px-3.5 bg-white border-2 border-[#0D0D0D] text-[#0D0D0D] text-base font-semibold"
                         />
+                        {fieldErrors.recipientEmail && (
+                          <span
+                            role="alert"
+                            className="text-xs font-black text-[#0D0D0D] bg-[#FFD23F] border-2 border-[#0D0D0D] px-2.5 py-1"
+                          >
+                            {fieldErrors.recipientEmail}
+                          </span>
+                        )}
                       </div>
                     </div>
 
-                    <div className="space-y-1">
-                      <span className="text-[11px] font-bold text-zinc-500">Message personnalisé</span>
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="gc-custom-message"
+                        className="text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]"
+                      >
+                        Ton message
+                      </label>
                       <textarea
+                        id="gc-custom-message"
                         rows={3}
-                        placeholder="Joyeux anniversaire ! Profite bien de tes créations 3D 🎁"
+                        placeholder="Dis-nous tout."
                         value={customMessage}
                         onChange={(e) => setCustomMessage(e.target.value)}
-                        className="w-full p-4 rounded-xl bg-zinc-50 border border-zinc-200 text-zinc-900 text-xs font-medium focus:outline-none focus:border-[#ff4f00] resize-none"
+                        className="nb-field w-full min-h-[100px] p-3.5 bg-white border-2 border-[#0D0D0D] text-[#0D0D0D] text-base font-semibold resize-y"
                       />
                     </div>
                   </div>
@@ -599,11 +679,14 @@ function GiftCardContent({ initialSearchParams = {} }: { initialSearchParams?: R
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-14 rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-[#ff4f00] hover:opacity-95 active:scale-[0.99] text-white font-black text-sm uppercase tracking-wider shadow-md shadow-purple-600/30 transition-all cursor-pointer flex items-center justify-center gap-2 no-invert keep-white disabled:opacity-50"
+                className="no-invert w-full h-14 bg-[#0D0D0D] hover:bg-[#FF5500] text-[#FFF8EC] border-2 border-[#0D0D0D] font-black text-sm uppercase tracking-[0.06em] transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                style={{ color: "#FFF8EC" }}
               >
-                <CreditCard className="w-5 h-5" />
-                <span>
-                  {loading ? "Préparation du paiement..." : `Acheter la Carte Cadeau (${effectiveAmount.toFixed(2)}€)`}
+                <CreditCard className="w-5 h-5" style={{ color: "#FFF8EC" }} aria-hidden="true" />
+                <span style={{ color: "#FFF8EC" }}>
+                  {loading
+                    ? "Préparation du paiement..."
+                    : `Acheter la carte cadeau (${effectiveAmount.toFixed(2).replace(".", ",")} €)`}
                 </span>
               </button>
             </form>

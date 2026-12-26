@@ -14,7 +14,7 @@ import { getFaqJsonLd } from "@/lib/jsonLd";
 export default function FAQPage() {
   const faqSections = [
     {
-      title: "Les articles & Impression 3D 🛠️",
+      title: "Les articles & Impression 3D",
       items: [
         {
           q: "Je vois des lignes sur mes articles, c'est normal ?",
@@ -35,7 +35,7 @@ export default function FAQPage() {
       ]
     },
     {
-      title: "Commandes & Livraison 📦",
+      title: "Commandes & Livraison",
       items: [
         {
           q: "Où puis-je commander vos produits ?",
@@ -56,7 +56,7 @@ export default function FAQPage() {
       ]
     },
     {
-      title: "Paiements 💳",
+      title: "Paiements",
       items: [
         {
           q: "Quels modes de paiement acceptez-vous ?",
@@ -69,7 +69,7 @@ export default function FAQPage() {
       ]
     },
     {
-      title: "Retours & Garanties 🔄",
+      title: "Retours & Garanties",
       items: [
         {
           q: "Puis-je retourner un produit ?",
@@ -82,7 +82,7 @@ export default function FAQPage() {
       ]
     },
     {
-      title: "Spécificités, Résistance & Sécurité 🎒",
+      title: "Spécificités, Résistance & Sécurité",
       items: [
         {
           q: "Comment la résistance et la solidité des objets sont-elles garanties ?",

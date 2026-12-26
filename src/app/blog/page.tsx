@@ -93,9 +93,8 @@ export default async function BlogPage() {
                         className="object-cover transition-transform duration-500 group-hover:scale-105 no-invert"
                       />
                     ) : (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center text-zinc-400 bg-zinc-50 select-none">
-                        <span className="text-4xl">🤖</span>
-                        <span className="text-[10px] uppercase font-bold tracking-widest text-zinc-500 mt-2 font-sans">Spoolio 3D</span>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#FFF8EC] select-none">
+                        <span className="text-xs uppercase font-black tracking-[0.12em] text-[#0D0D0D]">Spoolio 3D</span>
                       </div>
                     )}
                   </Link>

@@ -13,6 +13,7 @@ import { resolveWaterproofOption } from "@/lib/waterproofOption";
 import { getSwatchCssColor } from "@/components/ColorSwatchSelector";
 import { getDeliveryDateRange } from "@/lib/deliveryEstimate";
 import { calculateLoyaltyPoints } from "@/lib/loyaltyPoints";
+import { NbInput, NbTextarea, NbButton } from "@/components/ui/nb";
 import {
   isVideoMedia,
   isYouTubeUrl,
@@ -1460,84 +1461,58 @@ export default function ProductCouleursClient({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="review-name"
-                    className="block font-be-vietnam font-black uppercase text-xs tracking-[0.06em] text-[#0D0D0D]"
-                  >
-                    Prénom *
-                  </label>
-                  <input
-                    id="review-name"
-                    type="text"
-                    required
-                    value={reviewName}
-                    onChange={(e) => setReviewName(e.target.value)}
-                    placeholder="Ex : Camille R."
-                    className="w-full h-11 px-3.5 bg-[#FFF8EC] border-2 border-[#0D0D0D] text-sm font-semibold text-[#0D0D0D] focus:outline-none"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="review-email"
-                    className="block font-be-vietnam font-black uppercase text-xs tracking-[0.06em] text-[#0D0D0D]"
-                  >
-                    Email (optionnel)
-                  </label>
-                  <input
-                    id="review-email"
-                    type="email"
-                    value={reviewEmail}
-                    onChange={(e) => setReviewEmail(e.target.value)}
-                    placeholder="ton@email.fr"
-                    className="w-full h-11 px-3.5 bg-[#FFF8EC] border-2 border-[#0D0D0D] text-sm font-semibold text-[#0D0D0D] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="review-comment"
-                  className="block font-be-vietnam font-black uppercase text-xs tracking-[0.06em] text-[#0D0D0D]"
-                >
-                  Ton avis *
-                </label>
-                <textarea
-                  id="review-comment"
+                <NbInput
+                  id="review-name"
+                  type="text"
                   required
-                  rows={4}
-                  value={reviewComment}
-                  onChange={(e) => setReviewComment(e.target.value)}
-                  placeholder="Dis-nous ce que tu en penses..."
-                  className="w-full p-3.5 bg-[#FFF8EC] border-2 border-[#0D0D0D] text-sm font-semibold text-[#0D0D0D] focus:outline-none"
+                  label="Ton prénom *"
+                  value={reviewName}
+                  onChange={(e) => setReviewName(e.target.value)}
+                  placeholder="Ex : Camille R."
+                />
+
+                <NbInput
+                  id="review-email"
+                  type="email"
+                  label="Ton e-mail (optionnel)"
+                  value={reviewEmail}
+                  onChange={(e) => setReviewEmail(e.target.value)}
+                  placeholder="ton@email.fr"
                 />
               </div>
 
-              {reviewError && (
-                <p className="px-3.5 py-2 bg-[#FFD23F] border-2 border-[#0D0D0D] text-xs font-black uppercase text-[#0D0D0D]">
-                  {reviewError}
-                </p>
-              )}
+              <NbTextarea
+                id="review-comment"
+                required
+                rows={4}
+                label="Ton avis *"
+                value={reviewComment}
+                onChange={(e) => setReviewComment(e.target.value)}
+                placeholder="Dis-nous tout."
+                error={reviewError}
+              />
 
               {reviewSuccess && (
-                <p className="px-3.5 py-2 bg-[#7CC6FF] border-2 border-[#0D0D0D] text-xs font-black uppercase text-[#0D0D0D]">
+                <p
+                  role="status"
+                  className="px-3.5 py-2 bg-[#7CC6FF] border-2 border-[#0D0D0D] text-xs font-black uppercase text-[#0D0D0D]"
+                >
                   {reviewSuccess}
                 </p>
               )}
 
-              <button
+              <NbButton
                 type="submit"
+                variant="black"
+                size="md"
                 disabled={submittingReview}
-                className="no-invert h-12 px-7 bg-[#0D0D0D] hover:bg-[#FF5500] disabled:opacity-50 text-[#FFF8EC] font-be-vietnam font-black uppercase text-xs sm:text-sm tracking-[0.05em] inline-flex items-center gap-2 cursor-pointer transition-colors"
-                style={{ color: "#FFF8EC" }}
               >
                 {submittingReview ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                 ) : (
-                  <span style={{ color: "#FFF8EC" }}>Publier mon avis</span>
+                  <span>Publier mon avis</span>
                 )}
-              </button>
+              </NbButton>
             </form>
           )}
         </div>
