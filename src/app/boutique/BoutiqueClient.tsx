@@ -359,30 +359,34 @@ function BoutiqueClientContent({
   }, [visibleCount, processedProducts.length]);
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#121212] font-sans flex flex-col justify-between selection:bg-[#FF5500] selection:text-white">
-      {/* Header (Light Theme) */}
-      <Header isDark={false} />
+    <div className="min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col justify-between selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
+      <Header variant="home-light" />
+
+      {/* Un seul bandeau de couleur en haut de page */}
+      <section className="w-full bg-[#FFD23F] border-b-2 border-[#0D0D0D] pt-24 sm:pt-28 pb-8 sm:pb-10">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <nav
+            aria-label="Fil d'Ariane"
+            className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]/75 mb-4 select-none"
+          >
+            <Link href="/" className="hover:text-[#0D0D0D] transition-colors">
+              Accueil
+            </Link>
+            <span>/</span>
+            <span className="text-[#0D0D0D]">Boutique</span>
+          </nav>
+
+          <h1 className="font-be-vietnam font-black uppercase text-3xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-[-0.03em] text-[#0D0D0D] max-w-4xl">
+            Des objets singuliers.
+          </h1>
+          <p className="mt-3 text-sm sm:text-base font-bold text-[#0D0D0D]">
+            À manipuler, exposer ou collectionner.
+          </p>
+        </div>
+      </section>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 pt-24 lg:pt-28 pb-12 lg:pb-16">
-        {/* Breadcrumb */}
-        <nav
-          aria-label="Fil d'Ariane"
-          className="flex items-center gap-2 text-xs font-mono text-[#71717A] mb-4 select-none"
-        >
-          <Link href="/" className="hover:text-[#18181B] transition-colors">
-            Accueil
-          </Link>
-          <span>/</span>
-          <span className="text-[#18181B] font-bold">Boutique</span>
-        </nav>
-
-        {/* 1. Compact Editorial Hero */}
-        <BoutiqueEditorialHero
-          onExploreClick={scrollToCatalogue}
-          onUniversesClick={scrollToUniverses}
-        />
-
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-8 pb-16">
         {/* 2. The 4 Visual Universes (Compact single row) */}
         <BoutiqueUniverses
           selectedUniverse={selectedUniverse}
@@ -392,53 +396,52 @@ function BoutiqueClientContent({
         {/* ENCART ÉDITORIAL DROPS SPOOLIO (Entre univers et catalogue) */}
         <BoutiqueDropBanner drop={featuredDrop} />
 
-        {/* 3. Main Catalogue Explorer Section (Starts immediately!) */}
+        {/* 3. Main Catalogue Explorer Section */}
         <section
           id="catalogue-explorer"
-          className="scroll-mt-20 pt-2"
+          className="scroll-mt-24 pt-4"
           aria-labelledby="catalogue-heading"
         >
           {/* Catalogue Title & Status */}
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-4 mb-5 border-b-2 border-[#0D0D0D]">
             <div>
               <h2
                 id="catalogue-heading"
-                className="text-xl sm:text-2xl font-black text-zinc-950 font-outfit tracking-tight"
+                className="text-xl sm:text-2xl font-black uppercase text-[#0D0D0D] tracking-[-0.02em]"
               >
                 Tout le Catalogue
               </h2>
-              <p className="text-xs text-zinc-500 font-medium mt-0.5">
+              <p className="text-xs font-bold text-[#0D0D0D]/75 mt-0.5">
                 {processedProducts.length} création{processedProducts.length > 1 ? "s" : ""} disponible{processedProducts.length > 1 ? "s" : ""} à la commande
               </p>
             </div>
 
-            {/* Micro hint */}
-            <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 font-sans">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#ff4f00]" />
-              <span>Filtres & recherche rapide</span>
+            <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.05em] text-[#0D0D0D]">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#FF5500]" />
+              <span>Filtres &amp; recherche rapide</span>
             </div>
           </div>
 
-          {/* Simplified, Sleek Category Pills Bar */}
-          <div className="relative group/pills mb-5 select-none font-sans">
+          {/* Category Pills Bar */}
+          <div className="relative group/pills mb-5 select-none">
             <button
               type="button"
               onClick={() => scrollPills("left")}
-              className="absolute -left-2 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-white/95 hover:bg-[#ff4f00] border border-zinc-200 text-zinc-700 hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-sm opacity-0 group-hover/pills:opacity-100 hidden sm:flex"
+              className="absolute -left-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 bg-white hover:bg-[#0D0D0D] border-2 border-[#0D0D0D] text-[#0D0D0D] hover:text-[#FFF8EC] flex items-center justify-center transition-colors cursor-pointer opacity-0 group-hover/pills:opacity-100 hidden sm:flex"
               title="Défiler vers la gauche"
               aria-label="Défiler vers la gauche"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
 
             <button
               type="button"
               onClick={() => scrollPills("right")}
-              className="absolute -right-2 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-white/95 hover:bg-[#ff4f00] border border-zinc-200 text-zinc-700 hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-sm opacity-0 group-hover/pills:opacity-100 hidden sm:flex"
+              className="absolute -right-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 bg-white hover:bg-[#0D0D0D] border-2 border-[#0D0D0D] text-[#0D0D0D] hover:text-[#FFF8EC] flex items-center justify-center transition-colors cursor-pointer opacity-0 group-hover/pills:opacity-100 hidden sm:flex"
               title="Défiler vers la droite"
               aria-label="Défiler vers la droite"
             >
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
 
             <div
@@ -448,7 +451,7 @@ function BoutiqueClientContent({
                   pillsRef.current.scrollLeft += e.deltaY;
                 }
               }}
-              className="flex items-center gap-1.5 overflow-x-auto pb-1.5 scrollbar-none snap-x scroll-smooth"
+              className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none snap-x scroll-smooth"
             >
               {categorySelectOptions.map((cat) => {
                 const isSelected = selectedCategory === cat.value && !selectedUniverse;
@@ -458,25 +461,22 @@ function BoutiqueClientContent({
                     type="button"
                     onClick={() => {
                       setSelectedCategory(cat.value);
-                      setSelectedUniverse(null); // Clear universe when explicitly selecting a category
+                      setSelectedUniverse(null);
                     }}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer snap-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4f00] ${
+                    className={`flex items-center gap-1.5 px-3 py-2 text-xs font-black uppercase tracking-[0.03em] border-2 border-[#0D0D0D] transition-colors shrink-0 cursor-pointer snap-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D0D0D] ${
                       isSelected
-                        ? "bg-[#ff4f00] text-white border border-[#ff4f00] shadow-xs no-invert keep-white"
-                        : "bg-white text-zinc-600 hover:text-zinc-950 border border-zinc-200 hover:border-zinc-300"
+                        ? "no-invert bg-[#0D0D0D] text-[#FFF8EC]"
+                        : "bg-white text-[#0D0D0D] hover:bg-[#FFD23F]"
                     }`}
+                    style={isSelected ? { color: "#FFF8EC" } : undefined}
                   >
-                    <span className={isSelected ? "text-white" : "text-zinc-400"}>
-                      {cat.icon}
-                    </span>
                     <span>{cat.label}</span>
                     {cat.count !== undefined && (
                       <span
-                        className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-medium ${
-                          isSelected ? "bg-white/20 text-white" : "bg-zinc-100 text-zinc-500"
-                        }`}
+                        className="text-[10px] font-bold tabular-nums opacity-75"
+                        style={isSelected ? { color: "#FFF8EC" } : undefined}
                       >
-                        {cat.count}
+                        ({cat.count})
                       </span>
                     )}
                   </button>
@@ -488,33 +488,32 @@ function BoutiqueClientContent({
           {/* Filter Toolbar Section (Search, Promo, Dropdowns) */}
           <section
             aria-label="Outils de tri et filtres"
-            className="flex flex-col lg:flex-row gap-4 mb-5 items-stretch lg:items-center justify-between select-none"
+            className="flex flex-col lg:flex-row gap-3 mb-5 items-stretch lg:items-center justify-between select-none"
           >
             {/* Search & Promo filter */}
             <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center flex-1">
-              {/* Search Input */}
               <div className="relative flex-1 max-w-sm">
                 <input
                   type="text"
                   placeholder="Rechercher un objet..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-10 pl-9 pr-4 text-xs font-semibold bg-white border border-zinc-200 rounded-xl text-zinc-900 placeholder-zinc-400 outline-none focus:border-[#ff4f00] focus:ring-1 focus:ring-[#ff4f00] transition-all font-sans shadow-2xs"
+                  className="w-full h-11 pl-9 pr-8 text-xs font-semibold bg-white border-2 border-[#0D0D0D] text-[#0D0D0D] placeholder:text-[#0D0D0D]/45 outline-none"
                   aria-label="Rechercher un objet dans la boutique"
                 />
                 <svg
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-400"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#0D0D0D]"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
                   aria-hidden="true"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-zinc-200 hover:bg-zinc-300 text-zinc-700 flex items-center justify-center text-[10px] font-bold transition-all cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 bg-[#0D0D0D] text-[#FFF8EC] flex items-center justify-center text-xs font-black cursor-pointer"
                     aria-label="Effacer la recherche"
                   >
                     &times;
@@ -522,25 +521,21 @@ function BoutiqueClientContent({
                 )}
               </div>
 
-              {/* Toggle Button for Sale products */}
               <button
                 type="button"
                 onClick={() => setOnlyOnSale(!onlyOnSale)}
-                className={`h-10 px-3.5 text-xs font-bold rounded-xl border flex items-center gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4f00] ${
+                className={`h-11 px-4 text-xs font-black uppercase tracking-[0.04em] border-2 border-[#0D0D0D] flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   onlyOnSale
-                    ? "bg-[#ff4f00] border-[#ff4f00] text-white shadow-xs no-invert keep-white"
-                    : "bg-white border-zinc-200 text-zinc-700 hover:text-zinc-950 shadow-2xs"
+                    ? "bg-[#FF5500] text-[#0D0D0D]"
+                    : "bg-white text-[#0D0D0D] hover:bg-[#FFD23F]"
                 }`}
                 aria-pressed={onlyOnSale}
               >
-                <span className="text-xs">🏷️</span>
                 <span>Promotions</span>
               </button>
             </div>
 
-            {/* Category & Sorting selection */}
             <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-              {/* Category Dropdown */}
               <CustomSelect
                 value={selectedCategory}
                 onChange={(val) => {
@@ -552,7 +547,6 @@ function BoutiqueClientContent({
                 showSearch={true}
               />
 
-              {/* Sorting Dropdown */}
               <CustomSelect
                 value={sortOption}
                 onChange={(val) => setSortOption(val)}
@@ -791,7 +785,7 @@ function BoutiqueClientContent({
       </main>
 
       {/* 6. Footer (Light Theme) */}
-      <Footer isDark={false} />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }

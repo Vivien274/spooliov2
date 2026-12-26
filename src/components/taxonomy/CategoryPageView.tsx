@@ -36,145 +36,63 @@ export default function CategoryPageView({ data }: CategoryPageViewProps) {
   }, [products, sortBy]);
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#121212] font-sans flex flex-col justify-between selection:bg-[#FF5500] selection:text-white">
-      {/* Header */}
-      <Header isDark={false} />
+    <div className="min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col justify-between selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
+      <Header variant="home-light" />
 
-      <main className="flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 pt-24 lg:pt-28 pb-16">
-        {/* 1. FIL D'ARIANE */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-[#E4E4E0]/80 mb-8">
-          <nav
-            aria-label="Fil d'Ariane"
-            className="flex items-center gap-2 text-xs font-mono text-zinc-500 select-none overflow-x-auto no-scrollbar"
-          >
-            <Link href="/" className="hover:text-zinc-900 transition-colors shrink-0">
-              Accueil
-            </Link>
-            <span>/</span>
-            <Link href="/boutique" className="hover:text-zinc-900 transition-colors shrink-0">
-              Boutique
-            </Link>
-            <span>/</span>
+      {/* Un seul bandeau de couleur en haut de page */}
+      <section className="w-full bg-[#7CC6FF] border-b-2 border-[#0D0D0D] pt-24 sm:pt-28 pb-8 sm:pb-10">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <nav
+              aria-label="Fil d'Ariane"
+              className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]/75 select-none overflow-x-auto no-scrollbar"
+            >
+              <Link href="/" className="hover:text-[#0D0D0D] transition-colors shrink-0">
+                Accueil
+              </Link>
+              <span>/</span>
+              <Link href="/boutique" className="hover:text-[#0D0D0D] transition-colors shrink-0">
+                Boutique
+              </Link>
+              <span>/</span>
+              <Link
+                href={`/${universe.slug}`}
+                className="hover:text-[#0D0D0D] transition-colors shrink-0"
+              >
+                {universe.name}
+              </Link>
+              <span>/</span>
+              <span className="text-[#0D0D0D] shrink-0">{category.name}</span>
+            </nav>
+
             <Link
               href={`/${universe.slug}`}
-              className="hover:text-zinc-900 transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.04em] text-[#0D0D0D] hover:underline shrink-0"
             >
-              {universe.name}
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Univers {universe.name}</span>
             </Link>
-            <span>/</span>
-            <span className="text-zinc-900 font-semibold shrink-0">{category.name}</span>
-          </nav>
-
-          {/* Lien retour vers l'univers */}
-          <Link
-            href={`/${universe.slug}`}
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-600 hover:text-[#FF5500] transition-colors shrink-0"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Voir tout l'univers {universe.name}</span>
-          </Link>
-        </div>
-
-        {/* 2. HERO COMPACT */}
-        <header className="mb-8 lg:mb-10">
-          <div className="relative overflow-hidden bg-white border border-[#E4E4E0] rounded-2xl p-6 sm:p-8 shadow-xs">
-            {/* Texture de fond subtile */}
-            <div
-              className="absolute inset-0 opacity-[0.025] pointer-events-none"
-              style={{
-                backgroundImage:
-                  "radial-gradient(#000 1px, transparent 1px), radial-gradient(#000 1px, transparent 1px)",
-                backgroundSize: "20px 20px",
-                backgroundPosition: "0 0, 10px 10px",
-              }}
-              aria-hidden="true"
-            />
-
-            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-10">
-              <div className="max-w-2xl flex-1">
-                {/* Tagline / Eyebrow */}
-                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#FAF9F6] border border-[#E4E4E0] text-[11px] font-mono tracking-wider uppercase text-zinc-600 mb-3">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF5500]" />
-                  <span>{category.tagline}</span>
-                </div>
-
-                {/* Titre */}
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950 mb-2">
-                  {category.name}
-                </h1>
-
-                {/* Sous-titre */}
-                {category.editorialSubtitle && (
-                  <p className="text-sm sm:text-base font-medium text-zinc-700 mb-2">
-                    {category.editorialSubtitle}
-                  </p>
-                )}
-
-                {/* Description courte */}
-                {category.editorialDescription && (
-                  <p className="text-xs sm:text-sm text-zinc-500 leading-relaxed max-w-xl">
-                    {category.editorialDescription}
-                  </p>
-                )}
-
-                {/* Badge compteur */}
-                <div className="mt-5 pt-4 border-t border-zinc-100 flex items-center gap-4 text-xs font-mono text-zinc-500">
-                  <div className="flex items-center gap-1.5">
-                    <Boxes className="w-3.5 h-3.5 text-[#FF5500]" />
-                    <span>
-                      <strong className="text-zinc-900">{products.length}</strong> pièce
-                      {products.length > 1 ? "s" : ""} dans cette catégorie
-                    </span>
-                  </div>
-                  <span className="text-zinc-300">•</span>
-                  <span>
-                    Univers <strong className="text-zinc-900">{universe.name}</strong>
-                  </span>
-                </div>
-              </div>
-
-              {/* Encart dédié Boussole Sensorielle (Tactile & Focus) */}
-              {universe.slug === "tactile" && (
-                <div className="w-full lg:w-[320px] xl:w-[340px] shrink-0">
-                  <Link
-                    href="/boussole-sensorielle"
-                    className="group relative block p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#FFF5EE] via-[#FFF1E8] to-[#FFE8DA] border border-[#FF5500]/25 shadow-xs hover:shadow-md hover:border-[#FF5500]/40 transition-all duration-300 overflow-hidden"
-                  >
-                    {/* Decorative ambient glow */}
-                    <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#FF5500]/15 rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-500" />
-
-                    <div className="relative z-10 flex flex-col h-full justify-between gap-3.5">
-                      <div className="space-y-2">
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/90 border border-[#FF5500]/20 text-[10px] font-mono font-bold uppercase tracking-wider text-[#FF5500] shadow-2xs">
-                          <Compass className="w-3 h-3 text-[#FF5500] animate-spin-slow" />
-                          <span>Boussole Sensorielle</span>
-                        </div>
-
-                        <h3 className="text-base sm:text-lg font-extrabold text-zinc-950 leading-snug group-hover:text-[#FF5500] transition-colors">
-                          Quelle sensation pour vos doigts ?
-                        </h3>
-
-                        <p className="text-xs text-zinc-600 leading-relaxed font-normal">
-                          Clic franc, glisse silencieuse ou relief texturé : trouvez votre interaction idéale en 60 secondes.
-                        </p>
-                      </div>
-
-                      <div className="pt-2 flex items-center justify-between border-t border-[#FF5500]/15">
-                        <span className="text-xs font-bold text-[#FF5500] flex items-center gap-1.5 font-mono uppercase tracking-wider group-hover:translate-x-1 transition-transform">
-                          <span>Lancer le guide</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </span>
-                        <span className="text-[10px] font-mono text-zinc-500 bg-white/70 px-2 py-0.5 rounded-md border border-[#FF5500]/15">
-                          Quiz 1 min
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                </div>
-              )}
-            </div>
           </div>
-        </header>
+
+          <h1 className="font-be-vietnam font-black uppercase text-3xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-[-0.03em] text-[#0D0D0D]">
+            {category.name}
+          </h1>
+          {(category.editorialSubtitle || category.editorialDescription) && (
+            <p className="mt-3 text-sm sm:text-base font-bold text-[#0D0D0D] max-w-2xl">
+              {category.editorialSubtitle || category.editorialDescription}
+            </p>
+          )}
+          <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-black uppercase tracking-[0.05em] text-[#0D0D0D]">
+            <span>
+              {products.length} pièce{products.length > 1 ? "s" : ""}
+            </span>
+            <span>·</span>
+            <span>{universe.name}</span>
+          </div>
+        </div>
+      </section>
+
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-8 pb-16">
 
         {/* 3. NAVIGATION CONTEXTUELLE (Catégories du même univers) */}
         {siblingCategories.length > 1 && (
@@ -311,7 +229,7 @@ export default function CategoryPageView({ data }: CategoryPageViewProps) {
         </section>
       </main>
 
-      <Footer />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }

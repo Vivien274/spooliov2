@@ -113,28 +113,22 @@ export default function NouveautesClient({ drops, products }: NouveautesClientPr
   const hasMore = visibleCount < filteredProducts.length;
 
   return (
-    <div className="relative min-h-screen bg-[#FAF9F6] text-[#121212] font-sans flex flex-col items-center selection:bg-[#FF5500] selection:text-white">
-      <Header />
+    <div className="relative min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col items-center selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
+      <Header variant="home-light" />
 
-      <main className="w-full max-w-[1200px] px-4 sm:px-6 pt-28 lg:pt-32 pb-20 relative z-10 flex flex-col">
-        {/* ================================================================= */}
-        {/* 1. HERO HEADER NOUVEAUTÉS                                         */}
-        {/* ================================================================= */}
-        <section className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E4E4E0] shadow-2xs text-[#121212] text-xs font-mono font-bold uppercase tracking-wider mb-3.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#FF5500]" />
-            <span>FRAÎCHEMENT SORTI DE L'ATELIER</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-[#121212] font-be-vietnam mb-3">
-            LES NOUVEAUTÉS<span className="text-[#FF5500]">.</span>
+      {/* Un seul bandeau de couleur en haut de page */}
+      <section className="w-full bg-[#FF5500] border-b-2 border-[#0D0D0D] pt-24 sm:pt-28 pb-8 sm:pb-10">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <h1 className="font-be-vietnam font-black uppercase text-3xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-[-0.03em] text-[#0D0D0D]">
+            Les nouveautés.
           </h1>
-
-          <p className="text-sm sm:text-base text-neutral-600 leading-relaxed max-w-2xl mx-auto">
-            Explorez les dernières créations 3D conçues et imprimées dans notre atelier à Comines :
-            fidgets sensoriels, figurines d'atelier, objets déco et nos séries exclusives.
+          <p className="mt-3 text-sm sm:text-base font-bold text-[#0D0D0D] max-w-2xl">
+            Explore les dernières créations 3D conçues et imprimées dans notre atelier à Comines : fidgets sensoriels, figurines, objets déco et séries exclusives.
           </p>
-        </section>
+        </div>
+      </section>
+
+      <main className="w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 pt-10 pb-20 relative z-10 flex flex-col">
 
         {/* ================================================================= */}
         {/* 2. SECTION DROP EN VEDETTE (MISE EN VALEUR SHOWCASE)              */}
@@ -481,7 +475,7 @@ export default function NouveautesClient({ drops, products }: NouveautesClientPr
 
       </main>
 
-      <Footer />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }

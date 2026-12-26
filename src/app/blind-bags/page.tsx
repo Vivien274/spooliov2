@@ -38,96 +38,70 @@ export const metadata: Metadata = {
 
 export default function BlindBagsPage() {
   return (
-    <div className="relative min-h-screen bg-[#FAF9F6] text-zinc-900 font-sans flex flex-col items-center selection:bg-[#FF5500] selection:text-white overflow-x-hidden">
-      {/* Background Subtle Warm Ambient Glow */}
-      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        <div
-          className="absolute top-[-10%] right-[-10%] w-[550px] h-[550px] rounded-full"
-          style={{ backgroundColor: "rgba(255, 85, 0, 0.03)", filter: "blur(120px)" }}
-        />
-        <div
-          className="absolute top-[40%] left-[-10%] w-[500px] h-[500px] rounded-full"
-          style={{ backgroundColor: "rgba(255, 85, 0, 0.02)", filter: "blur(120px)" }}
-        />
-      </div>
+    <div className="relative min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col items-center selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
+      <Header variant="home-light" />
 
-      <Header />
-
-      <main className="w-full max-w-[1200px] px-4 pt-28 lg:pt-32 pb-16 relative z-10 flex flex-col items-center">
-        {/* Hero Title & Presentation */}
-        <div className="text-center max-w-2xl mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-[#FF5500] text-xs font-mono font-bold uppercase tracking-wider mb-3.5 shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>SÉLECTION ATELIER • SCELLÉE À LA COMMANDE</span>
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-tight text-zinc-950 font-[family-name:var(--font-antonio)] mb-4">
-            BLIND BAGS 3D
+      {/* Un seul bandeau de couleur en haut de page */}
+      <section className="w-full bg-[#7CC6FF] border-b-2 border-[#0D0D0D] pt-24 sm:pt-28 pb-8 sm:pb-10">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <h1 className="font-be-vietnam font-black uppercase text-3xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-[-0.03em] text-[#0D0D0D]">
+            Blind Bags 3D
           </h1>
-
-          <p className="text-sm sm:text-base text-zinc-600 font-[family-name:var(--font-plus-jakarta)] leading-relaxed max-w-xl mx-auto">
-            Composez votre pochette surprise kraft d&apos;objets tactiles, créatures et curiosités d&apos;atelier 3D.
-            Sélectionnez votre format, dosez vos univers préférés ou tentez le tirage aléatoire !
+          <p className="mt-3 text-sm sm:text-base font-bold text-[#0D0D0D] max-w-2xl">
+            Compose ta pochette surprise kraft d&apos;objets tactiles, créatures et curiosités d&apos;atelier 3D. Sélectionne ton format, dose tes univers préférés ou tente le tirage aléatoire !
           </p>
         </div>
+      </section>
 
-        {/* Dedicated Mystery Pack Configurator */}
-        <MysteryPackConfigurator className="w-full mb-16" />
+      <main className="w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 pt-10 pb-16 relative z-10 flex flex-col items-center">
+        <MysteryPackConfigurator className="w-full mb-12" />
 
-        {/* Reassurance Cards Row */}
-        <div className="w-full max-w-5xl grid grid-cols-1 sm:grid-cols-3 gap-4 pt-8 border-t border-[#E4E4E0] text-center font-[family-name:var(--font-plus-jakarta)] mb-12">
-          <div className="p-6 rounded-2xl bg-white border border-[#E4E4E0] shadow-sm flex flex-col items-center gap-2.5 transition-transform hover:-translate-y-0.5">
-            <div className="w-11 h-11 rounded-xl bg-orange-50 text-[#FF5500] border border-orange-200 flex items-center justify-center">
-              <Leaf className="w-5 h-5" />
-            </div>
-            <span className="text-sm font-bold text-zinc-950 uppercase tracking-wide">
-              Matière Biosourcée
+        <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-4 pt-8 border-t-2 border-[#0D0D0D] mb-10">
+          <div className="p-6 bg-white border-2 border-[#0D0D0D] flex flex-col items-start gap-2">
+            <Leaf className="w-5 h-5 text-[#0D0D0D]" aria-hidden="true" />
+            <span className="text-sm font-black text-[#0D0D0D] uppercase tracking-[0.04em]">
+              Matière biosourcée
             </span>
-            <span className="text-xs text-zinc-600 leading-relaxed">
-              Imprimé à partir de PLA d&apos;origine végétale issu d&apos;amidon de maïs, 100% sans pétrole.
+            <span className="text-xs font-medium text-[#0D0D0D]/80 leading-relaxed">
+              Imprimé à partir de PLA d&apos;origine végétale issu d&apos;amidon de maïs, sans pétrole.
             </span>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white border border-[#E4E4E0] shadow-sm flex flex-col items-center gap-2.5 transition-transform hover:-translate-y-0.5">
-            <div className="w-11 h-11 rounded-xl bg-orange-50 text-[#FF5500] border border-orange-200 flex items-center justify-center">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <span className="text-sm font-bold text-zinc-950 uppercase tracking-wide">
-              Sélection Sur-Mesure
+          <div className="p-6 bg-white border-2 border-[#0D0D0D] flex flex-col items-start gap-2">
+            <Sparkles className="w-5 h-5 text-[#0D0D0D]" aria-hidden="true" />
+            <span className="text-sm font-black text-[#0D0D0D] uppercase tracking-[0.04em]">
+              Sélection sur-mesure
             </span>
-            <span className="text-xs text-zinc-600 leading-relaxed">
-              Dosez librement vos créatures, mécanismes tactiles et accessoires selon vos envies.
+            <span className="text-xs font-medium text-[#0D0D0D]/80 leading-relaxed">
+              Dose librement tes créatures, mécanismes tactiles et accessoires selon tes envies.
             </span>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white border border-[#E4E4E0] shadow-sm flex flex-col items-center gap-2.5 transition-transform hover:-translate-y-0.5">
-            <div className="w-11 h-11 rounded-xl bg-orange-50 text-[#FF5500] border border-orange-200 flex items-center justify-center">
-              <MapPin className="w-5 h-5" />
-            </div>
-            <span className="text-sm font-bold text-zinc-950 uppercase tracking-wide">
-              Atelier Français (59560)
+          <div className="p-6 bg-white border-2 border-[#0D0D0D] flex flex-col items-start gap-2">
+            <MapPin className="w-5 h-5 text-[#0D0D0D]" aria-hidden="true" />
+            <span className="text-sm font-black text-[#0D0D0D] uppercase tracking-[0.04em]">
+              Atelier français (59560)
             </span>
-            <span className="text-xs text-zinc-600 leading-relaxed">
+            <span className="text-xs font-medium text-[#0D0D0D]/80 leading-relaxed">
               Fabrication artisanale &amp; conditionnement soigné dans notre atelier à Comines.
             </span>
           </div>
         </div>
 
-        {/* How it works info box */}
-        <div className="w-full max-w-4xl bg-white border border-[#E4E4E0] rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col gap-4">
+        <div className="w-full bg-white border-2 border-[#0D0D0D] p-6 sm:p-8 flex flex-col gap-3">
           <div className="flex items-center gap-2.5">
-            <HelpCircle className="w-5 h-5 text-[#FF5500]" />
-            <h2 className="text-base sm:text-lg font-bold text-zinc-950 uppercase tracking-wide font-[family-name:var(--font-antonio)]">
+            <HelpCircle className="w-5 h-5 text-[#0D0D0D]" aria-hidden="true" />
+            <h2 className="text-base sm:text-lg font-black text-[#0D0D0D] uppercase tracking-[-0.01em]">
               Comment fonctionnent les Blind Bags Spoolio ?
             </h2>
           </div>
-          <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-            Chaque sachet est scellé individuellement à la main dans du papier kraft opaque recyclable. Les objets à l&apos;intérieur sont sélectionnés avec soin parmi nos collections permanentes et nos séries limitées d&apos;atelier selon les proportions que vous avez choisies (ou au hasard complet). Couleurs, variantes et finitions restent une surprise totale jusqu&apos;à l&apos;ouverture !
+          <p className="text-xs sm:text-sm font-medium text-[#0D0D0D]/85 leading-relaxed">
+            Chaque sachet est scellé individuellement à la main dans du papier kraft opaque. Les objets à l&apos;intérieur sont sélectionnés avec soin parmi nos collections permanentes et nos séries limitées d&apos;atelier selon les proportions que tu as choisies (ou au hasard complet). Couleurs, variantes et finitions restent une surprise jusqu&apos;à l&apos;ouverture !
           </p>
         </div>
       </main>
 
-      <Footer />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }

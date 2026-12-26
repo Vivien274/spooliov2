@@ -524,27 +524,27 @@ export default function Header({
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full bg-white/98 dark:bg-[#121216]/98 backdrop-blur-2xl border-t border-zinc-200/80 dark:border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.12)] overflow-hidden text-zinc-900 dark:text-zinc-100"
+              className="w-full bg-[#FFF8EC] border-t-2 border-b-2 border-[#0D0D0D] overflow-hidden text-[#0D0D0D] font-be-vietnam"
             >
-              <div className="max-w-[1200px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 py-5 sm:py-6 space-y-4">
+              <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-5 space-y-4">
                 {/* Search Bar Input */}
-                <div className="relative flex items-center gap-3 bg-zinc-100/90 dark:bg-white/5 rounded-2xl px-4 py-3 border border-zinc-200/80 dark:border-white/10 focus-within:border-[#ff4f00] focus-within:ring-2 focus-within:ring-[#ff4f00]/20 transition-all">
-                  <Search className="w-5 h-5 text-zinc-500 shrink-0" />
+                <div className="relative flex items-center gap-3 bg-white border-2 border-[#0D0D0D] px-4 py-3">
+                  <Search className="w-5 h-5 text-[#0D0D0D] shrink-0" />
                   <input
                     ref={searchInputRef}
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Rechercher un art toy, un clicker, un univers, une couleur..."
-                    className="w-full bg-transparent outline-none text-sm sm:text-base text-zinc-900 dark:text-white placeholder-zinc-400 font-sans"
+                    className="w-full bg-transparent outline-none text-sm sm:text-base font-semibold text-[#0D0D0D] placeholder:text-[#0D0D0D]/45 font-be-vietnam"
                   />
                   {searching ? (
-                    <Loader2 className="w-5 h-5 animate-spin text-[#ff4f00] shrink-0" />
+                    <Loader2 className="w-5 h-5 animate-spin text-[#FF5500] shrink-0" />
                   ) : searchQuery ? (
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
-                      className="p-1 rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-white hover:bg-zinc-200/60 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                      className="p-1 text-[#0D0D0D] hover:text-[#FF5500] transition-colors cursor-pointer"
                       title="Effacer la recherche"
                       aria-label="Effacer la recherche"
                     >
@@ -554,30 +554,29 @@ export default function Header({
                   <button
                     type="button"
                     onClick={() => setIsSearchOpen(false)}
-                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-zinc-600 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white hover:bg-zinc-200/70 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 border-2 border-[#0D0D0D] bg-[#FFF8EC] hover:bg-[#0D0D0D] text-xs font-black uppercase text-[#0D0D0D] hover:text-[#FFF8EC] transition-colors cursor-pointer shrink-0"
                   >
                     <span>Fermer</span>
-                    <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-zinc-200/80 dark:bg-white/10 rounded-md">ESC</kbd>
+                    <kbd className="text-[10px] font-mono">ESC</kbd>
                   </button>
                 </div>
 
                 {/* Quick Suggestion Pills */}
                 <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-                  <span className="text-[11px] font-black text-zinc-400 dark:text-zinc-500 uppercase tracking-wider shrink-0 flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-[#ff4f00]" /> Idées :
+                  <span className="text-[11px] font-black text-[#0D0D0D]/75 uppercase tracking-[0.06em] shrink-0">
+                    Idées :
                   </span>
                   {POPULAR_SEARCH_TAGS.map((tag) => (
                     <button
                       key={tag.label}
                       type="button"
                       onClick={() => setSearchQuery(tag.query)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-all shrink-0 cursor-pointer active:scale-95 ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase tracking-[0.03em] border-2 border-[#0D0D0D] shrink-0 cursor-pointer transition-colors ${
                         searchQuery.toLowerCase() === tag.query.toLowerCase()
-                          ? "bg-[#ff4f00] text-white border-[#ff4f00] shadow-sm"
-                          : "bg-zinc-100 hover:bg-[#ff4f00]/10 hover:text-[#ff4f00] dark:bg-white/5 dark:hover:bg-[#ff4f00]/20 text-zinc-700 dark:text-zinc-300 border-zinc-200/80 dark:border-white/5"
+                          ? "bg-[#FF5500] text-[#0D0D0D]"
+                          : "bg-white hover:bg-[#FFD23F] text-[#0D0D0D]"
                       }`}
                     >
-                      <span>{tag.emoji}</span>
                       <span>{tag.label}</span>
                     </button>
                   ))}
@@ -858,7 +857,7 @@ export default function Header({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => setIsSearchOpen(false)}
-            className="fixed inset-0 bg-black/40 backdrop-blur-xs z-[99998]"
+            className="fixed inset-0 bg-[#0D0D0D]/70 z-[99998]"
             aria-hidden="true"
           />
         )}

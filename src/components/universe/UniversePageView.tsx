@@ -57,156 +57,68 @@ export default function UniversePageView({ data }: UniversePageViewProps) {
   const activeCategory = categories.find((c) => c.id === selectedCategoryId);
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#121212] font-sans flex flex-col justify-between selection:bg-[#FF5500] selection:text-white">
-      {/* Header (Strict Light Theme) */}
-      <Header isDark={false} />
+    <div className="min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col justify-between selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
+      <Header variant="home-light" />
 
-      <main className="flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 pt-24 lg:pt-28 pb-16">
-        {/* 1. Fil d'Ariane & Univers Switcher */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-[#E4E4E0]/80 mb-8">
-          <nav
-            aria-label="Fil d'Ariane"
-            className="flex items-center gap-2 text-xs font-mono text-zinc-500 select-none"
-          >
-            <Link href="/" className="hover:text-zinc-900 transition-colors">
-              Accueil
-            </Link>
-            <span>/</span>
-            <Link href="/boutique" className="hover:text-zinc-900 transition-colors">
-              Boutique
-            </Link>
-            <span>/</span>
-            <span className="text-zinc-900 font-semibold">{universe.name}</span>
-          </nav>
+      {/* Un seul bandeau de couleur en haut de page */}
+      <section className="w-full bg-[#7CC6FF] border-b-2 border-[#0D0D0D] pt-24 sm:pt-28 pb-8 sm:pb-10">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <nav
+              aria-label="Fil d'Ariane"
+              className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]/75 select-none"
+            >
+              <Link href="/" className="hover:text-[#0D0D0D] transition-colors">
+                Accueil
+              </Link>
+              <span>/</span>
+              <Link href="/boutique" className="hover:text-[#0D0D0D] transition-colors">
+                Boutique
+              </Link>
+              <span>/</span>
+              <span className="text-[#0D0D0D]">{universe.name}</span>
+            </nav>
 
-          {/* Univers sibling navigation */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs font-mono">
-            <span className="text-zinc-400 mr-1 hidden md:inline">Univers :</span>
-            {ALL_UNIVERSES.map((u) => {
-              const isActive = u.slug === universe.slug;
-              return (
-                <Link
-                  key={u.slug}
-                  href={`/${u.slug}`}
-                  className={`px-2.5 py-1 rounded-full transition-all whitespace-nowrap text-[11px] ${
-                    isActive
-                      ? "bg-zinc-900 text-white font-medium shadow-xs"
-                      : "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100"
-                  }`}
-                >
-                  {u.name}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* 2. HERO ÉDITORIAL COMPACT */}
-        <header className="mb-10 lg:mb-12">
-          <div className="relative overflow-hidden bg-white border border-[#E4E4E0] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
-            {/* Ambient decorative grid texture */}
-            <div
-              className="absolute inset-0 opacity-[0.03] pointer-events-none"
-              style={{
-                backgroundImage:
-                  "radial-gradient(#000 1px, transparent 1px), radial-gradient(#000 1px, transparent 1px)",
-                backgroundSize: "20px 20px",
-                backgroundPosition: "0 0, 10px 10px",
-              }}
-              aria-hidden="true"
-            />
-
-            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-10">
-              <div className="max-w-2xl flex-1">
-                {/* Tagline / Eyebrow */}
-                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#FAF9F6] border border-[#E4E4E0] text-[11px] font-mono tracking-wider uppercase text-zinc-600 mb-4">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF5500] animate-pulse" />
-                  <span>{universe.tagline}</span>
-                </div>
-
-                {/* Title */}
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-zinc-950 mb-3">
-                  {universe.name}
-                </h1>
-
-                {/* Subtitle */}
-                {universe.editorialSubtitle && (
-                  <p className="text-base sm:text-lg font-medium text-zinc-700 mb-3">
-                    {universe.editorialSubtitle}
-                  </p>
-                )}
-
-                {/* Description */}
-                {universe.editorialDescription && (
-                  <p className="text-sm text-zinc-500 leading-relaxed max-w-xl">
-                    {universe.editorialDescription}
-                  </p>
-                )}
-
-                {/* Quick stats pill */}
-                <div className="mt-6 pt-5 border-t border-zinc-100 flex flex-wrap items-center gap-4 text-xs font-mono text-zinc-500">
-                  <div className="flex items-center gap-1.5">
-                    <Boxes className="w-3.5 h-3.5 text-[#FF5500]" />
-                    <span>
-                      <strong className="text-zinc-900">{products.length}</strong> pièces disponibles
-                    </span>
-                  </div>
-                  <span className="text-zinc-300">•</span>
-                  <div className="flex items-center gap-1.5">
-                    <Compass className="w-3.5 h-3.5 text-zinc-400" />
-                    <span>
-                      <strong className="text-zinc-900">{categories.length}</strong> catégories
-                    </span>
-                  </div>
-                  <span className="text-zinc-300">•</span>
-                  <span className="text-zinc-500">
-                    Fabrication atelier Comines (Nord)
-                  </span>
-                </div>
-              </div>
-
-              {/* Encart dédié Boussole Sensorielle (Tactile & Focus) */}
-              {universe.slug === "tactile" && (
-                <div className="w-full lg:w-[320px] xl:w-[340px] shrink-0">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              {ALL_UNIVERSES.map((u) => {
+                const isActive = u.slug === universe.slug;
+                return (
                   <Link
-                    href="/boussole-sensorielle"
-                    className="group relative block p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#FFF5EE] via-[#FFF1E8] to-[#FFE8DA] border border-[#FF5500]/25 shadow-xs hover:shadow-md hover:border-[#FF5500]/40 transition-all duration-300 overflow-hidden"
+                    key={u.slug}
+                    href={`/${u.slug}`}
+                    className={`px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.04em] border-2 border-[#0D0D0D] whitespace-nowrap transition-colors ${
+                      isActive
+                        ? "no-invert bg-[#0D0D0D] text-[#FFF8EC]"
+                        : "bg-white text-[#0D0D0D] hover:bg-[#FFD23F]"
+                    }`}
+                    style={isActive ? { color: "#FFF8EC" } : undefined}
                   >
-                    {/* Decorative ambient glow */}
-                    <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#FF5500]/15 rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-500" />
-
-                    <div className="relative z-10 flex flex-col h-full justify-between gap-3.5">
-                      <div className="space-y-2">
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/90 border border-[#FF5500]/20 text-[10px] font-mono font-bold uppercase tracking-wider text-[#FF5500] shadow-2xs">
-                          <Compass className="w-3 h-3 text-[#FF5500] animate-spin-slow" />
-                          <span>Boussole Sensorielle</span>
-                        </div>
-
-                        <h3 className="text-base sm:text-lg font-extrabold text-zinc-950 leading-snug group-hover:text-[#FF5500] transition-colors">
-                          Quelle sensation pour vos doigts ?
-                        </h3>
-
-                        <p className="text-xs text-zinc-600 leading-relaxed font-normal">
-                          Clic franc, glisse silencieuse ou relief texturé : trouvez votre interaction idéale en 60 secondes.
-                        </p>
-                      </div>
-
-                      <div className="pt-2 flex items-center justify-between border-t border-[#FF5500]/15">
-                        <span className="text-xs font-bold text-[#FF5500] flex items-center gap-1.5 font-mono uppercase tracking-wider group-hover:translate-x-1 transition-transform">
-                          <span>Lancer le guide</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </span>
-                        <span className="text-[10px] font-mono text-zinc-500 bg-white/70 px-2 py-0.5 rounded-md border border-[#FF5500]/15">
-                          Quiz 1 min
-                        </span>
-                      </div>
-                    </div>
+                    {u.name}
                   </Link>
-                </div>
-              )}
+                );
+              })}
             </div>
           </div>
-        </header>
+
+          <h1 className="font-be-vietnam font-black uppercase text-3xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-[-0.03em] text-[#0D0D0D]">
+            {universe.name}
+          </h1>
+          {(universe.editorialSubtitle || universe.editorialDescription) && (
+            <p className="mt-3 text-sm sm:text-base font-bold text-[#0D0D0D] max-w-2xl">
+              {universe.editorialSubtitle || universe.editorialDescription}
+            </p>
+          )}
+          <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-black uppercase tracking-[0.05em] text-[#0D0D0D]">
+            <span>{products.length} pièces</span>
+            <span>·</span>
+            <span>{categories.length} catégories</span>
+            <span>·</span>
+            <span>Atelier Comines</span>
+          </div>
+        </div>
+      </section>
+
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-8 pb-16">
 
         {/* 3. NAVIGATION DES CATÉGORIES ENFANTS (Chips éditoriales) */}
         {categories.length > 0 && (
@@ -361,7 +273,7 @@ export default function UniversePageView({ data }: UniversePageViewProps) {
       </main>
 
       {/* Footer */}
-      <Footer />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }

@@ -35,101 +35,56 @@ export default function CollectionPageView({ data }: CollectionPageViewProps) {
   }, [products, sortBy]);
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#121212] font-sans flex flex-col justify-between selection:bg-[#FF5500] selection:text-white">
-      {/* Header */}
-      <Header isDark={false} />
+    <div className="min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col justify-between selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
+      <Header variant="home-light" />
 
-      <main className="flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 pt-24 lg:pt-28 pb-16">
-        {/* 1. FIL D'ARIANE */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-[#E4E4E0]/80 mb-8">
-          <nav
-            aria-label="Fil d'Ariane"
-            className="flex items-center gap-2 text-xs font-mono text-zinc-500 select-none overflow-x-auto no-scrollbar"
-          >
-            <Link href="/" className="hover:text-zinc-900 transition-colors shrink-0">
-              Accueil
+      {/* Un seul bandeau de couleur en haut de page */}
+      <section className="w-full bg-[#FFD23F] border-b-2 border-[#0D0D0D] pt-24 sm:pt-28 pb-8 sm:pb-10">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <nav
+              aria-label="Fil d'Ariane"
+              className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]/75 select-none overflow-x-auto no-scrollbar"
+            >
+              <Link href="/" className="hover:text-[#0D0D0D] transition-colors shrink-0">
+                Accueil
+              </Link>
+              <span>/</span>
+              <Link href="/boutique" className="hover:text-[#0D0D0D] transition-colors shrink-0">
+                Boutique
+              </Link>
+              <span>/</span>
+              <Link href="/collections" className="hover:text-[#0D0D0D] transition-colors shrink-0">
+                Collections
+              </Link>
+              <span>/</span>
+              <span className="text-[#0D0D0D] shrink-0">{collection.name}</span>
+            </nav>
+
+            <Link
+              href="/boutique"
+              className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.04em] text-[#0D0D0D] hover:underline shrink-0"
+            >
+              <span>Toute la boutique</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
-            <span>/</span>
-            <Link href="/boutique" className="hover:text-zinc-900 transition-colors shrink-0">
-              Boutique
-            </Link>
-            <span>/</span>
-            <span className="text-zinc-400 shrink-0">Collections</span>
-            <span>/</span>
-            <span className="text-zinc-900 font-semibold shrink-0">{collection.name}</span>
-          </nav>
-
-          {/* Lien retour boutique */}
-          <Link
-            href="/boutique"
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-600 hover:text-[#FF5500] transition-colors shrink-0"
-          >
-            <span>Toutes les créations boutique</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        {/* 2. HERO ÉDITORIAL RICHE */}
-        <header className="mb-10 lg:mb-12">
-          <div className="relative overflow-hidden bg-white border border-[#E4E4E0] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
-            {/* Texture de fond */}
-            <div
-              className="absolute inset-0 opacity-[0.03] pointer-events-none"
-              style={{
-                backgroundImage:
-                  "radial-gradient(#000 1px, transparent 1px), radial-gradient(#000 1px, transparent 1px)",
-                backgroundSize: "20px 20px",
-                backgroundPosition: "0 0, 10px 10px",
-              }}
-              aria-hidden="true"
-            />
-
-            <div className="relative z-10 max-w-3xl">
-              {/* Eyebrow */}
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#FAF9F6] border border-[#E4E4E0] text-[11px] font-mono tracking-wider uppercase text-zinc-600 mb-4">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF5500] animate-pulse" />
-                <span>{collection.tagline}</span>
-              </div>
-
-              {/* Titre Collection */}
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-zinc-950 mb-3">
-                {collection.name}
-              </h1>
-
-              {/* Sous-titre éditorial */}
-              {collection.editorialSubtitle && (
-                <p className="text-base sm:text-lg font-medium text-zinc-700 mb-3">
-                  {collection.editorialSubtitle}
-                </p>
-              )}
-
-              {/* Description riche */}
-              {collection.editorialDescription && (
-                <p className="text-sm text-zinc-500 leading-relaxed max-w-2xl">
-                  {collection.editorialDescription}
-                </p>
-              )}
-
-              {/* Statistiques & fabrication */}
-              <div className="mt-6 pt-5 border-t border-zinc-100 flex flex-wrap items-center gap-4 text-xs font-mono text-zinc-500">
-                <div className="flex items-center gap-1.5">
-                  <Boxes className="w-3.5 h-3.5 text-[#FF5500]" />
-                  <span>
-                    <strong className="text-zinc-900">{products.length}</strong> pièce
-                    {products.length > 1 ? "s" : ""} dans cette collection
-                  </span>
-                </div>
-                <span className="text-zinc-300">•</span>
-                <div className="flex items-center gap-1.5">
-                  <Layers className="w-3.5 h-3.5 text-zinc-400" />
-                  <span>Sélection thématique Spoolio V2.1</span>
-                </div>
-                <span className="text-zinc-300">•</span>
-                <span>Atelier Comines</span>
-              </div>
-            </div>
           </div>
-        </header>
+
+          <h1 className="font-be-vietnam font-black uppercase text-3xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-[-0.03em] text-[#0D0D0D]">
+            {collection.name}
+          </h1>
+          {(collection.editorialSubtitle || collection.editorialDescription) && (
+            <p className="mt-3 text-sm sm:text-base font-bold text-[#0D0D0D] max-w-2xl">
+              {collection.editorialSubtitle || collection.editorialDescription}
+            </p>
+          )}
+          <p className="mt-4 text-xs font-black uppercase tracking-[0.05em] text-[#0D0D0D]">
+            {products.length} pièce{products.length > 1 ? "s" : ""} · Atelier Comines
+          </p>
+        </div>
+      </section>
+
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-8 pb-16">
 
         {/* 3. NAVIGATION CONTEXTUELLE DES COLLECTIONS (Chips élégantes) */}
         {siblingCollections.length > 1 && (
@@ -261,7 +216,7 @@ export default function CollectionPageView({ data }: CollectionPageViewProps) {
         </section>
       </main>
 
-      <Footer />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }

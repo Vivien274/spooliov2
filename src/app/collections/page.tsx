@@ -65,89 +65,86 @@ export default function CollectionsHubPage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#121212] font-sans flex flex-col justify-between selection:bg-[#FF5500] selection:text-white">
-      {/* JSON-LD Breadcrumbs */}
+    <div className="min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col justify-between selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
       />
 
-      <Header />
+      <Header variant="home-light" />
 
-      <main className="flex-1 max-w-[1200px] w-full mx-auto px-6 pt-28 lg:pt-32 pb-16">
-        {/* Fil d'Ariane */}
-        <nav
-          aria-label="Fil d'Ariane"
-          className="flex items-center gap-2 text-xs font-medium text-zinc-500 mb-6 font-sans select-none"
-        >
-          <Link href="/" className="hover:text-[#FF5500] transition-colors">
-            Accueil
-          </Link>
-          <span className="text-zinc-300 font-bold">/</span>
-          <Link href="/boutique" className="hover:text-[#FF5500] transition-colors">
-            Boutique
-          </Link>
-          <span className="text-zinc-300 font-bold">/</span>
-          <span className="text-zinc-900 font-bold">Collections</span>
-        </nav>
+      {/* Un seul bandeau de couleur en haut de page */}
+      <section className="w-full bg-[#FFD23F] border-b-2 border-[#0D0D0D] pt-24 sm:pt-28 pb-8 sm:pb-10">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <nav
+            aria-label="Fil d'Ariane"
+            className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]/75 mb-4 select-none"
+          >
+            <Link href="/" className="hover:text-[#0D0D0D] transition-colors">
+              Accueil
+            </Link>
+            <span>/</span>
+            <Link href="/boutique" className="hover:text-[#0D0D0D] transition-colors">
+              Boutique
+            </Link>
+            <span>/</span>
+            <span className="text-[#0D0D0D]">Collections</span>
+          </nav>
 
-        {/* En-tête éditorial Collections */}
-        <header className="mb-12 border-b border-[#E4E4E0] pb-8">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-[#FF5500] text-xs font-mono font-bold uppercase tracking-wider mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>SÉRIES THÉMATIQUES & CAPSULES ATELIER</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-zinc-950 font-[family-name:var(--font-antonio)] mb-4">
-            LES COLLECTIONS SPOOLIO
+          <h1 className="font-be-vietnam font-black uppercase text-3xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-[-0.03em] text-[#0D0D0D]">
+            Les collections Spoolio
           </h1>
-          <p className="text-zinc-600 text-sm sm:text-base max-w-2xl leading-relaxed">
+          <p className="mt-3 text-sm sm:text-base font-bold text-[#0D0D0D] max-w-2xl">
             Au-delà des 4 univers d&apos;atelier, nos créations se déclinent en séries thématiques transversales : capsules sombres, exploration haptique, robots rétros ou trompe-l&apos;œil matériels.
           </p>
-        </header>
+        </div>
+      </section>
 
-        {/* Grille des 8 Collections */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 mb-16">
-          {COLLECTIONS_LIST.map((col) => {
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-10 pb-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
+          {COLLECTIONS_LIST.map((col, idx) => {
             const IconComponent = (col.iconName && ICONS_MAP[col.iconName]) || Layers;
             const editorial = COLLECTION_EDITORIAL_CONFIG[col.id];
+            const tileBg = ["#FFFFFF", "#7CC6FF", "#FFD23F", "#FFF8EC"][idx % 4];
 
             return (
               <Link
                 key={col.id}
                 href={col.href}
-                className="group flex flex-col justify-between p-5 rounded-2xl bg-white border border-[#E4E4E0] hover:border-[#FF5500] hover:shadow-lg transition-all duration-200 relative overflow-hidden"
+                className="group flex flex-col justify-between p-5 border-2 border-[#0D0D0D] transition-transform duration-150 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D0D0D]"
+                style={{ backgroundColor: tileBg, color: "#0D0D0D" }}
               >
-                {/* Accent top banner on hover */}
-                <div className="absolute top-0 left-0 right-0 h-1 bg-[#FF5500] opacity-0 group-hover:opacity-100 transition-opacity" />
-
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-zinc-100 group-hover:bg-[#FF5500]/10 flex items-center justify-center transition-colors">
-                      <IconComponent className="w-5 h-5 text-zinc-700 group-hover:text-[#FF5500] transition-colors" />
+                    <div className="w-10 h-10 bg-white border-2 border-[#0D0D0D] flex items-center justify-center">
+                      <IconComponent className="w-5 h-5 text-[#0D0D0D]" />
                     </div>
                     {col.badge && (
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-zinc-900 text-white">
+                      <span
+                        className="no-invert text-[10px] font-black uppercase tracking-[0.06em] px-2 py-0.5 bg-[#0D0D0D] text-[#FFF8EC]"
+                        style={{ color: "#FFF8EC" }}
+                      >
                         {col.badge}
                       </span>
                     )}
                   </div>
 
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#FF5500] block mb-1">
-                    {editorial?.tagline || "// SÉRIE ATELIER"}
+                  <span className="text-[10px] font-black uppercase tracking-[0.06em] text-[#0D0D0D]/75 block mb-1">
+                    {editorial?.tagline || "Série atelier"}
                   </span>
 
-                  <h2 className="text-base sm:text-lg font-bold text-zinc-900 group-hover:text-[#FF5500] transition-colors mb-2">
+                  <h2 className="text-lg font-black uppercase leading-tight tracking-[-0.02em] text-[#0D0D0D] mb-2">
                     {col.label}
                   </h2>
 
-                  <p className="text-xs text-zinc-500 line-clamp-3 leading-relaxed mb-4">
+                  <p className="text-xs font-semibold text-[#0D0D0D]/85 line-clamp-3 leading-relaxed mb-4">
                     {editorial?.subtitle || col.tagline}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-[#F0EFEA] flex items-center justify-between text-xs font-bold text-zinc-800 group-hover:text-[#FF5500] transition-colors mt-auto">
-                  <span>Découvrir la collection</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                <div className="pt-3 border-t-2 border-[#0D0D0D]/20 flex items-center justify-between text-xs font-black uppercase tracking-[0.05em] text-[#0D0D0D] mt-auto">
+                  <span>Découvrir</span>
+                  <ArrowRight className="w-4 h-4" />
                 </div>
               </Link>
             );
@@ -155,7 +152,7 @@ export default function CollectionsHubPage() {
         </div>
       </main>
 
-      <Footer />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }
