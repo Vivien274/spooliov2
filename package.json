@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "sync:catalog": "node scripts/sync-catalog.mjs",
     "verify-seo": "node scripts/verify-seo.mjs",
     "postinstall": "prisma generate"
   },

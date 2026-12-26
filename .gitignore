@@ -45,3 +45,6 @@ scratch/
 
 # prisma generated client
 /src/generated/
+
+# local catalog backups (kept outside git)
+/.backups/
