@@ -387,13 +387,7 @@ function BoutiqueClientContent({
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-8 pb-16">
-        {/* 2. The 4 Visual Universes (Compact single row) */}
-        <BoutiqueUniverses
-          selectedUniverse={selectedUniverse}
-          onSelectUniverse={handleSelectUniverse}
-        />
-
-        {/* ENCART ÉDITORIAL DROPS SPOOLIO (Entre univers et catalogue) */}
+        {/* ENCART ÉDITORIAL DROPS SPOOLIO */}
         <BoutiqueDropBanner drop={featuredDrop} />
 
         {/* 3. Main Catalogue Explorer Section */}
@@ -402,8 +396,8 @@ function BoutiqueClientContent({
           className="scroll-mt-24 pt-4"
           aria-labelledby="catalogue-heading"
         >
-          {/* Catalogue Title & Status */}
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-4 mb-5 border-b-2 border-[#0D0D0D]">
+          {/* Catalogue Title, Subtitle, Category Filter & Sort */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 mb-6 border-b-2 border-[#0D0D0D]">
             <div>
               <h2
                 id="catalogue-heading"
@@ -416,126 +410,7 @@ function BoutiqueClientContent({
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.05em] text-[#0D0D0D]">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#FF5500]" />
-              <span>Filtres &amp; recherche rapide</span>
-            </div>
-          </div>
-
-          {/* Category Pills Bar */}
-          <div className="relative group/pills mb-5 select-none">
-            <button
-              type="button"
-              onClick={() => scrollPills("left")}
-              className="absolute -left-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 bg-white hover:bg-[#0D0D0D] border-2 border-[#0D0D0D] text-[#0D0D0D] hover:text-[#FFF8EC] flex items-center justify-center transition-colors cursor-pointer opacity-0 group-hover/pills:opacity-100 hidden sm:flex"
-              title="Défiler vers la gauche"
-              aria-label="Défiler vers la gauche"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scrollPills("right")}
-              className="absolute -right-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 bg-white hover:bg-[#0D0D0D] border-2 border-[#0D0D0D] text-[#0D0D0D] hover:text-[#FFF8EC] flex items-center justify-center transition-colors cursor-pointer opacity-0 group-hover/pills:opacity-100 hidden sm:flex"
-              title="Défiler vers la droite"
-              aria-label="Défiler vers la droite"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-
-            <div
-              ref={pillsRef}
-              onWheel={(e) => {
-                if (pillsRef.current && Math.abs(e.deltaY) > 0) {
-                  pillsRef.current.scrollLeft += e.deltaY;
-                }
-              }}
-              className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none snap-x scroll-smooth"
-            >
-              {categorySelectOptions.map((cat) => {
-                const isSelected = selectedCategory === cat.value && !selectedUniverse;
-                return (
-                  <button
-                    key={cat.value}
-                    type="button"
-                    onClick={() => {
-                      setSelectedCategory(cat.value);
-                      setSelectedUniverse(null);
-                    }}
-                    className={`flex items-center gap-1.5 px-3 py-2 text-xs font-black uppercase tracking-[0.03em] border-2 border-[#0D0D0D] transition-colors shrink-0 cursor-pointer snap-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D0D0D] ${
-                      isSelected
-                        ? "no-invert bg-[#0D0D0D] text-[#FFF8EC]"
-                        : "bg-white text-[#0D0D0D] hover:bg-[#FFD23F]"
-                    }`}
-                    style={isSelected ? { color: "#FFF8EC" } : undefined}
-                  >
-                    <span>{cat.label}</span>
-                    {cat.count !== undefined && (
-                      <span
-                        className="text-[10px] font-bold tabular-nums opacity-75"
-                        style={isSelected ? { color: "#FFF8EC" } : undefined}
-                      >
-                        ({cat.count})
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Filter Toolbar Section (Search, Promo, Dropdowns) */}
-          <section
-            aria-label="Outils de tri et filtres"
-            className="flex flex-col lg:flex-row gap-3 mb-5 items-stretch lg:items-center justify-between select-none"
-          >
-            {/* Search & Promo filter */}
-            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center flex-1">
-              <div className="relative flex-1 max-w-sm">
-                <input
-                  type="text"
-                  placeholder="Rechercher un objet..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="nb-field w-full h-12 min-h-[48px] pl-10 pr-8 text-base font-semibold bg-white border-2 border-[#0D0D0D] text-[#0D0D0D] placeholder:text-[#0D0D0D]/50"
-                  aria-label="Rechercher un objet dans la boutique"
-                />
-                <svg
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#0D0D0D]"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 bg-[#0D0D0D] text-[#FFF8EC] flex items-center justify-center text-xs font-black cursor-pointer"
-                    aria-label="Effacer la recherche"
-                  >
-                    &times;
-                  </button>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setOnlyOnSale(!onlyOnSale)}
-                className={`h-12 px-4 text-xs font-black uppercase tracking-[0.04em] border-2 border-[#0D0D0D] flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                  onlyOnSale
-                    ? "bg-[#FF5500] text-[#0D0D0D]"
-                    : "bg-white text-[#0D0D0D] hover:bg-[#FFD23F]"
-                }`}
-                aria-pressed={onlyOnSale}
-              >
-                <span>Promotions</span>
-              </button>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center select-none">
               <CustomSelect
                 value={selectedCategory}
                 onChange={(val) => {
@@ -554,7 +429,7 @@ function BoutiqueClientContent({
                 placeholder="Trier par..."
               />
             </div>
-          </section>
+          </div>
 
           {/* Active Filter Chips & Reset Button */}
           {(searchQuery.trim() !== "" ||

@@ -102,7 +102,7 @@ export default function Header({
           const rect = heroEl.getBoundingClientRect();
           setIsPastHero(rect.bottom <= 80);
         } else {
-          setIsPastHero(window.scrollY > window.innerHeight * 0.9);
+          setIsPastHero(window.scrollY > 20);
         }
       }
     };
