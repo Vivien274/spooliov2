@@ -30,7 +30,9 @@ export default function UpsellPage() {
     cartItems,
     cartTotal,
     addToCart,
+    syncItemPrices,
     appliedPromo,
+    appliedGiftCard,
     discountAmount,
     shippingCost,
     cartTotalWithShipping,
@@ -170,21 +172,63 @@ export default function UpsellPage() {
       return;
     }
 
+    const savedGiftCardStr = localStorage.getItem("spoolio_applied_gift_card");
+    let activeGiftCardCode = appliedGiftCard?.code || null;
+    if (!activeGiftCardCode && savedGiftCardStr) {
+      try {
+        const parsed = JSON.parse(savedGiftCardStr);
+        activeGiftCardCode = parsed.code || null;
+      } catch (e) {}
+    }
+
+    // Send ONLY identifiers, options, quantities, shipping & codes (never a trusted billing price)
+    const sanitizedItems = cartItems.map((item) => ({
+      id: item.id,
+      productId: item.productId,
+      slug: item.slug,
+      quantity: item.quantity,
+      selectedOptions: item.selectedOptions || {},
+      displayedPrice: item.price,
+      ...(item.isPack ? { isPack: true, packId: item.packId } : {}),
+      ...(item.isCustomOrder
+        ? { isCustomOrder: true, customOrderToken: item.customOrderToken }
+        : {}),
+      ...(item.isLoyaltyReward
+        ? {
+            isLoyaltyReward: true,
+            rewardPointsCost: item.rewardPointsCost,
+            loyaltyCardId: item.loyaltyCardId,
+          }
+        : {}),
+      ...(item.productId === -3 ? { donationAmount: item.price } : {}),
+    }));
+
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: cartItems,
+          items: sanitizedItems,
           shippingMethod,
           selectedRelay,
           pickupSlot,
           promoCode: activePromoCode,
+          giftCardCode: activeGiftCardCode,
           adultAgeCertified: hasAdultItems ? adultAgeCertified : undefined,
         }),
       });
 
       const data = await res.json();
+      if (res.status === 409 && data.priceChanged && Array.isArray(data.updatedItems)) {
+        syncItemPrices(data.updatedItems);
+        setCheckoutError(
+          data.error ||
+            "Un ou plusieurs prix ont changé. Ton panier a été mis à jour : vérifie le nouveau total avant de payer."
+        );
+        setCheckoutLoading(false);
+        return;
+      }
+
       if (!res.ok) {
         throw new Error(
           data.error ||

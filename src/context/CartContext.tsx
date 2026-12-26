@@ -68,6 +68,9 @@ interface CartContextType {
   addToCart: (item: Omit<CartItem, "id" | "quantity">, quantity?: number, openCart?: boolean) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
+  syncItemPrices: (
+    updates: { id?: string; productId: number; slug?: string; newPrice: string }[]
+  ) => void;
   clearCart: () => void;
   cartCount: number;
   cartTotal: number;
@@ -268,6 +271,22 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
+  const syncItemPrices = (
+    updates: { id?: string; productId: number; slug?: string; newPrice: string }[]
+  ) => {
+    if (!Array.isArray(updates) || updates.length === 0) return;
+    setCartItems((prevItems) =>
+      prevItems.map((item) => {
+        const match = updates.find(
+          (u) =>
+            (u.id && u.id === item.id) ||
+            (u.productId === item.productId && (!u.slug || u.slug === item.slug))
+        );
+        return match ? { ...item, price: match.newPrice } : item;
+      })
+    );
+  };
+
   const clearCart = () => {
     setCartItems([]);
     setAppliedPromo(null);
@@ -429,6 +448,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         addToCart,
         removeFromCart,
         updateQuantity,
+        syncItemPrices,
         clearCart,
         cartCount,
         cartTotal,
