@@ -430,7 +430,7 @@ export default function ProductCouleursClient({
         reviewsList.length;
       return `${avg.toFixed(1).replace(".", ",")}/5`;
     }
-    return "4,9/5";
+    return "4,9/5 sur Google";
   }, [reviewsList]);
 
   const shortReviews = useMemo(() => {
@@ -1174,13 +1174,15 @@ export default function ProductCouleursClient({
               DÉTAILS.
             </h2>
 
-            {/* Avertissement "moins de 36 mois" bien visible, hors des volets */}
-            <p
-              role="note"
-              className="px-4 py-2.5 bg-[#FFD23F] border-2 border-[#0D0D0D] font-be-vietnam font-black uppercase text-xs tracking-[0.04em] text-[#0D0D0D] w-fit"
-            >
-              Attention : ne convient pas aux enfants de moins de 36 mois (petites pièces).
-            </p>
+            {/* Avertissement d'âge bien visible, hors des volets (exclu pour les produits destinés aux enfants) */}
+            {!["porte-cle-nfc-enfant"].includes(product.slug) && (
+              <p
+                role="note"
+                className="px-4 py-2.5 bg-[#FFD23F] border-2 border-[#0D0D0D] font-be-vietnam font-black uppercase text-xs tracking-[0.04em] text-[#0D0D0D] w-fit max-w-xl"
+              >
+                Objet déco ou de collection, pas un jouet. Déconseillé aux moins de 14 ans. Petites pièces : ne pas laisser à la portée des enfants de moins de 36 mois.
+              </p>
+            )}
           </div>
 
           {/* 3 volets dépliables natifs (<details>) : texte long intact et présent dans le HTML */}

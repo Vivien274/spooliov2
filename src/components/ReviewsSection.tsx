@@ -41,7 +41,7 @@ export default function ReviewsSection({ displayReviews }: ReviewsSectionProps) 
         <div className="mb-8 sm:mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <span className="text-xs font-black uppercase tracking-[0.12em] text-[#FF5500] block mb-2">
-              AVIS VÉRIFIÉS · 4,9/5
+              AVIS VÉRIFIÉS · 4,9/5 SUR GOOGLE
             </span>
             <h2
               id="home-reviews-title"

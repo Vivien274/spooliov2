@@ -18,19 +18,19 @@ export default function FAQPage() {
       items: [
         {
           q: "Je vois des lignes sur mes articles, c'est normal ?",
-          a: "Les objets que vous trouverez sur Spoolio sont imprimés en 3D avec la technologie 'FDM'. Avec cette technologie, l'imprimante chauffe un filament de plastique (PLA) et le dépose sur le plateau, couche par couche. Les lignes que vous voyez sont les différentes couches d'impression, et c'est donc tout à fait normal. Chez Spoolio, on essaie de trouver le meilleur compromis réglage / temps d'impression, pour offrir une bonne qualité de produit sans pour autant prendre 10 jours pour un axolot :)"
+          a: "Les objets que tu trouves sur Spoolio sont imprimés en 3D avec la technologie 'FDM'. Avec cette technologie, l'imprimante chauffe un filament de plastique (PLA) et le dépose sur le plateau, couche par couche. Les lignes que tu vois sont les différentes couches d'impression, et c'est donc tout à fait normal. Chez Spoolio, on essaie de trouver le meilleur compromis réglage / temps d'impression, pour offrir une bonne qualité de produit sans pour autant prendre 10 jours pour un vase :)"
         },
         {
           q: "Mon objet est sale, comment je peux le nettoyer ?",
-          a: "Le plastique utilisé est du PLA (acide polylactique) et est, comme toute matière, un peu salissante. Pour le nettoyer, vous pouvez utiliser de l'eau froide et du savon (liquide vaisselle, gel douche, peu importe). Attention : le PLA devient malléable à partir de 40°C, privilégiez donc une eau froide, plutôt que la bouilloire. De même, ne placez surtout pas les objets au lave-vaisselle."
+          a: "Le plastique utilisé est du PLA (acide polylactique) et est, comme toute matière, un peu salissant. Pour le nettoyer, tu peux utiliser de l'eau froide et du savon (liquide vaisselle, gel douche, peu importe). Attention : le PLA devient malléable à partir de 40°C, privilégie donc une eau froide plutôt que la bouilloire. De même, ne place surtout pas les objets au lave-vaisselle."
         },
         {
           q: "Quels types de produits proposez-vous ?",
-          a: "Nous proposons une gamme variée de produits imprimés en 3D, allant des animaux articulés aux décorations murales, en passant par des pochettes surprises et des accessoires fun."
+          a: "Des art toys, des clickers et fidgets, de la déco et des objets pour tes jeux de société."
         },
         {
           q: "Puis-je personnaliser les produits ?",
-          a: "Oui ! Certains de nos produits, comme les prénoms en 3D ou les porte-clés, sont personnalisables. Indiquez vos préférences lors de la commande."
+          a: "Oui ! Certains de nos produits, comme les prénoms en 3D ou les porte-clés, sont personnalisables. Indique tes préférences lors de la commande."
         }
       ]
     },
@@ -47,11 +47,11 @@ export default function FAQPage() {
         },
         {
           q: "Livrez-vous à l’international ?",
-          a: "Actuellement, nous livrons en France et en Belgique afin de conserver des tarifs de livraison raisonnables. Contactez-nous si vous êtes hors de ces zones pour voir ce que nous pouvons faire."
+          a: "Actuellement, on livre en France et en Belgique afin de conserver des tarifs de livraison raisonnables. Écris-nous si tu es hors de ces zones pour voir ce qu'on peut faire."
         },
         {
           q: "Combien coûtent les frais de livraison ?",
-          a: "Les frais de livraison dépendent du poids et de la destination de votre commande. Consultez notre page dédiée ou l'étape panier pour plus de détails. Nous cherchons constamment les meilleurs rapports qualité-prix pour vous expédier vos produits."
+          a: "6 € en point relais, 8 € à domicile, offerts dès 35 €. Retrait gratuit à Comines, sur rendez-vous."
         }
       ]
     },
@@ -60,7 +60,7 @@ export default function FAQPage() {
       items: [
         {
           q: "Quels modes de paiement acceptez-vous ?",
-          a: "Nous acceptons les paiements sécurisés par carte bancaire (Visa, Mastercard, etc.) et PayPal."
+          a: "On accepte les paiements sécurisés par carte bancaire (Visa, Mastercard, etc.) et PayPal."
         },
         {
           q: "Mes informations de paiement sont-elles sécurisées ?",
@@ -73,11 +73,11 @@ export default function FAQPage() {
       items: [
         {
           q: "Puis-je retourner un produit ?",
-          a: "Oui, vous pouvez retourner un produit non personnalisé sous 14 jours après réception, à condition qu’il soit dans son état d’origine. Les frais de retour sont à votre charge."
+          a: "Oui, tu peux retourner un produit non personnalisé sous 14 jours après réception, à condition qu’il soit dans son état d’origine. Les frais de retour sont à ta charge."
         },
         {
           q: "Que faire si mon produit est défectueux ?",
-          a: "Contactez-nous dans les 7 jours suivant la réception avec une photo du défaut, et nous trouverons une solution (remplacement ou remboursement)."
+          a: "Écris-nous dès que tu vois le problème, avec une photo. On trouve la bonne solution : réparation, remplacement ou remboursement. Tu bénéficies aussi de la garantie légale de conformité pendant 2 ans."
         }
       ]
     },
@@ -86,15 +86,15 @@ export default function FAQPage() {
       items: [
         {
           q: "Comment la résistance et la solidité des objets sont-elles garanties ?",
-          a: "Chaque modèle est rigoureusement testé et évalué par mes soins en atelier avant d'être proposé sur la boutique. Je vérifie personnellement la résistance mécanique des axes, la flexibilité des articulations et la tenue des parois sous manipulation répétée afin de garantir une robustesse optimale au quotidien. Bien que nos créations artisanales ne fassent pas l'objet d'un marquage CE (qui concerne les jouets industriels certifiés en laboratoire), elles bénéficient d'un contrôle qualité direct et exigeant."
+          a: "Chaque modèle est rigoureusement testé et évalué par mes soins en atelier avant d'être proposé sur la boutique. Je vérifie personnellement la résistance mécanique des axes, la flexibilité des articulations et la tenue des parois sous manipulation répétée afin de garantir une bonne robustesse au quotidien."
         },
         {
           q: "Les produits sont-ils adaptés aux enfants ?",
-          a: "Nos créations sont conçues pour être manipulées au quotidien et sont fabriquées en PLA végétal sain sans perturbateurs endocriniens. Cependant, en tant qu'objets d'artisanat d'atelier sans certification CE jouet, et en raison de petites pièces articulées ou d'éléments amovibles sur certains modèles, ils sont déconseillés aux enfants de moins de 14 ans sans la surveillance d'un adulte."
+          a: "Objet déco ou de collection, pas un jouet. Déconseillé aux moins de 14 ans. Petites pièces : ne pas laisser à la portée des enfants de moins de 36 mois."
         },
         {
           q: "Quelle matière utilises-tu ?",
-          a: "Nos produits sont imprimés avec du PLA biosourcé, à base d'amidon de maïs ou de canne à sucre. C'est une fabrication française réalisée couche par couche à la commande dans notre atelier à Comines (59), avec zéro surstock."
+          a: "Nos objets sont imprimés en PLA biosourcé, à la commande, dans notre atelier de Comines."
         }
       ]
     }

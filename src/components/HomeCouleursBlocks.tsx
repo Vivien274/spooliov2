@@ -645,7 +645,7 @@ export default function HomeCouleursBlocks({
                   ILS LES ONT ADOPTÉS
                 </h3>
                 <span className="font-be-vietnam font-black text-sm tracking-[0.12em] text-[#0D0D0D]">
-                  ★★★★★ 4,9/5
+                  ★★★★★ 4,9/5 sur Google
                 </span>
               </div>
 
