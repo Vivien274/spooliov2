@@ -3,42 +3,51 @@ import Footer from "@/components/Footer";
 
 export default function PanierLoading() {
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-zinc-900 font-sans flex flex-col justify-between selection:bg-[#FF5500] selection:text-white">
-      <Header />
+    <div className="min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col justify-between overflow-x-clip">
+      <Header variant="home-light" />
 
-      <main className="w-full max-w-5xl mx-auto px-4 pt-40 sm:pt-44 lg:pt-48 pb-16 flex-1">
-        <div className="h-9 w-44 rounded-xl bg-zinc-200/90 animate-pulse mb-8" />
+      <main
+        className="w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-28 sm:pt-32 pb-16 flex-1"
+        aria-busy="true"
+        aria-label="Chargement du panier"
+      >
+        <div className="h-11 w-56 bg-white border-2 border-[#0D0D0D] motion-safe:animate-pulse mb-8" />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Cart items list skeleton */}
-          <div className="lg:col-span-2 space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Colonne gauche : articles sans cadre blanc */}
+          <div className="lg:col-span-7 divide-y border-t-2 border-b-2 border-[#0D0D0D] divide-[#0D0D0D]">
             {[0, 1].map((i) => (
-              <div
-                key={i}
-                className="bg-white border border-[#E4E4E0] rounded-2xl p-4 flex gap-4 items-center shadow-xs"
-              >
-                <div className="w-20 h-20 rounded-xl bg-zinc-100 animate-pulse shrink-0" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-4 w-3/4 bg-zinc-200 rounded animate-pulse" />
-                  <div className="h-4 w-1/4 bg-zinc-200/70 rounded animate-pulse" />
+              <div key={i} className="py-5 flex gap-4 items-center">
+                <div className="w-[72px] h-[72px] bg-white border-2 border-[#0D0D0D] motion-safe:animate-pulse shrink-0" />
+                <div className="flex-1 space-y-2.5">
+                  <div className="h-5 w-2/3 bg-white border border-[#0D0D0D] motion-safe:animate-pulse" />
+                  <div className="h-4 w-1/3 bg-white border border-[#0D0D0D]/60 motion-safe:animate-pulse" />
                 </div>
-                <div className="h-8 w-24 rounded-lg bg-zinc-100 animate-pulse" />
+                <div className="h-8 w-20 bg-white border-2 border-[#0D0D0D] motion-safe:animate-pulse" />
               </div>
             ))}
           </div>
 
-          {/* Cart summary card skeleton */}
-          <div className="bg-white border border-[#E4E4E0] rounded-2xl p-6 h-fit space-y-4 shadow-xs">
-            <div className="h-5 w-32 bg-zinc-200 rounded animate-pulse" />
-            <div className="h-4 w-full bg-zinc-100 rounded animate-pulse" />
-            <div className="h-4 w-full bg-zinc-100 rounded animate-pulse" />
-            <div className="h-12 w-full rounded-xl bg-zinc-200 animate-pulse pt-2" />
+          {/* Colonne droite : un seul cadre récapitulatif */}
+          <div className="lg:col-span-5 bg-white border-2 border-[#0D0D0D] p-6 space-y-5">
+            <div className="h-5 w-40 bg-[#FFF8EC] border border-[#0D0D0D] motion-safe:animate-pulse" />
+            <div className="space-y-2.5">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="h-12 w-full bg-[#FFF8EC] border-2 border-[#0D0D0D] motion-safe:animate-pulse"
+                />
+              ))}
+            </div>
+            <div className="pt-4 border-t-2 border-[#0D0D0D] space-y-3">
+              <div className="h-5 w-full bg-[#FFF8EC] motion-safe:animate-pulse" />
+              <div className="h-14 w-full bg-[#FF5500] border-2 border-[#0D0D0D] motion-safe:animate-pulse" />
+            </div>
           </div>
         </div>
       </main>
 
-      <Footer />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }
-

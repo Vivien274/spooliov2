@@ -3,23 +3,27 @@ import Footer from "@/components/Footer";
 
 export default function RootLoading() {
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-zinc-900 font-sans flex flex-col justify-between selection:bg-[#FF5500] selection:text-white">
-      <Header />
+    <div className="min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col justify-between overflow-x-clip">
+      <Header variant="home-light" />
 
-      <main className="flex-1 flex flex-col items-center justify-center px-6 pt-28 pb-20 min-h-[60vh]">
-        <div className="flex flex-col items-center gap-4">
-          <div className="relative w-10 h-10 flex items-center justify-center">
-            <span className="absolute inset-0 rounded-full border-2 border-[#E4E4E0]" />
-            <span className="absolute inset-0 rounded-full border-2 border-transparent border-t-[#FF5500] animate-spin" />
+      <main
+        className="flex-1 flex flex-col items-center justify-center px-5 pt-28 pb-20 min-h-[60vh]"
+        aria-busy="true"
+        aria-label="Chargement en cours"
+      >
+        <div className="bg-white border-2 border-[#0D0D0D] px-8 py-6 flex flex-col items-center gap-4">
+          <div className="flex items-center gap-2" aria-hidden="true">
+            <span className="w-4 h-4 bg-[#FF5500] border-2 border-[#0D0D0D] motion-safe:animate-pulse" />
+            <span className="w-4 h-4 bg-[#FFD23F] border-2 border-[#0D0D0D] motion-safe:animate-pulse" />
+            <span className="w-4 h-4 bg-[#7CC6FF] border-2 border-[#0D0D0D] motion-safe:animate-pulse" />
           </div>
-          <p className="text-xs font-mono uppercase tracking-[0.18em] text-zinc-400">
+          <p className="text-xs font-black uppercase tracking-[0.12em] text-[#0D0D0D]">
             Chargement…
           </p>
         </div>
       </main>
 
-      <Footer />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }
-

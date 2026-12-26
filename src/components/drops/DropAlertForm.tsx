@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bell, Mail, CheckCircle2, Loader2, ArrowRight } from "lucide-react";
+import { CheckCircle2, Loader2, ArrowRight } from "lucide-react";
 
 interface DropAlertFormProps {
   dropSlug: string;
@@ -26,8 +26,8 @@ export default function DropAlertForm({
     setError(null);
 
     const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail || !cleanEmail.includes("@")) {
-      setError("Merci d'indiquer une adresse email valide.");
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError("Indique une adresse e-mail valide.");
       return;
     }
 
@@ -54,7 +54,10 @@ export default function DropAlertForm({
       setSubmitted(true);
       setEmail("");
     } catch (err: any) {
-      setError(err.message || "Impossible de valider l'inscription. Réessaie dans un instant.");
+      setError(
+        err.message ||
+          "Impossible de valider l'inscription. Réessaie dans un instant."
+      );
     } finally {
       setLoading(false);
     }
@@ -64,89 +67,87 @@ export default function DropAlertForm({
 
   return (
     <div
-      className={`rounded-2xl transition-all duration-300 ${
-        isDark
-          ? "bg-black/40 border border-white/15 text-white"
-          : "bg-[#FAF9F6] border border-[#E4E4E0] text-[#121212]"
-      } p-4 sm:p-5 ${className}`}
+      className={`border-2 border-[#0D0D0D] p-4 sm:p-5 font-be-vietnam ${
+        isDark ? "no-invert bg-[#0D0D0D] text-[#FFF8EC]" : "bg-[#FFF8EC] text-[#0D0D0D]"
+      } ${className}`}
     >
       {submitted ? (
-        <div className="flex items-center gap-3 py-1 animate-fadeIn">
-          <div className="w-9 h-9 rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-          </div>
+        <div className="flex items-start gap-3 py-1 bg-[#FFD23F] border-2 border-[#0D0D0D] p-3 text-[#0D0D0D]">
+          <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
           <div className="min-w-0">
-            <p className={`text-xs sm:text-sm font-bold ${isDark ? "text-white" : "text-neutral-900"}`}>
-              C&apos;est noté ! Tu es sur la liste d&apos;attente 🎉
+            <p className="text-xs sm:text-sm font-black uppercase">
+              C&apos;est noté ! Tu es sur la liste d&apos;attente.
             </p>
-            <p className={`text-[11px] sm:text-xs ${isDark ? "text-neutral-300" : "text-neutral-600"}`}>
-              Tu recevras un email dès que la date de ce drop sera officiellement dévoilée.
+            <p className="text-xs font-semibold">
+              Tu recevras un e-mail dès que la date de ce drop sera officiellement dévoilée.
             </p>
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} noValidate className="space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-            <div className="flex items-center gap-2">
-              <span className="p-1 rounded-md bg-amber-500/10 text-amber-600">
-                <Bell className="w-3.5 h-3.5" />
-              </span>
-              <span className="text-xs font-mono font-bold uppercase tracking-wider">
-                Alerte de sortie en avant-première
-              </span>
-            </div>
-            <span className={`text-[10px] font-mono ${isDark ? "text-neutral-400" : "text-neutral-500"}`}>
-              0 spam · Désinscription en 1 clic
+            <span className="text-xs font-black uppercase tracking-[0.06em]">
+              Alerte de sortie en avant-première
+            </span>
+            <span
+              className={`text-[11px] font-bold ${
+                isDark ? "text-[#FFF8EC]/75" : "text-[#0D0D0D]/70"
+              }`}
+            >
+              Zéro spam · 1 clic pour te désinscrire
             </span>
           </div>
 
-          <p className={`text-xs leading-relaxed ${isDark ? "text-neutral-300" : "text-neutral-600"}`}>
-            Reçois l&apos;annonce de la date et le lien secret du drop <strong>1h avant l&apos;ouverture officielle</strong>.
+          <p
+            className={`text-xs sm:text-sm leading-relaxed font-medium ${
+              isDark ? "text-[#FFF8EC]/85" : "text-[#0D0D0D]/85"
+            }`}
+          >
+            Reçois l&apos;annonce de la date et le lien du drop{" "}
+            <strong>1h avant l&apos;ouverture officielle</strong>.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <div className="relative flex-1">
-              <Mail
-                className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${
-                  isDark ? "text-neutral-400" : "text-neutral-400"
-                } pointer-events-none`}
-              />
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="ton.email@exemple.com"
-                disabled={loading}
-                className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-sans transition-all outline-none ${
-                  isDark
-                    ? "bg-white/10 border-white/20 text-white placeholder:text-neutral-400 focus:border-[#FF5500] focus:bg-white/15"
-                    : "bg-white border-[#E4E4E0] text-neutral-900 placeholder:text-neutral-400 focus:border-[#FF5500] focus:ring-2 focus:ring-[#FF5500]/15"
-                }`}
-              />
-            </div>
+          <div className="flex flex-col sm:flex-row items-stretch gap-2">
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (error) setError(null);
+              }}
+              placeholder="ton@email.fr"
+              aria-label="Ton adresse e-mail pour l'alerte drop"
+              aria-invalid={error ? true : undefined}
+              disabled={loading}
+              className="nb-field flex-1 h-12 min-h-[48px] px-3.5 bg-white border-2 border-[#0D0D0D] text-[#0D0D0D] placeholder:text-[#0D0D0D]/50 text-base font-semibold"
+            />
 
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#FF5500] hover:bg-[#E04B00] active:scale-98 disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-xs cursor-pointer shrink-0"
+              className="no-invert inline-flex items-center justify-center gap-2 h-12 px-6 bg-[#0D0D0D] hover:bg-[#FF5500] disabled:opacity-50 text-[#FFF8EC] border-2 border-[#0D0D0D] text-xs font-black uppercase tracking-[0.06em] transition-colors cursor-pointer shrink-0"
+              style={{ color: "#FFF8EC" }}
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Enregistrement...</span>
+                  <Loader2 className="w-4 h-4 animate-spin" style={{ color: "#FFF8EC" }} aria-hidden="true" />
+                  <span style={{ color: "#FFF8EC" }}>Envoi...</span>
                 </>
               ) : (
                 <>
-                  <span>M&apos;avertir</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span style={{ color: "#FFF8EC" }}>Me prévenir</span>
+                  <ArrowRight className="w-4 h-4" style={{ color: "#FFF8EC" }} aria-hidden="true" />
                 </>
               )}
             </button>
           </div>
 
           {error && (
-            <p className="text-[11px] font-semibold text-red-500 animate-fadeIn">
+            <p
+              role="alert"
+              className="text-xs font-black text-[#0D0D0D] bg-[#FFD23F] border-2 border-[#0D0D0D] px-2.5 py-1.5"
+            >
               {error}
             </p>
           )}
@@ -155,4 +156,3 @@ export default function DropAlertForm({
     </div>
   );
 }
-
