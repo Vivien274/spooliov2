@@ -15,15 +15,16 @@ const LAST_HERO_IMAGE_STORAGE_KEY = "spoolio_hero_couleurs_last_img";
 
 interface HeroCouleursProps {
   images?: HeroCouleursImage[];
+  bgColors?: string[];
 }
 
 /**
- * Ordre des fonds au défilement :
+ * Ordre par défaut des fonds au défilement :
  * 0 : Orange #FF5500 (dès le chargement, sans flash crème)
  * 1 : Crème  #FFF8EC
  * 2 : Bleu ciel #7CC6FF
  */
-const BG_STEPS = ["#FF5500", "#FFF8EC", "#7CC6FF"] as const;
+const DEFAULT_BG_STEPS = ["#FF5500", "#FFF8EC", "#7CC6FF"] as const;
 
 const SLOGAN_UNITS = [0, 1, 2];
 
@@ -77,7 +78,10 @@ function SloganTrackHalf({ prefix }: { prefix: string }) {
   );
 }
 
-export default function HeroCouleurs({ images }: HeroCouleursProps) {
+export default function HeroCouleurs({ images, bgColors }: HeroCouleursProps) {
+  const bgSteps =
+    bgColors && bgColors.length === 3 ? bgColors : [...DEFAULT_BG_STEPS];
+
   const activeImages =
     images && images.length > 0
       ? images.filter((img) => img.active !== false)
@@ -92,6 +96,8 @@ export default function HeroCouleurs({ images }: HeroCouleursProps) {
   const plantWrapRef = useRef<HTMLDivElement>(null);
 
   const [bgIndex, setBgIndex] = useState<number>(0);
+  const activeBgColor = bgSteps[bgIndex] || bgSteps[0];
+  const isOnOrange = activeBgColor.toUpperCase() === "#FF5500";
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const heroImgRef = useRef<HTMLImageElement>(null);
   // Ne jamais pré-rendre pool[0] (la plante) s'il y a plusieurs images,
@@ -316,21 +322,22 @@ export default function HeroCouleurs({ images }: HeroCouleursProps) {
   };
 
   return (
-    <div className="w-full relative bg-[#FF5500]">
+    <div className="w-full relative" style={{ backgroundColor: bgSteps[0] }}>
       {/* Header clair avec logo, menu et icônes en noir ; pastille Noël noire sur fond orange */}
-      <Header variant="home-light" isOnOrange={bgIndex === 0} />
+      <Header variant="home-light" isOnOrange={isOnOrange} />
 
       <section
         id="hero-couleurs"
         ref={sectionRef}
         aria-label="Spoolio — Pas utile. Totally génial."
-        className={`relative w-full font-be-vietnam bg-[#FF5500] ${
+        className={`relative w-full font-be-vietnam ${
           reducedMotion ? "h-[100svh]" : "h-[175vh] md:h-[250vh]"
         }`}
+        style={{ backgroundColor: bgSteps[0] }}
       >
         <div
-          className="sticky top-0 h-[100svh] w-full overflow-hidden flex flex-col justify-between bg-[#FF5500] transition-[background-color] duration-300 ease-out"
-          style={{ backgroundColor: BG_STEPS[bgIndex] }}
+          className="sticky top-0 h-[100svh] w-full overflow-hidden flex flex-col justify-between transition-[background-color] duration-300 ease-out"
+          style={{ backgroundColor: activeBgColor }}
         >
           {/* Spacer pour le header fixe */}
           <div className="h-20 md:h-24 shrink-0" aria-hidden="true" />
@@ -391,7 +398,10 @@ export default function HeroCouleurs({ images }: HeroCouleursProps) {
                   fetchPriority="high"
                   onLoad={() => setImageReady(true)}
                   onError={() => setImageReady(true)}
-                  className={`relative z-10 h-full w-full object-contain transition-opacity duration-200 ${
+                  style={{
+                    transform: `translateY(${selectedImage.offsetY ?? 0}%) scale(${(selectedImage.scale ?? 100) / 100})`,
+                  }}
+                  className={`relative z-10 h-full w-full object-contain origin-center transition-opacity duration-200 ${
                     imageReady ? "opacity-100" : "opacity-0"
                   }`}
                 />

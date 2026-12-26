@@ -5,8 +5,8 @@ import fs from "fs";
 import path from "path";
 import { verifySession } from "@/lib/auth";
 import {
-  getHeroCouleursImagesAsync,
-  saveHeroCouleursImagesAsync,
+  getHeroCouleursConfigAsync,
+  saveHeroCouleursConfigAsync,
 } from "@/lib/heroCouleursImages";
 
 export const dynamic = "force-dynamic";
@@ -23,11 +23,12 @@ async function isAdminAuthorized(): Promise<boolean> {
 }
 
 export async function GET() {
-  const { images, storage } = await getHeroCouleursImagesAsync();
+  const { images, bgColors, storage } = await getHeroCouleursConfigAsync();
   return NextResponse.json({
     success: true,
     storage,
     images,
+    bgColors,
   });
 }
 
@@ -133,7 +134,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const { images: saved, storage } = await saveHeroCouleursImagesAsync(body.images);
+    const { images: saved, bgColors: savedBgColors, storage } =
+      await saveHeroCouleursConfigAsync({
+        images: body.images,
+        bgColors: body.bgColors,
+      });
 
     try {
       revalidatePath("/");
@@ -145,10 +150,11 @@ export async function POST(request: Request) {
       success: true,
       storage,
       images: saved,
+      bgColors: savedBgColors,
       message:
         storage === "database"
-          ? "Liste des images aléatoires enregistrée."
-          : "Liste des images aléatoires enregistrée en local.",
+          ? "Configuration du hero enregistrée."
+          : "Configuration du hero enregistrée en local.",
     });
   } catch (err: unknown) {
     const message =

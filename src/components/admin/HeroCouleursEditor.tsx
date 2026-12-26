@@ -1,7 +1,20 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Upload, Plus, Trash2, Save, Eye, EyeOff, Shuffle, Check, Loader2 } from "lucide-react";
+import {
+  Upload,
+  Plus,
+  Trash2,
+  Save,
+  Eye,
+  EyeOff,
+  Shuffle,
+  Check,
+  Loader2,
+  ArrowLeft,
+  ArrowRight,
+  RotateCcw,
+} from "lucide-react";
 import { useAdminTheme } from "@/app/admin/AdminThemeContext";
 
 export interface HeroCouleursImageItem {
@@ -9,11 +22,23 @@ export interface HeroCouleursImageItem {
   url: string;
   alt: string;
   active: boolean;
+  scale?: number;
+  offsetY?: number;
 }
+
+const DEFAULT_BG_COLORS = ["#FF5500", "#FFF8EC", "#7CC6FF"];
+
+const COLOR_LABELS: Record<string, string> = {
+  "#FF5500": "Orange",
+  "#FFF8EC": "Crème",
+  "#7CC6FF": "Bleu ciel",
+  "#FFD23F": "Jaune",
+};
 
 export default function HeroCouleursEditor() {
   const { cls } = useAdminTheme();
   const [images, setImages] = useState<HeroCouleursImageItem[]>([]);
+  const [bgColors, setBgColors] = useState<string[]>(DEFAULT_BG_COLORS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -32,6 +57,9 @@ export default function HeroCouleursEditor() {
           const data = await res.json();
           if (active && Array.isArray(data.images)) {
             setImages(data.images);
+          }
+          if (active && Array.isArray(data.bgColors) && data.bgColors.length === 3) {
+            setBgColors(data.bgColors);
           }
         }
       } catch {
@@ -132,6 +160,30 @@ export default function HeroCouleursEditor() {
     );
   };
 
+  const handleUpdateScale = (id: string, scale: number) => {
+    setImages((prev) =>
+      prev.map((img) => (img.id === id ? { ...img, scale } : img))
+    );
+  };
+
+  const handleUpdateOffsetY = (id: string, offsetY: number) => {
+    setImages((prev) =>
+      prev.map((img) => (img.id === id ? { ...img, offsetY } : img))
+    );
+  };
+
+  const handleMoveBgColor = (index: number, direction: -1 | 1) => {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= bgColors.length) return;
+    setBgColors((prev) => {
+      const next = [...prev];
+      const temp = next[index];
+      next[index] = next[targetIndex];
+      next[targetIndex] = temp;
+      return next;
+    });
+  };
+
   const handleRemove = (id: string) => {
     if (images.length <= 1) {
       setErrorMsg("Conservez au moins une image pour le hero.");
@@ -155,7 +207,7 @@ export default function HeroCouleursEditor() {
       const res = await fetch("/api/admin/hero-couleurs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ images }),
+        body: JSON.stringify({ images, bgColors }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -163,6 +215,9 @@ export default function HeroCouleursEditor() {
       }
       if (Array.isArray(data.images)) {
         setImages(data.images);
+      }
+      if (Array.isArray(data.bgColors) && data.bgColors.length === 3) {
+        setBgColors(data.bgColors);
       }
       setSuccessMsg(
         `Enregistré (${activeCount} image${activeCount > 1 ? "s" : ""} active${activeCount > 1 ? "s" : ""} en rotation aléatoire).`
@@ -219,7 +274,68 @@ export default function HeroCouleursEditor() {
         </div>
       )}
 
-      {/* Zone d'ajout : Upload local ou chemin URL */}
+      {/* Ordre des couleurs au défilement */}
+      <div className={`${cls.cardBg} border ${cls.border} rounded-2xl p-5 space-y-3`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="text-xs font-black uppercase tracking-wider text-[#0D0D0D]">
+              Ordre des couleurs au défilement
+            </h2>
+            <p className="text-[11px] text-zinc-500">
+              La couleur #1 s&apos;affiche dès le chargement. Utilisez les flèches pour réordonner les 3 étapes.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {bgColors.map((hex, idx) => {
+            const label = COLOR_LABELS[hex.toUpperCase()] || hex;
+            return (
+              <div
+                key={`${hex}-${idx}`}
+                className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-[#E4E4E0] bg-[#FAF9F6]"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className="w-10 h-10 rounded-lg border border-[#0D0D0D]/20 shrink-0"
+                    style={{ backgroundColor: hex }}
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-extrabold text-[#0D0D0D] leading-tight">
+                      {idx + 1}. {label}
+                    </p>
+                    <p className="text-[10px] font-mono text-zinc-500">{hex}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleMoveBgColor(idx, -1)}
+                    disabled={idx === 0}
+                    aria-label={`Déplacer ${label} vers la gauche`}
+                    className="w-8 h-8 rounded-lg border border-[#E4E4E0] bg-white hover:border-[#0D0D0D] disabled:opacity-30 flex items-center justify-center text-[#0D0D0D] cursor-pointer disabled:cursor-not-allowed transition-colors"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleMoveBgColor(idx, 1)}
+                    disabled={idx === bgColors.length - 1}
+                    aria-label={`Déplacer ${label} vers la droite`}
+                    className="w-8 h-8 rounded-lg border border-[#E4E4E0] bg-white hover:border-[#0D0D0D] disabled:opacity-30 flex items-center justify-center text-[#0D0D0D] cursor-pointer disabled:cursor-not-allowed transition-colors"
+                  >
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Zone d'ajout : Upload ou chemin URL */}
       <div className={`${cls.cardBg} border ${cls.border} rounded-2xl p-5 space-y-4`}>
         <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-end">
           {/* Import fichier local */}
@@ -302,8 +418,11 @@ export default function HeroCouleursEditor() {
                 img.active ? "border-[#E4E4E0] opacity-100" : "border-[#E4E4E0] opacity-55"
               }`}
             >
-              {/* Aperçu en situation sur fond orange + cercle blanc */}
-              <div className="relative h-56 w-full bg-[#FF5500] flex items-center justify-center overflow-hidden p-4">
+              {/* Aperçu en situation sur la 1re couleur du hero + cercle blanc */}
+              <div
+                className="relative h-56 w-full flex items-center justify-center overflow-hidden p-4 transition-colors"
+                style={{ backgroundColor: bgColors[0] || "#FF5500" }}
+              >
                 <div
                   aria-hidden="true"
                   className="absolute bottom-2 left-1/2 -translate-x-1/2 w-36 h-36 rounded-full bg-white"
@@ -311,7 +430,10 @@ export default function HeroCouleursEditor() {
                 <img
                   src={img.url}
                   alt={img.alt}
-                  className="relative z-10 h-44 w-auto max-w-full object-contain"
+                  style={{
+                    transform: `translateY(${img.offsetY ?? 0}%) scale(${(img.scale ?? 100) / 100})`,
+                  }}
+                  className="relative z-10 h-44 w-auto max-w-full object-contain origin-center"
                 />
                 <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-[#0D0D0D] text-[#FFF8EC] text-[10px] font-mono font-bold">
                   #{index + 1}
@@ -330,9 +452,9 @@ export default function HeroCouleursEditor() {
                 </button>
               </div>
 
-              {/* Métadonnées & actions */}
-              <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
-                <div className="space-y-2">
+              {/* Métadonnées & réglages d'affichage */}
+              <div className="p-3.5 space-y-3 flex-1 flex flex-col justify-between">
+                <div className="space-y-2.5">
                   <p className="text-[11px] font-mono text-zinc-500 truncate" title={img.url}>
                     {img.url}
                   </p>
@@ -343,9 +465,61 @@ export default function HeroCouleursEditor() {
                     aria-label="Texte alternatif de l'image"
                     className="w-full h-9 px-2.5 rounded-lg bg-[#FAF9F6] border border-[#E4E4E0] focus:bg-white focus:border-[#0D0D0D] text-xs text-[#0D0D0D] outline-none"
                   />
+
+                  <div className="space-y-2 pt-1">
+                    <label className="block space-y-1">
+                      <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-zinc-600">
+                        <span>Taille</span>
+                        <span className="font-mono text-[#0D0D0D]">{img.scale ?? 100}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={60}
+                        max={160}
+                        step={5}
+                        value={img.scale ?? 100}
+                        onChange={(e) => handleUpdateScale(img.id, Number(e.target.value))}
+                        className="w-full accent-[#FF5500] cursor-pointer"
+                      />
+                    </label>
+
+                    <label className="block space-y-1">
+                      <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-zinc-600">
+                        <span>Position verticale</span>
+                        <span className="font-mono text-[#0D0D0D]">
+                          {(img.offsetY ?? 0) > 0 ? `+${img.offsetY ?? 0}` : img.offsetY ?? 0}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={-25}
+                        max={25}
+                        step={1}
+                        value={img.offsetY ?? 0}
+                        onChange={(e) => handleUpdateOffsetY(img.id, Number(e.target.value))}
+                        className="w-full accent-[#FF5500] cursor-pointer"
+                      />
+                    </label>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-end pt-1">
+                <div className="flex items-center justify-between pt-1">
+                  {(img.scale ?? 100) !== 100 || (img.offsetY ?? 0) !== 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleUpdateScale(img.id, 100);
+                        handleUpdateOffsetY(img.id, 0);
+                      }}
+                      className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-bold text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Réinitialiser</span>
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+
                   <button
                     type="button"
                     onClick={() => handleRemove(img.id)}

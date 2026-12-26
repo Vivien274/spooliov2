@@ -33,7 +33,7 @@ import {
   HeroManifesteConfig,
   normalizeHeroManifesteConfig,
 } from "@/lib/heroManifesteConfig";
-import { getHeroCouleursImagesAsync } from "@/lib/heroCouleursImages";
+import { getHeroCouleursConfigAsync } from "@/lib/heroCouleursImages";
 
 export const revalidate = 3600;
 
@@ -282,12 +282,13 @@ export default async function HomePage() {
     // Silent fallback
   }
 
-  const { images: heroCouleursImages } = await getHeroCouleursImagesAsync();
+  const { images: heroCouleursImages, bgColors: heroCouleursBgColors } =
+    await getHeroCouleursConfigAsync();
 
   if (NEW_HOME) {
     return (
       <div className="relative min-h-screen bg-[#FF5500] text-[#0D0D0D] font-be-vietnam flex flex-col items-center selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
-        <HeroCouleurs images={heroCouleursImages} />
+        <HeroCouleurs images={heroCouleursImages} bgColors={heroCouleursBgColors} />
         <HomeCouleursBlocks
           featuredDrop={featuredDrop}
           products={initialProducts}
