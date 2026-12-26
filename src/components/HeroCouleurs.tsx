@@ -93,14 +93,18 @@ export default function HeroCouleurs({ images }: HeroCouleursProps) {
 
   const [bgIndex, setBgIndex] = useState<number>(0);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
-  const [selectedImage, setSelectedImage] = useState<HeroCouleursImage>(pool[0]);
-  const [imageReady, setImageReady] = useState<boolean>(pool.length <= 1);
+  const heroImgRef = useRef<HTMLImageElement>(null);
+  // Ne jamais pré-rendre pool[0] (la plante) s'il y a plusieurs images,
+  // sinon elle flashe pendant l'hydratation avant le tirage aléatoire.
+  const [selectedImage, setSelectedImage] = useState<HeroCouleursImage | null>(
+    pool.length <= 1 ? pool[0] : null
+  );
+  const [imageReady, setImageReady] = useState<boolean>(false);
 
   // Tirage aléatoire à chaque refresh (évite de retomber 2 fois de suite sur la même image)
   useEffect(() => {
     if (pool.length <= 1) {
       setSelectedImage(pool[0]);
-      setImageReady(true);
       return;
     }
 
@@ -115,8 +119,8 @@ export default function HeroCouleurs({ images }: HeroCouleursProps) {
     const pickFrom = candidates.length > 0 ? candidates : pool;
     const chosen = pickFrom[Math.floor(Math.random() * pickFrom.length)];
 
+    setImageReady(false);
     setSelectedImage(chosen);
-    setImageReady(true);
 
     try {
       window.sessionStorage.setItem(LAST_HERO_IMAGE_STORAGE_KEY, chosen.url);
@@ -125,6 +129,15 @@ export default function HeroCouleurs({ images }: HeroCouleursProps) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Si l'image choisie est déjà en cache navigateur, l'afficher immédiatement
+  useEffect(() => {
+    if (!selectedImage) return;
+    const img = heroImgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setImageReady(true);
+    }
+  }, [selectedImage]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -368,16 +381,21 @@ export default function HeroCouleurs({ images }: HeroCouleursProps) {
                 className="absolute bottom-[-2%] left-1/2 -translate-x-1/2 h-[74%] aspect-square rounded-full bg-white"
               />
               {/* Objet détouré tiré aléatoirement à chaque refresh, proportions conservées */}
-              <img
-                src={selectedImage.url}
-                alt={selectedImage.alt}
-                width={450}
-                height={565}
-                fetchPriority="high"
-                className={`relative z-10 h-full w-full object-contain transition-opacity duration-150 ${
-                  imageReady ? "opacity-100" : "opacity-0"
-                }`}
-              />
+              {selectedImage && (
+                <img
+                  ref={heroImgRef}
+                  src={selectedImage.url}
+                  alt={selectedImage.alt}
+                  width={450}
+                  height={565}
+                  fetchPriority="high"
+                  onLoad={() => setImageReady(true)}
+                  onError={() => setImageReady(true)}
+                  className={`relative z-10 h-full w-full object-contain transition-opacity duration-200 ${
+                    imageReady ? "opacity-100" : "opacity-0"
+                  }`}
+                />
+              )}
             </div>
 
             {/* COUCHE 3 (z-30) : Un seul vrai H1 au premier plan, figé à la fin (et fixe en reduced-motion).
