@@ -101,54 +101,38 @@ export default function FAQPage() {
   ];
 
   return (
-    <div className="relative min-h-screen bg-[#fafaf9] text-zinc-900 font-sans flex flex-col items-center selection:bg-[#ff4f00] selection:text-white overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col items-center selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
       <JsonLdScript data={getFaqJsonLd(faqSections)} id="faq-page-jsonld" />
-      
-      {/* Background Decorative Blobs */}
-      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-[-10%] right-[-10%] w-[350px] md:w-[600px] h-[350px] md:h-[600px] rounded-full" style={{ backgroundColor: 'rgba(255, 79, 0, 0.05)', filter: 'blur(120px)' }} />
-        <div className="absolute top-[40%] left-[-15%] w-[300px] md:w-[500px] h-[300px] md:h-[500px] rounded-full" style={{ backgroundColor: 'rgba(251, 191, 36, 0.06)', filter: 'blur(120px)' }} />
-      </div>
 
-      <Header />
+      <Header variant="home-light" />
 
-      {/* Main Content Area */}
-      <main className="w-full max-w-[800px] px-6 pt-28 lg:pt-32 pb-12 relative z-10 flex-grow">
-        {/* Title Header */}
-        <div className="text-center mb-12 animate-reveal">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-orange-200 bg-orange-50 text-xs font-semibold text-orange-700 mb-4">
-            <span>❓</span>
-            <span>Aide &amp; Réponses à vos questions</span>
-          </span>
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight font-righteous text-zinc-950 mb-4 leading-tight">
-            Questions{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ff4f00] via-amber-500 to-[#ff4f00]">
-              Fréquentes
-            </span>
+      {/* Un seul bandeau de couleur en haut de page */}
+      <section className="w-full bg-[#FFD23F] border-b-2 border-[#0D0D0D] pt-24 sm:pt-28 pb-8 sm:pb-10">
+        <div className="max-w-[960px] mx-auto px-5 sm:px-8">
+          <h1 className="font-be-vietnam font-black uppercase text-3xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-[-0.03em] text-[#0D0D0D]">
+            Questions fréquentes
           </h1>
-          <p className="text-sm text-zinc-600 max-w-lg mx-auto leading-relaxed font-sans">
+          <p className="mt-3 text-sm sm:text-base font-bold text-[#0D0D0D] max-w-xl">
             Trouve ici toutes les réponses à tes questions à propos de Spoolio. S&apos;il en manque, écris-nous sur notre page de contact !
           </p>
         </div>
+      </section>
 
-        {/* Accordion list */}
-        <div className="flex flex-col gap-10 animate-reveal delay-100">
+      <main className="w-full max-w-[960px] px-5 sm:px-8 pt-10 pb-16 relative z-10 flex-grow">
+        <div className="flex flex-col gap-10">
           {faqSections.map((section, idx) => (
-            <div key={idx} className="flex flex-col gap-4">
-              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[#ff4f00] uppercase font-righteous border-b border-zinc-200/90 pb-2">
+            <div key={idx} className="flex flex-col gap-3">
+              <h2 className="text-lg sm:text-xl font-black uppercase tracking-[-0.02em] text-[#0D0D0D] border-b-2 border-[#0D0D0D] pb-2">
                 {section.title}
               </h2>
-              
-              <div className="flex flex-col gap-3">
+
+              <div className="flex flex-col divide-y-2 divide-[#0D0D0D] border-2 border-[#0D0D0D] bg-white">
                 {section.items.map((item, itemIdx) => (
-                  <div 
-                    key={itemIdx} 
-                    className="p-5 rounded-2xl bg-white border border-zinc-200/90 hover:border-zinc-300 hover:shadow-xs transition-all duration-200 shadow-2xs"
-                  >
-                    <h3 className="text-[15px] font-bold text-zinc-950 mb-2 font-outfit">
+                  <div key={itemIdx} className="p-5 sm:p-6">
+                    <h3 className="text-sm sm:text-base font-black text-[#0D0D0D] mb-2">
                       {item.q}
                     </h3>
-                    <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed font-sans">
+                    <p className="text-xs sm:text-sm font-medium text-[#0D0D0D]/85 leading-relaxed">
                       {item.a}
                     </p>
                   </div>
@@ -159,7 +143,7 @@ export default function FAQPage() {
         </div>
       </main>
 
-      <Footer />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }

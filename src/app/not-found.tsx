@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import TechText from "@/components/TechText";
-import { Search, Home, Sparkles, Gift, Compass, HelpCircle } from "lucide-react";
+import { Search, Home } from "lucide-react";
 
 export default function NotFound() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -20,107 +19,87 @@ export default function NotFound() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#121212] font-sans flex flex-col justify-between selection:bg-[#ff4f00] selection:text-white">
-      <Header />
+    <div className="min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col justify-between selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
+      <Header variant="home-light" />
 
-      <main className="flex-1 max-w-3xl w-full mx-auto px-6 pt-28 lg:pt-36 pb-20 flex flex-col items-center justify-center text-center gap-8 relative z-10">
-        {/* Subtle blueprint grid backdrop */}
-        <div
-          className="absolute inset-0 opacity-[0.035] pointer-events-none"
-          style={{
-            backgroundImage: "radial-gradient(#121212 1px, transparent 1px)",
-            backgroundSize: "20px 20px",
-          }}
-        />
+      <main className="flex-1 max-w-3xl w-full mx-auto px-5 sm:px-8 pt-28 lg:pt-36 pb-20 flex flex-col items-center justify-center text-center gap-6">
+        <span className="px-3 py-1 bg-[#FFD23F] border-2 border-[#0D0D0D] text-xs font-black uppercase tracking-[0.08em] text-[#0D0D0D]">
+          Erreur 404
+        </span>
 
-        {/* Eyebrow */}
-        <div className="relative z-10 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E4E4E0] shadow-2xs">
-          <span className="w-2 h-2 rounded-full bg-[#FF5500] animate-pulse" />
-          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-zinc-600">
-            Erreur 404 // Objet non répertorié
-          </span>
-        </div>
+        <h1 className="text-7xl sm:text-9xl font-black uppercase leading-none tracking-[-0.04em] text-[#0D0D0D]">
+          404
+        </h1>
 
-        {/* Interactive Tech Text 404 */}
-        <div className="relative z-10">
-          <TechText text="404" />
-        </div>
-
-        {/* Funny Brand-Aligned Copy */}
-        <div className="space-y-3 max-w-lg relative z-10">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight font-antonio text-[#121212] leading-tight">
+        <div className="space-y-2 max-w-lg">
+          <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-[-0.025em] text-[#0D0D0D] leading-tight">
             Cette page s&apos;est fait la malle.
-          </h1>
-          <p className="text-sm sm:text-base text-zinc-600 font-sans leading-relaxed">
+          </h2>
+          <p className="text-sm sm:text-base font-medium text-[#0D0D0D]/80 leading-relaxed">
             Soit elle n&apos;a jamais existé, soit quelqu&apos;un l&apos;a glissée dans un Blind Bag.
-            Dans le doute, on vous ramène à l&apos;accueil !
+            Dans le doute, on te ramène à l&apos;accueil !
           </p>
         </div>
 
-        {/* Search & Navigation Action Box */}
-        <div className="w-full max-w-lg bg-white border border-[#E4E4E0] rounded-3xl p-6 sm:p-7 shadow-xs relative z-10 flex flex-col gap-4 font-sans">
-          <form onSubmit={handleSearchSubmit} className="flex gap-2">
+        <div className="w-full max-w-lg bg-white border-2 border-[#0D0D0D] p-5 sm:p-6 flex flex-col gap-3">
+          <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#0D0D0D] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Que cherchiez-vous ? (ex: clicker, vase, goofy...)"
-                className="w-full h-11 pl-10 pr-4 bg-[#FAF9F6] border border-[#E4E4E0] rounded-xl text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-[#ff4f00] focus:bg-white focus:ring-2 focus:ring-[#ff4f00]/15 transition-all"
+                placeholder="Que cherches-tu ? (ex: clicker, vase...)"
+                className="w-full h-11 pl-10 pr-4 bg-[#FFF8EC] border-2 border-[#0D0D0D] text-xs font-semibold text-[#0D0D0D] placeholder:text-[#0D0D0D]/45 focus:outline-none"
               />
             </div>
             <button
               type="submit"
-              className="h-11 px-5 bg-[#121212] hover:bg-[#ff4f00] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5 shrink-0 shadow-sm"
+              className="no-invert h-11 px-5 bg-[#0D0D0D] hover:bg-[#FF5500] text-[#FFF8EC] border-2 border-[#0D0D0D] text-xs font-black uppercase tracking-[0.05em] transition-colors cursor-pointer shrink-0"
+              style={{ color: "#FFF8EC" }}
             >
-              Rechercher
+              <span style={{ color: "#FFF8EC" }}>Rechercher</span>
             </button>
           </form>
 
           <Link
             href="/"
-            className="w-full h-11 bg-[#ff4f00] hover:bg-[#e04500] text-white font-bold text-xs tracking-wider rounded-xl uppercase transition-all duration-200 shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full h-12 bg-[#FF5500] hover:bg-[#0D0D0D] text-[#0D0D0D] hover:text-[#FFF8EC] border-2 border-[#0D0D0D] font-black text-xs sm:text-sm tracking-[0.05em] uppercase transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             <Home className="w-4 h-4" />
             <span>Retour à l&apos;accueil</span>
           </Link>
 
-          <div className="pt-2 border-t border-zinc-100 flex flex-wrap items-center justify-center gap-2 text-xs">
-            <span className="text-[11px] text-zinc-400 font-medium mr-1">Raccourcis :</span>
+          <div className="pt-2 border-t border-[#0D0D0D]/20 flex flex-wrap items-center justify-center gap-2 text-xs">
             <Link
               href="/boutique"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 hover:text-zinc-950 text-[11px] font-semibold transition-colors"
+              className="px-3 py-1.5 border-2 border-[#0D0D0D] bg-[#FFF8EC] hover:bg-[#FFD23F] text-[#0D0D0D] text-[11px] font-black uppercase transition-colors"
             >
-              <Sparkles className="w-3 h-3 text-[#ff4f00]" />
-              <span>Boutique</span>
+              Boutique
             </Link>
             <Link
               href="/noel"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 hover:text-zinc-950 text-[11px] font-semibold transition-colors"
+              className="px-3 py-1.5 border-2 border-[#0D0D0D] bg-[#FFF8EC] hover:bg-[#FFD23F] text-[#0D0D0D] text-[11px] font-black uppercase transition-colors"
             >
-              <Gift className="w-3 h-3 text-[#ff4f00]" />
-              <span>Coffrets Noël</span>
+              Noël
             </Link>
             <Link
-              href="/trouveur-de-cadeau"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 hover:text-zinc-950 text-[11px] font-semibold transition-colors"
+              href="/boussole-sensorielle"
+              className="px-3 py-1.5 border-2 border-[#0D0D0D] bg-[#FFF8EC] hover:bg-[#FFD23F] text-[#0D0D0D] text-[11px] font-black uppercase transition-colors"
             >
-              <Compass className="w-3 h-3 text-[#005CFF]" />
-              <span>Trouveur de Cadeau</span>
+              Boussole
             </Link>
             <Link
               href="/faq"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 hover:text-zinc-950 text-[11px] font-semibold transition-colors"
+              className="px-3 py-1.5 border-2 border-[#0D0D0D] bg-[#FFF8EC] hover:bg-[#FFD23F] text-[#0D0D0D] text-[11px] font-black uppercase transition-colors"
             >
-              <HelpCircle className="w-3 h-3 text-zinc-400" />
-              <span>Aide</span>
+              FAQ
             </Link>
           </div>
         </div>
       </main>
 
-      <Footer />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }

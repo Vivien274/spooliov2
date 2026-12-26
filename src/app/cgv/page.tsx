@@ -11,29 +11,17 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function CGVPage() {
   return (
-    <div className="relative min-h-screen bg-[#fafaf9] text-zinc-900 font-sans flex flex-col items-center selection:bg-[#ff4f00] selection:text-white overflow-x-hidden">
-      
-      {/* Background Decorative Blobs */}
-      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-[-10%] right-[-10%] w-[350px] md:w-[600px] h-[350px] md:h-[600px] rounded-full" style={{ backgroundColor: 'rgba(255, 79, 0, 0.05)', filter: 'blur(120px)' }} />
-        <div className="absolute bottom-[10%] left-[-15%] w-[300px] md:w-[500px] h-[300px] md:h-[500px] rounded-full" style={{ backgroundColor: 'rgba(251, 191, 36, 0.06)', filter: 'blur(120px)' }} />
-      </div>
+    <div className="relative min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col items-center selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
+      <Header variant="home-light" />
 
-      <Header />
-
-      {/* Main Content Area */}
-      <main className="w-full max-w-[800px] px-6 pt-28 lg:pt-32 pb-12 relative z-10 flex-grow">
-        <div className="animate-reveal text-center">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-orange-200 bg-orange-50 text-xs font-semibold text-orange-700 mb-4">
-            <span>📜</span>
-            <span>Conditions Générales</span>
-          </span>
-          <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tight font-antonio text-zinc-950 mb-4">
+      <main className="w-full max-w-[820px] px-5 sm:px-8 pt-28 lg:pt-32 pb-16 relative z-10 flex-grow">
+        <div className="border-b-2 border-[#0D0D0D] pb-4 mb-8">
+          <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-[-0.025em] text-[#0D0D0D]">
             Conditions Générales de Vente
           </h1>
         </div>
 
-        <div className="mt-8 p-6 md:p-8 rounded-3xl bg-white border border-zinc-200/90 text-zinc-700 space-y-6 text-xs sm:text-sm leading-relaxed animate-reveal delay-100 font-sans shadow-2xs">
+        <div className="text-[#0D0D0D]/90 space-y-6 text-sm leading-relaxed">
           <p>
             Les présentes Conditions Générales de Vente (CGV) régissent les transactions commerciales effectuées sur la boutique en ligne <strong>www.spoolio.fr</strong> par des clients particuliers ou professionnels avec l'entreprise individuelle Bocquelet.
           </p>
@@ -82,7 +70,7 @@ export default function CGVPage() {
         </div>
       </main>
 
-      <Footer />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }

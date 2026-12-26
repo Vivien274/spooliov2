@@ -78,46 +78,35 @@ export default function ContactClient() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafaf9] text-zinc-900 font-sans flex flex-col justify-between selection:bg-[#ff4f00] selection:text-white">
-      {/* Sticky Header */}
-      <Header />
+    <div className="min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col justify-between selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
+      <Header variant="home-light" />
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-[900px] w-full mx-auto px-6 pt-28 lg:pt-32 pb-12 lg:pb-16">
-        {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-xs font-semibold text-zinc-500 mb-8 font-sans select-none">
-          <Link href="/" className="hover:text-zinc-950 transition-colors duration-200">
-            Accueil
-          </Link>
-          <span className="text-zinc-300 font-bold">/</span>
-          <span className="text-zinc-950 font-bold">Contact</span>
-        </nav>
+      {/* Un seul bandeau de couleur en haut de page */}
+      <section className="w-full bg-[#7CC6FF] border-b-2 border-[#0D0D0D] pt-24 sm:pt-28 pb-8 sm:pb-10">
+        <div className="max-w-[1000px] mx-auto px-5 sm:px-8">
+          <nav className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]/75 mb-4 select-none">
+            <Link href="/" className="hover:text-[#0D0D0D] transition-colors">
+              Accueil
+            </Link>
+            <span>/</span>
+            <span className="text-[#0D0D0D]">Contact</span>
+          </nav>
 
-        {/* Page Title & Intro */}
-        <section className="text-center py-8 mb-12 border-b border-zinc-200/80">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-orange-200 bg-orange-50 text-xs font-semibold text-orange-700 mb-4">
-            <span>👋</span>
-            <span>Une question ? Un projet spécial ?</span>
-          </span>
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-zinc-950 font-righteous leading-tight mb-4">
-            Contactez{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ff4f00] via-amber-500 to-[#ff4f00]">
-              l&apos;Atelier
-            </span>
+          <h1 className="font-be-vietnam font-black uppercase text-3xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-[-0.03em] text-[#0D0D0D]">
+            Contacte l&apos;atelier
           </h1>
-          <p className="text-zinc-600 text-sm md:text-base max-w-xl mx-auto leading-relaxed font-sans">
-            Que ce soit pour une question sur une commande, une demande d&apos;impression 3D personnalisée ou juste pour nous saluer, notre équipe vous répond avec grand plaisir !
+          <p className="mt-3 text-sm sm:text-base font-bold text-[#0D0D0D] max-w-xl">
+            Pour une question sur une commande, un projet d&apos;impression 3D personnalisé ou juste pour dire bonjour, on te répond vite !
           </p>
-        </section>
+        </div>
+      </section>
 
-        {/* Contact Info & Form Layout */}
+      <main className="flex-1 max-w-[1000px] w-full mx-auto px-5 sm:px-8 pt-10 pb-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-
           {/* Column 1: Info Cards (1/3 width) */}
-          <div className="md:col-span-1 flex flex-col gap-4 font-sans">
-            <div className="bg-white border border-zinc-200/90 rounded-2xl p-5 flex flex-col gap-2 shadow-xs">
-              <span className="text-lg">📧</span>
-              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">E-mail de support</span>
+          <div className="md:col-span-1 flex flex-col gap-4">
+            <div className="bg-white border-2 border-[#0D0D0D] p-5 flex flex-col gap-1.5">
+              <span className="text-[10px] font-black text-[#0D0D0D]/70 uppercase tracking-[0.08em]">E-mail de support</span>
               <a
                 href="mailto:contact@spoolio.fr"
                 className="text-xs text-zinc-950 hover:text-[#ff4f00] font-bold transition-colors"
@@ -257,7 +246,7 @@ export default function ContactClient() {
         </div>
       </main>
 
-      <Footer />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }

@@ -140,64 +140,58 @@ export default function NewsletterPopup() {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed inset-0 z-[99998] flex items-center justify-center p-4 sm:p-6 font-sans select-none">
-      {/* Backdrop blur overlay */}
+    <div
+      className="fixed inset-0 z-[99998] flex items-center justify-center p-4 sm:p-6 font-be-vietnam select-none"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Club Spoolio -10%"
+    >
+      {/* Voile plat sans flou */}
       <div
         onClick={() => handleDismiss("refused")}
-        className="fixed inset-0 bg-black/70 backdrop-blur-md transition-opacity duration-300 animate-fade-in cursor-pointer"
+        className="fixed inset-0 bg-[#0D0D0D]/75 cursor-pointer"
         aria-hidden="true"
       />
 
-      {/* Centered Modal Card */}
-      <div className="relative w-full max-w-md bg-white border border-zinc-200 rounded-[32px] p-6 sm:p-8 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.15)] z-10 transition-all duration-300 animate-scale-up text-zinc-900 overflow-hidden flex flex-col gap-5">
-        
-        {/* Background glowing accents */}
-        <div className="absolute -top-20 -right-20 w-44 h-44 bg-[#ff4f00]/10 rounded-full blur-3xl pointer-events-none" />
-
-        {/* Close Button */}
+      {/* Fenêtre néo-brutaliste crème */}
+      <div className="relative w-full max-w-md bg-[#FFF8EC] border-2 border-[#0D0D0D] p-6 sm:p-8 z-10 text-[#0D0D0D] flex flex-col gap-5">
         <button
+          type="button"
           onClick={() => handleDismiss("refused")}
-          className="absolute top-5 right-5 p-2 rounded-full text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 transition-colors cursor-pointer z-20"
+          className="absolute top-4 right-4 w-10 h-10 border-2 border-[#0D0D0D] bg-white hover:bg-[#0D0D0D] text-[#0D0D0D] hover:text-[#FFF8EC] flex items-center justify-center transition-colors cursor-pointer"
           title="Fermer"
           aria-label="Fermer"
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
 
-        {/* Header Icon + Title */}
-        <div className="flex flex-col items-center text-center gap-3 pt-2">
-          <div className="w-16 h-16 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shadow-md text-3xl animate-bounce">
-            🎁
-          </div>
-          <div>
-            <h3 className="text-xl sm:text-2xl font-black text-zinc-950 uppercase tracking-wider font-sans leading-tight">
-              Club Spoolio
-            </h3>
-            <span className="text-[10px] sm:text-xs font-black text-[#ff4f00] uppercase tracking-widest block mt-1">
-              Newsletter &amp; Bons Plans Exclusifs
-            </span>
-          </div>
+        <div className="space-y-2 pr-12">
+          <span className="inline-block px-2.5 py-1 bg-[#FF5500] border-2 border-[#0D0D0D] text-[10px] font-black uppercase tracking-[0.08em] text-[#0D0D0D]">
+            -10 % · Club Spoolio
+          </span>
+          <h3 className="text-2xl sm:text-3xl font-black text-[#0D0D0D] uppercase tracking-[-0.025em] leading-[1.0]">
+            Rejoins l&apos;atelier
+          </h3>
         </div>
 
-        {/* Description Text */}
-        <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed text-center font-medium px-2">
-          Rejoins l'atelier ! Découvre nos nouvelles créations 3D en avant-première, reçois des réductions réservées aux membres et participe à nos futurs concours.
+        <p className="text-xs sm:text-sm text-[#0D0D0D]/85 leading-relaxed font-medium">
+          Découvre nos nouvelles créations 3D en avant-première, reçois des réductions réservées aux membres et participe à nos futurs concours.
         </p>
 
-        {/* Actions */}
-        <div className="flex flex-col gap-2.5 mt-2">
+        <div className="flex flex-col gap-2.5">
           <Link
             href="/inscription-newsletter-spoolio"
             onClick={() => handleDismiss("subscribed")}
-            className="w-full py-3.5 px-6 rounded-2xl bg-[#ff4f00] hover:bg-[#e04500] text-white transition-all font-black uppercase tracking-wider text-center text-xs sm:text-sm block cursor-pointer shadow-lg shadow-[#ff4f00]/20 transform hover:-translate-y-0.5 active:translate-y-0"
+            className="w-full h-12 px-6 bg-[#FF5500] hover:bg-[#0D0D0D] text-[#0D0D0D] hover:text-[#FFF8EC] border-2 border-[#0D0D0D] transition-colors font-black uppercase tracking-[0.05em] flex items-center justify-center text-xs sm:text-sm cursor-pointer"
           >
-            Rejoindre le club ✉️
+            Rejoindre le club
           </Link>
           <button
+            type="button"
             onClick={() => handleDismiss("refused")}
-            className="w-full py-2 text-xs text-zinc-400 hover:text-zinc-700 font-bold transition-colors cursor-pointer text-center"
+            className="w-full py-2 text-xs text-[#0D0D0D]/70 hover:text-[#0D0D0D] font-bold underline underline-offset-4 transition-colors cursor-pointer text-center"
           >
             Non merci, une autre fois
           </button>

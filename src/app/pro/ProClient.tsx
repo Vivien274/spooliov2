@@ -59,45 +59,39 @@ export default function ProClient() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafaf9] text-zinc-900 font-sans flex flex-col justify-between selection:bg-[#ff4f00] selection:text-white">
-      {/* Sticky Header */}
-      <Header />
+    <div className="min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col justify-between selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
+      <Header variant="home-light" />
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-[1100px] w-full mx-auto px-6 pt-28 lg:pt-32 pb-12 lg:pb-16">
-        {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-zinc-500 mb-8 font-sans select-none">
-          <Link href="/" className="hover:text-zinc-950 transition-colors duration-200">
-            Accueil
-          </Link>
-          <span className="text-zinc-300 font-bold">/</span>
-          <span className="text-zinc-950 font-bold">Espace Professionnels</span>
-        </nav>
+      {/* Un seul bandeau de couleur en haut de page */}
+      <section className="w-full bg-[#FFD23F] border-b-2 border-[#0D0D0D] pt-24 sm:pt-28 pb-10 sm:pb-12">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <nav className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]/75 mb-4 select-none">
+            <Link href="/" className="hover:text-[#0D0D0D] transition-colors">
+              Accueil
+            </Link>
+            <span>/</span>
+            <span className="text-[#0D0D0D]">Espace Professionnels</span>
+          </nav>
 
-        {/* Hero Section */}
-        <section className="text-center py-12 md:py-16 border-b border-zinc-200/80 mb-16">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-orange-200 bg-orange-50 text-xs font-semibold text-orange-700 mb-4">
-            <span>🏭</span>
-            <span>Fabrication Locale &amp; Sur-Mesure à Comines (59)</span>
-          </span>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-zinc-950 font-righteous leading-tight mb-6">
-            Spoolio pour les{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ff4f00] via-amber-500 to-[#ff4f00]">
-              professionnels
-            </span>
+          <h1 className="font-be-vietnam font-black uppercase text-3xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-[-0.03em] text-[#0D0D0D] max-w-4xl">
+            Spoolio pour les professionnels
           </h1>
-          <p className="text-zinc-600 text-base sm:text-lg md:text-xl max-w-3xl mx-auto leading-relaxed font-sans">
-            Spoolio accompagne les professionnels, associations et créateurs dans la conception et la fabrication d&apos;objets personnalisés, 3D sur-mesure et petites séries. Une production locale et responsable en PLA biosourcé.
+          <p className="mt-4 text-sm sm:text-base font-bold text-[#0D0D0D] max-w-2xl leading-relaxed">
+            Spoolio accompagne les professionnels, associations et créateurs dans la conception et la fabrication d&apos;objets personnalisés, 3D sur-mesure et petites séries en PLA biosourcé à Comines.
           </p>
-          <div className="mt-8 flex justify-center select-none font-sans">
+          <div className="mt-6">
             <a
               href="#contact-form"
-              className="px-8 py-4 text-sm sm:text-base font-bold text-white bg-[#ff4f00] hover:bg-[#e04500] rounded-full transition-all shadow-md shadow-[#ff4f00]/25 active:scale-95 font-outfit"
+              className="no-invert inline-flex items-center justify-center h-12 px-7 text-xs sm:text-sm font-black uppercase tracking-[0.05em] text-[#FFF8EC] bg-[#0D0D0D] hover:bg-[#FF5500] border-2 border-[#0D0D0D] transition-colors"
+              style={{ color: "#FFF8EC" }}
             >
-              Parler de mon projet &rarr;
+              <span style={{ color: "#FFF8EC" }}>Parler de mon projet →</span>
             </a>
           </div>
-        </section>
+        </div>
+      </section>
+
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-12 pb-16">
 
         {/* Target Clients Grid */}
         <section className="mb-20">
@@ -382,7 +376,7 @@ export default function ProClient() {
         </section>
       </main>
 
-      <Footer />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }

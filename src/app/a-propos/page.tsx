@@ -29,81 +29,38 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function AboutPage() {
   return (
-    <div className="relative min-h-screen bg-[#FAF9F6] text-[#121212] font-sans selection:bg-[#FF5500] selection:text-white overflow-x-hidden flex flex-col">
-      {/* Discreet background engineering grid */}
-      <div 
-        className="fixed inset-0 pointer-events-none opacity-[0.035] z-0" 
-        style={{
-          backgroundImage: "radial-gradient(#121212 1px, transparent 1px)",
-          backgroundSize: "28px 28px"
-        }}
-      />
-
-      <Header isDark={false} />
+    <div className="relative min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip flex flex-col">
+      <Header variant="home-light" />
 
       <main className="relative z-10 flex-grow w-full">
-
-        {/* =========================================================================
-            SECTION 01 — MANIFESTE (HERO ÉDITORIAL & PHOTO IMMERSIVE)
-           ========================================================================= */}
-        <section className="w-full max-w-[1240px] mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-20 sm:pb-28">
-          
-          {/* Studio Meta Badge */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-[#E4E4E0] font-mono text-[11px] uppercase tracking-wider text-[#666663]">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#FF5500] animate-pulse" />
-              <span className="font-bold text-[#18181B]">ATELIER SPOOLIO</span>
-              <span className="text-[#D0D0CA]">•</span>
-              <span>59560 COMINES, HAUTS-DE-FRANCE</span>
+        {/* SECTION 01 — MANIFESTE */}
+        <section className="w-full bg-[#FFD23F] border-b-2 border-[#0D0D0D] pt-24 sm:pt-28 pb-12 sm:pb-16">
+          <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]">
+              <span>Atelier Spoolio · 59560 Comines, Nord</span>
+              <span>Manifeste</span>
             </div>
-            <div className="flex items-center gap-2 font-mono text-[10px] text-[#0055FF] bg-[#0055FF]/5 border border-[#0055FF]/20 px-2.5 py-0.5 rounded-full">
-              <span>MANIFESTE ÉDITION V2.1</span>
-            </div>
-          </div>
 
-          {/* Hero Typography */}
-          <div className="pt-12 sm:pt-16 max-w-4xl space-y-8">
-            <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#FF5500] block">
-              01 // NOTRE RAISON D&apos;ÊTRE
-            </span>
-
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#121212] leading-[1.12]">
-              Des objets qui ne servent pas toujours à quelque chose.{" "}
-              <span className="text-[#666663] block font-normal mt-2">
-                Mais auxquels on s&apos;attache.
-              </span>
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-[-0.03em] text-[#0D0D0D] leading-[0.98] max-w-4xl">
+              Des objets qui ne servent pas toujours à quelque chose. Mais auxquels on s&apos;attache.
             </h1>
 
-            <p className="text-base sm:text-xl text-[#3F3F46] font-normal leading-relaxed max-w-2xl">
+            <p className="text-base sm:text-xl text-[#0D0D0D] font-bold leading-relaxed max-w-2xl">
               Spoolio, c&apos;est un petit atelier du Nord où l&apos;on imagine et fabrique des objets singuliers. Des pièces à manipuler, à exposer ou simplement à garder près de soi.
             </p>
           </div>
+        </section>
 
-          {/* Hero Immersive Photograph */}
-          <div className="mt-12 sm:mt-16 relative">
-            <div className="relative w-full aspect-[16/9] sm:aspect-[21/9] rounded-2xl overflow-hidden border border-[#E4E4E0] shadow-sm bg-[#F6F5F2]">
-              <Image
-                src="/images/clicker_gallery_2.jpg"
-                alt="Pièces mécaniques et clickers conçus à l'atelier Spoolio"
-                fill
-                priority
-                className="object-cover object-center hover:scale-[1.02] transition-transform duration-700 ease-out"
-                sizes="(max-width: 1240px) 100vw, 1240px"
-              />
-              
-              {/* Technical Calibration Marks */}
-              <div className="absolute top-4 left-4 font-mono text-[10px] text-white/90 bg-black/40 backdrop-blur-md px-2.5 py-1 rounded border border-white/20">
-                CLICHÉ D&apos;ATELIER // CLICKER STUDIO
-              </div>
-              <div className="absolute bottom-4 right-4 font-mono text-[10px] text-white/90 bg-black/40 backdrop-blur-md px-2.5 py-1 rounded border border-white/20 hidden sm:block">
-                50.7333° N, 3.0000° E
-              </div>
-            </div>
-
-            <div className="mt-3 flex items-center justify-between text-[11px] font-mono text-[#71717A] px-1">
-              <span>FIG. 01 — FINITION MATIÈRE PLA &amp; SWITCHS MÉCANIQUES</span>
-              <span className="uppercase">ASSEMBLAGE COMINES (59)</span>
-            </div>
+        <section className="w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
+          <div className="relative w-full aspect-[16/9] sm:aspect-[21/9] overflow-hidden border-2 border-[#0D0D0D] bg-white">
+            <Image
+              src="/images/clicker_gallery_2.jpg"
+              alt="Pièces mécaniques et clickers conçus à l'atelier Spoolio"
+              fill
+              priority
+              className="object-cover object-center"
+              sizes="(max-width: 1440px) 100vw, 1440px"
+            />
           </div>
         </section>
 
@@ -764,7 +721,7 @@ export default function AboutPage() {
 
       </main>
 
-      <Footer isDark={false} />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }

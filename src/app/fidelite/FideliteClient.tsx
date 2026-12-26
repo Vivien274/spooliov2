@@ -136,29 +136,17 @@ export default function FideliteClient() {
 
       <main className="flex-1 pt-28 pb-20 px-4 max-w-5xl mx-auto w-full">
         {/* Banner Hero */}
-        <section className="text-center mb-12 relative">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-tr from-[#ff4f00]/10 via-[#005cff]/10 to-transparent blur-3xl rounded-full -z-10 pointer-events-none" />
-
-          {/* Mascotte Spoolio */}
-          <div className="w-28 h-28 sm:w-36 sm:h-36 mx-auto mb-4 relative group">
-            <img
-              src="/images/spoolio-mascot.png"
-              alt="Mascotte Spoolio"
-              className="w-full h-full object-contain filter drop-shadow-[0_15px_30px_rgba(255,79,0,0.35)] group-hover:scale-105 transition-transform duration-300"
-            />
+        <section className="text-center mb-10">
+          <div className="inline-block px-3 py-1 bg-[#FFD23F] border-2 border-[#0D0D0D] text-xs font-black text-[#0D0D0D] uppercase tracking-[0.06em] mb-4">
+            Club Spoolio &amp; Programme Fidélité
           </div>
 
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-xs font-bold text-[#ff4f00] uppercase tracking-widest mb-4">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Club Spoolio & Programme Fidélité</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tight font-antonio mb-4 text-zinc-950">
-            Consulter mon <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ff4f00] via-orange-500 to-[#005cff]">Solde de Tampons</span>
+          <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-[-0.03em] mb-4 text-[#0D0D0D]">
+            Consulter mon solde de points
           </h1>
 
-          <p className="text-sm sm:text-base text-zinc-600 max-w-xl mx-auto font-medium">
-            Entrez votre adresse e-mail ou scannez votre QR Code pour découvrir vos points accumulés et débloquer vos récompenses exclusives.
+          <p className="text-sm sm:text-base text-[#0D0D0D]/80 max-w-xl mx-auto font-medium">
+            Entre ton adresse e-mail ou scanne ton QR Code pour découvrir tes points accumulés et débloquer tes récompenses exclusives.
           </p>
         </section>
 
@@ -169,29 +157,30 @@ export default function FideliteClient() {
               e.preventDefault();
               handleSearch();
             }}
-            className="flex flex-col sm:flex-row gap-2.5 p-2 rounded-2xl bg-white border border-zinc-200/90 shadow-sm"
+            className="flex flex-col sm:flex-row gap-2"
           >
             <div className="relative flex-1 flex items-center">
-              <Search className="absolute left-4 w-5 h-5 text-zinc-400" />
+              <Search className="absolute left-4 w-5 h-5 text-[#0D0D0D]" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Ex: laura@gmail.com ou spoolio-abc123"
-                className="w-full pl-12 pr-4 py-3.5 bg-transparent text-zinc-900 placeholder-zinc-400 font-medium text-sm focus:outline-none"
+                className="w-full h-12 pl-12 pr-4 bg-white border-2 border-[#0D0D0D] text-[#0D0D0D] placeholder:text-[#0D0D0D]/45 font-semibold text-sm focus:outline-none"
               />
             </div>
             <button
               type="submit"
               disabled={loading || !query.trim()}
-              className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#ff4f00] to-orange-500 hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-[#ff4f00]/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0 no-invert keep-white"
+              className="no-invert h-12 px-6 bg-[#0D0D0D] hover:bg-[#FF5500] text-[#FFF8EC] border-2 border-[#0D0D0D] font-black text-xs uppercase tracking-[0.05em] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+              style={{ color: "#FFF8EC" }}
             >
               {loading ? (
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : (
                 <>
-                  <Search className="w-4 h-4" />
-                  <span>Vérifier</span>
+                  <Search className="w-4 h-4" style={{ color: "#FFF8EC" }} />
+                  <span style={{ color: "#FFF8EC" }}>Vérifier</span>
                 </>
               )}
             </button>
@@ -435,7 +424,7 @@ export default function FideliteClient() {
         </section>
       </main>
 
-      <Footer />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }

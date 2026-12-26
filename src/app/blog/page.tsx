@@ -43,51 +43,47 @@ export default async function BlogPage() {
   });
 
   return (
-    <div className="min-h-screen bg-spoolio-bg text-zinc-900 font-sans flex flex-col justify-between selection:bg-[#ff4f00] selection:text-white">
-      {/* Sticky Header */}
-      <Header />
+    <div className="min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col justify-between selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
+      <Header variant="home-light" />
 
-      {/* Main Container */}
-      <main className="flex-1 max-w-[1200px] w-full mx-auto px-6 pt-28 lg:pt-32 pb-12 lg:pb-16">
-        {/* Breadcrumbs */}
-        <nav className="flex items-center gap-2 text-xs font-semibold text-zinc-500 mb-6 font-sans select-none">
-          <Link href="/" className="hover:text-zinc-900 transition-colors duration-200">
-            Accueil
-          </Link>
-          <span className="text-zinc-400 font-bold">/</span>
-          <span className="text-zinc-900 font-black">L'Atelier (Blog)</span>
-        </nav>
+      {/* Un seul bandeau de couleur en haut de page */}
+      <section className="w-full bg-[#7CC6FF] border-b-2 border-[#0D0D0D] pt-24 sm:pt-28 pb-8 sm:pb-10">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <nav className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.06em] text-[#0D0D0D]/75 mb-4 select-none">
+            <Link href="/" className="hover:text-[#0D0D0D] transition-colors">
+              Accueil
+            </Link>
+            <span>/</span>
+            <span className="text-[#0D0D0D]">Blog</span>
+          </nav>
 
-        {/* Hero Section */}
-        <section className="mb-12 text-left border-b border-zinc-200 pb-8">
-          <h1 className="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-zinc-900 mb-3 font-antonio">
-            L'Atelier Spoolio
+          <h1 className="font-be-vietnam font-black uppercase text-3xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-[-0.03em] text-[#0D0D0D]">
+            L&apos;Atelier Spoolio
           </h1>
-          <p className="text-zinc-600 text-sm max-w-3xl leading-relaxed font-sans">
-            Retrouvez ici toutes les aventures de notre atelier d'impression 3D. Astuces de concentration avec les fidgets, coulisses de fabrication avec Berthe et Claudine, et guides d'achat pour gâter vos proches avec nos créations originales.
+          <p className="mt-3 text-sm sm:text-base font-bold text-[#0D0D0D] max-w-2xl">
+            Retrouve ici les aventures de notre atelier d&apos;impression 3D : astuces fidgets, coulisses de fabrication avec Berthe et Claudine, et guides d&apos;idées cadeaux.
           </p>
-        </section>
+        </div>
+      </section>
 
-        {/* Blog Posts Grid */}
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-10 pb-16">
         {posts.length === 0 ? (
-          <div className="py-24 text-center text-xs text-zinc-400 font-sans">
-            Aucun article de blog n'est actuellement publié.
+          <div className="py-24 text-center text-sm font-bold text-[#0D0D0D]/70">
+            Aucun article de blog n&apos;est actuellement publié.
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {posts.map((post) => {
               const cleanTitle = decodeHtml(post.title);
-              // Clean excerpt and strip potential HTML tags
               const rawExcerpt = post.excerpt || post.content.substring(0, 150) + "...";
               const cleanExcerpt = decodeHtml(rawExcerpt.replace(/<[^>]*>/g, ""));
-              
+
               return (
                 <article
                   key={post.id}
-                  className="bg-white border border-zinc-200/90 hover:border-zinc-300 rounded-3xl overflow-hidden transition-all duration-300 shadow-sm hover:shadow-xl flex flex-col group"
+                  className="bg-white border-2 border-[#0D0D0D] overflow-hidden flex flex-col group"
                 >
-                  {/* Article Image Container */}
-                  <Link href={`/blog/${post.slug}`} className="relative block aspect-[1.7/1] bg-zinc-100 overflow-hidden">
+                  <Link href={`/blog/${post.slug}`} className="relative block aspect-[1.7/1] bg-[#FFF8EC] border-b-2 border-[#0D0D0D] overflow-hidden">
                     {post.featuredImageUrl ? (
                       <Image
                         src={post.featuredImageUrl}
@@ -135,7 +131,7 @@ export default async function BlogPage() {
         )}
       </main>
 
-      <Footer />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }

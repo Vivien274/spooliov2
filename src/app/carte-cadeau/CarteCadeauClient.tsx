@@ -196,29 +196,22 @@ function GiftCardContent({ initialSearchParams = {} }: { initialSearchParams?: R
   };
 
   return (
-    <div className="relative min-h-screen bg-[#fafaf9] text-zinc-900 font-sans flex flex-col items-center selection:bg-[#ff4f00] selection:text-white overflow-x-hidden">
-      <Header />
+    <div className="relative min-h-screen bg-[#FFF8EC] text-[#0D0D0D] font-be-vietnam flex flex-col items-center selection:bg-[#0D0D0D] selection:text-[#FFF8EC] overflow-x-clip">
+      <Header variant="home-light" />
 
-      {/* Dynamic Background Glow changing according to selected theme */}
-      <motion.div
-        animate={{
-          backgroundColor: selectedTheme.accentColor,
-          opacity: 0.08,
-        }}
-        transition={{ duration: 0.8 }}
-        className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[750px] h-[750px] rounded-full blur-[160px] pointer-events-none z-0"
-      />
-
-      <main className="w-full max-w-[1150px] px-4 pt-28 pb-20 relative z-10 flex flex-col items-center">
-        {/* Header Title */}
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tight font-antonio text-zinc-950">
-            La Carte Cadeau Spoolio 3D
+      {/* Un seul bandeau de couleur en haut de page */}
+      <section className="w-full bg-[#FF5500] border-b-2 border-[#0D0D0D] pt-24 sm:pt-28 pb-8 sm:pb-10">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <h1 className="font-be-vietnam font-black uppercase text-3xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-[-0.03em] text-[#0D0D0D]">
+            La carte cadeau Spoolio 3D
           </h1>
-          <p className="text-sm text-zinc-600 font-medium mt-3 leading-relaxed">
-            Personnalisez votre carte holographique avec le montant et le thème de votre choix. Valable 1 an sur toutes nos créations 3D !
+          <p className="mt-3 text-sm sm:text-base font-bold text-[#0D0D0D] max-w-2xl">
+            Personnalise ta carte avec le montant et le thème de ton choix. Valable 1 an sur toutes nos créations 3D !
           </p>
         </div>
+      </section>
+
+      <main className="w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 pt-10 pb-20 relative z-10 flex flex-col items-center">
 
         {/* ============================================================ */}
         {/* SUCCESS SCREEN STATE                                          */}
@@ -618,7 +611,7 @@ function GiftCardContent({ initialSearchParams = {} }: { initialSearchParams?: R
         )}
       </main>
 
-      <Footer />
+      <Footer variant="home-couleurs" />
     </div>
   );
 }
