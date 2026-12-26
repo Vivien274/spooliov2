@@ -8,7 +8,6 @@ import { ArrowRight, Check } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import EnjeuBanner from "@/components/EnjeuBanner";
 import { NbAlert } from "@/components/ui/nb";
 import { MANUFACTURING_LEAD_TIME_LABEL } from "@/lib/deliveryEstimate";
 import { calculateLoyaltyPoints, LoyaltyEligibleItem } from "@/lib/loyaltyPoints";
@@ -151,9 +150,6 @@ function SuccessPageContent() {
             </span>
           </div>
         </div>
-
-        {/* Enjeu Companion App */}
-        <EnjeuBanner variant="compact" className="w-full text-left" />
 
         {/* Carte de fidélité si connectée */}
         {loyaltyCard &&
