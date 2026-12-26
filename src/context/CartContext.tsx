@@ -18,6 +18,7 @@ export interface CartItem {
   packId?: string;
   isCustomOrder?: boolean;
   customOrderToken?: string;
+  isAdult?: boolean;
   packComponents?: {
     productId: number;
     name: string;
