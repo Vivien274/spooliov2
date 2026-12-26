@@ -43,7 +43,7 @@
   },
   "a-propos": {
     "title": "À Propos de Spoolio | Atelier 3D Artisanal à Comines",
-    "description": "Découvrez l'histoire de Spoolio, atelier d'impression 3D fondé à Comines : fabrication raisonnée en PLA végétal, engagement écoresponsable et passion.",
+    "description": "Découvrez l'histoire de Spoolio, atelier d'impression 3D fondé à Comines : fabrication locale en PLA biosourcé et passion.",
     "keywords": "histoire spoolio, impression 3d comines, fabricant francais 3d, pla vegetal",
     "ogImage": "/images/seo-default-spoolio.png",
     "noIndex": false
@@ -78,7 +78,7 @@
   },
   "carte-cadeau": {
     "title": "Carte Cadeau Spoolio | Offrez des Fidgets & Objets 3D",
-    "description": "Offrez une carte cadeau Spoolio valable sur toute la boutique : fidgets sensoriels TDAH, cliqueurs sur mesure et créations 3D écoresponsables.",
+    "description": "Offrez une carte cadeau Spoolio valable sur toute la boutique : fidgets sensoriels TDAH, cliqueurs sur mesure et créations 3D en PLA biosourcé.",
     "keywords": "carte cadeau spoolio, bon d'achat 3d, cadeau fidget",
     "ogImage": "/images/seo-default-spoolio.png",
     "noIndex": false
@@ -92,7 +92,7 @@
   },
   "pro": {
     "title": "Spoolio Pro | Objets 3D & Fidgets sur Mesure pour Entreprises",
-    "description": "Découvrez l'offre Spoolio Pro : goodies d'entreprise écoresponsables, fidgets sensoriels personnalisés et création 3D en PLA biosourcé à Comines.",
+    "description": "Découvrez l'offre Spoolio Pro : goodies d'entreprise faits à Comines, fidgets sensoriels personnalisés et création 3D en PLA biosourcé.",
     "keywords": "spoolio pro, goodies 3d rse, impression 3d entreprise, fidgets marque blanche",
     "ogImage": "/images/seo-default-spoolio.png",
     "noIndex": false
@@ -148,7 +148,7 @@
   },
   "don": {
     "title": "Soutenez l'Atelier Spoolio | Impression 3D Locale",
-    "description": "Aidez l'atelier Spoolio à investir dans de nouvelles buses et machines pour développer l'artisanat 3D écoresponsable et local à Comines.",
+    "description": "Aidez l'atelier Spoolio à investir dans de nouvelles buses et machines pour développer l'artisanat 3D local en PLA biosourcé à Comines.",
     "keywords": "soutien spoolio, don atelier 3d, financement participatif",
     "ogImage": "/images/seo-default-spoolio.png",
     "noIndex": false

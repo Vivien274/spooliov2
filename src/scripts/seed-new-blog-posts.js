@@ -71,7 +71,7 @@ const newPosts = [
 </ul>
 
 <h2 class="wp-block-heading">Des créations pensées pour votre bien-être</h2>
-<p class="wp-block-paragraph">Chez Spoolio, chaque modèle est conçu pour offrir une expérience tactile unique, imprimé en PLA biosourcé respectueux de l'environnement et de votre santé.</p>
+<p class="wp-block-paragraph">Chez Spoolio, chaque modèle est conçu pour offrir une expérience tactile unique, imprimé en PLA biosourcé à Comines.</p>
 
 <p class="wp-block-paragraph">Découvrez notre gamme complète et créez votre objet sur-mesure sur notre <a href="/createur-cliqueur">Créateur de Clicker 3D</a> ! 🧠✨</p>
 `

@@ -103,7 +103,7 @@ export default function DonationClient() {
             Soutenir l&apos;Atelier
           </h1>
           <p className="text-zinc-600 text-sm sm:text-base leading-relaxed font-sans">
-            Spoolio est un atelier artisanal et éco-responsable. Votre don soutient directement nos investissements matériels, notre transition vers le PLA biosourcé et la maintenance de nos machines 3D.
+            Spoolio est un atelier indépendant d&apos;impression 3D en PLA biosourcé. Votre don soutient directement nos investissements matériels et la maintenance de nos machines 3D.
           </p>
         </div>
 

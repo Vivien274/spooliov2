@@ -180,7 +180,7 @@ export const CATEGORIES_CONFIG: Record<string, CategorySEOConfig> = {
     h1: "Accessoires utiles et objets malins imprimés en 3D",
     metaTitle: "Accessoires malins & pratiques en 3D | Spoolio",
     metaDescription: "Accessoires du quotidien, supports ergonomiques et gadgets pratiques imprimés en 3D en France. Des créations ingénieuses pour vous simplifier la vie.",
-    intro: "La technologie d'impression 3D au service de votre quotidien : découvrez notre gamme d'accessoires pratiques, robustes et écologiques, conçus pour apporter une réponse ingénieuse à chaque petit besoin de tous les jours.",
+    intro: "La technologie d'impression 3D au service de votre quotidien : découvrez notre gamme d'accessoires pratiques, robustes et imprimés en PLA biosourcé, conçus pour apporter une réponse ingénieuse à chaque petit besoin de tous les jours.",
     choiceCriteria: [
       {
         title: "Praticité immédiate",

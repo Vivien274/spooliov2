@@ -110,7 +110,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = config?.metaTitle || `${decodedName} — Créations 3D | Spoolio`;
   const description =
     config?.metaDescription ||
-    `Découvrez notre sélection de créations 3D éco-responsables dans la catégorie ${decodedName}. Fabriqué en France à Comines chez Spoolio.`;
+    `Découvrez notre sélection de créations 3D imprimées en PLA biosourcé dans la catégorie ${decodedName}. Fabriqué en France à Comines chez Spoolio.`;
   const canonicalUrl = `${BUSINESS_CONFIG.siteUrl}/categorie/${config?.slug || decodedName.toLowerCase()}`;
 
   return {

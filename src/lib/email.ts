@@ -263,7 +263,7 @@ export async function sendOrderConfirmationEmail({
 
           <!-- Footer banner -->
           <div style="margin-top: 40px; border-top: 1px solid #1f1f23; padding-top: 20px; text-align: center; font-size: 11px; color: #52525b;">
-            <p>Spoolio - Objets éco-responsables imprimés en 3D à Comines, France.</p>
+            <p>Spoolio - Objets imprimés en 3D en PLA biosourcé à Comines, France.</p>
              <p>Des questions sur votre commande ? Contactez-nous à contact@spoolio.fr</p>
           </div>
 
@@ -405,7 +405,7 @@ export async function sendOrderShippedEmail({
 
           <!-- Footer banner -->
           <div style="margin-top: 40px; border-top: 1px solid #1f1f23; padding-top: 20px; text-align: center; font-size: 11px; color: #52525b;">
-            <p>Spoolio - Objets éco-responsables imprimés en 3D à Comines, France.</p>
+            <p>Spoolio - Objets imprimés en 3D en PLA biosourcé à Comines, France.</p>
              <p>Des questions sur votre commande ? Contactez-nous à contact@spoolio.fr</p>
           </div>
 
@@ -730,7 +730,7 @@ export async function sendAbandonedCartEmail({
           <!-- Title -->
           <h2 style="color: #ffffff; font-size: 20px; font-weight: 900; margin-top: 0; margin-bottom: 10px; text-align: center;">Vous avez laissé des objets dans votre panier, ${displayName} ! 🛒</h2>
           <p style="color: #88888b; font-size: 14px; line-height: 1.6; text-align: center; margin-bottom: 30px;">
-            Votre panier a été sauvegardé avec amour. Nos imprimantes 3D (Berthe, Philomène, Ursule, Godelaine et Claudine) trépignent d'impatience à l'idée de fabriquer vos objets éco-responsables !
+            Votre panier a été sauvegardé avec amour. Nos imprimantes 3D (Berthe, Philomène, Ursule, Godelaine et Claudine) trépignent d'impatience à l'idée de fabriquer vos objets en PLA biosourcé !
           </p>
 
           <!-- Items Table -->
@@ -754,7 +754,7 @@ export async function sendAbandonedCartEmail({
 
           <!-- Footer banner -->
           <div style="margin-top: 40px; border-top: 1px solid #1f1f23; padding-top: 20px; text-align: center; font-size: 11px; color: #52525b;">
-            <p>Spoolio - Objets éco-responsables imprimés en 3D à Comines, France.</p>
+            <p>Spoolio - Objets imprimés en 3D en PLA biosourcé à Comines, France.</p>
             <p>Des questions ou besoin d'aide ? Répondez simplement à cet e-mail ou écrivez-nous à contact@spoolio.fr</p>
           </div>
 
@@ -882,7 +882,7 @@ export async function sendOrderNoteEmail({
 
           <!-- Footer banner -->
           <div style="margin-top: 40px; border-top: 1px solid #1f1f23; padding-top: 20px; text-align: center; font-size: 11px; color: #52525b;">
-            <p>Spoolio - Objets éco-responsables imprimés en 3D à Comines, France.</p>
+            <p>Spoolio - Objets imprimés en 3D en PLA biosourcé à Comines, France.</p>
             <p>Des questions ou besoin d'aide ? Répondez simplement à cet e-mail ou écrivez-nous à contact@spoolio.fr</p>
           </div>
 
@@ -1180,7 +1180,7 @@ export async function sendLoyaltyCardEmail({
 
           <!-- Explanations / Footer -->
           <div style="border-top: 1px solid #1f1f26; padding-top: 20px; font-size: 11px; color: #52525b; line-height: 1.6;">
-            <p style="margin: 0 0 6px 0;">Spoolio • Créations 3D éco-responsables • Comines, France</p>
+            <p style="margin: 0 0 6px 0;">Spoolio • Créations 3D en PLA biosourcé • Comines, France</p>
             <p style="margin: 0;">Une question ? Écrivez-nous à <a href="mailto:contact@spoolio.fr" style="color: #71717a; text-decoration: underline;">contact@spoolio.fr</a></p>
           </div>
 

@@ -93,8 +93,8 @@ export default function FAQPage() {
           a: "Nos créations sont conçues pour être manipulées au quotidien et sont fabriquées en PLA végétal sain sans perturbateurs endocriniens. Cependant, en tant qu'objets d'artisanat d'atelier sans certification CE jouet, et en raison de petites pièces articulées ou d'éléments amovibles sur certains modèles, ils sont déconseillés aux enfants de moins de 14 ans sans la surveillance d'un adulte."
         },
         {
-          q: "Vos produits sont-ils éco-responsables ?",
-          a: "Absolument ! Nos produits sont imprimés avec du PLA, qui est un polymère végétal biosourcé à base de ressources renouvelables (amidon de maïs ou canne à sucre). C'est une fabrication française réalisée couche par couche à la commande dans notre atelier à Comines (59), avec zéro surstock."
+          q: "Quelle matière utilises-tu ?",
+          a: "Nos produits sont imprimés avec du PLA biosourcé, à base d'amidon de maïs ou de canne à sucre. C'est une fabrication française réalisée couche par couche à la commande dans notre atelier à Comines (59), avec zéro surstock."
         }
       ]
     }

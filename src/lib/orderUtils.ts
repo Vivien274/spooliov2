@@ -346,7 +346,7 @@ export function generateOrderPackingSlipHtml(order: {
   </div>
 
   <div class="footer-note">
-    Spoolio Atelier 3D — Impression 3D éco-responsable en PLA végétal 🇫🇷
+    Spoolio Atelier 3D — Impression 3D en PLA biosourcé à Comines 🇫🇷
   </div>
 
   <script>

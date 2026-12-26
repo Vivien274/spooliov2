@@ -3510,7 +3510,7 @@ export default function ProductDetailClient({
             <div className="space-y-2.5 font-sans">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h4 className="text-sm font-black uppercase tracking-wider text-zinc-950 font-outfit">
-                  Atelier Spoolio • Fabrication Française &amp; Écoresponsable
+                  Atelier Spoolio • Fabrication à Comines, en PLA biosourcé
                 </h4>
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-bold text-emerald-800">
                   🌱 100% Polymère Végétal

@@ -110,7 +110,7 @@ export default function ProClient() {
               {
                 title: "🏆 Clubs Sportifs & Associations",
                 desc: "Valorisez vos événements, fédérez vos membres ou offrez des récompenses uniques. Nous créons des goodies de club personnalisés à votre logo, des porte-clés et des badges de fidélité originaux en petite ou moyenne série.",
-                examples: "Porte-clés logotés, jetons de caddie personnalisés, médailles écologiques."
+                examples: "Porte-clés logotés, jetons de caddie personnalisés, médailles en PLA biosourcé."
               },
               {
                 title: "🌸 Fleuristes & Décorateurs",
@@ -124,7 +124,7 @@ export default function ProClient() {
               },
               {
                 title: "💼 Entreprises & CSE",
-                desc: "Faites le choix de cadeaux d'affaires éco-responsables qui se démarquent des goodies en plastique importés. Offrez à vos collaborateurs ou partenaires des objets personnalisés utiles et fabriqués localement en France.",
+                desc: "Faites le choix de cadeaux d'affaires imprimés en France en PLA biosourcé qui se démarquent des goodies en plastique importés. Offrez à vos collaborateurs ou partenaires des objets personnalisés utiles et fabriqués localement en France.",
                 examples: "Supports de téléphone de bureau, organiseurs personnalisés, badges nominatifs."
               }
             ].map((client, idx) => (
@@ -209,7 +209,7 @@ export default function ProClient() {
               Partenariat Artisan Pro
             </span>
             <h3 className="text-2xl sm:text-3xl font-bold text-zinc-950 leading-tight font-righteous">
-              🧼 Cyaness &amp; Spoolio : Des porte-savons sur-mesure écologiques
+              🧼 Cyaness &amp; Spoolio : Des porte-savons sur-mesure en PLA biosourcé
             </h3>
             <p className="text-sm sm:text-base text-zinc-600 leading-relaxed font-sans">
               Cynthia, fondatrice de la savonnerie artisanale <strong>Cyaness</strong>, a fait appel à Spoolio pour concevoir des porte-savons entièrement personnalisés en PLA biosourcé de Comines, adaptés à ses formats de savons et floqués de sa marque. Une solution qui a séduit ses clients et valorisé ses emballages !

@@ -550,7 +550,7 @@ export default function BoussoleSensorielleClient() {
 
             <div className="bg-white border border-zinc-200/90 p-6 rounded-3xl space-y-3 shadow-xs">
               <h3 className="text-base font-bold text-zinc-950 flex items-center gap-2 font-outfit">
-                <span className="text-lg">🌱</span> Écoresponsables &amp; Fabriqués en France 🇫🇷
+                <span className="text-lg">🌱</span> PLA biosourcé &amp; Fabriqués en France 🇫🇷
               </h3>
               <p className="text-xs text-zinc-600 leading-relaxed font-sans">
                 Tous nos fidgets physiques Spoolio sont imprimés en 3D dans notre atelier à Comines (Nord de la France) à partir de <strong>PLA biosourcé</strong> (plastique végétal issu d&apos;amidon de maïs, 100% sans pétrole). Fabriqués sur commande avec passion pour vous offrir des objets durables, originaux et agréables à manipuler.

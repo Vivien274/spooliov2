@@ -12,7 +12,7 @@ interface BoutiqueCTAButtonProps {
 
 export default function BoutiqueCTAButton({
   label,
-  sublabel = "+40 Fidgets & Créations 3D Écoresponsables",
+  sublabel = "+40 Fidgets & Créations 3D faits à Comines",
   badge = "BOUTIQUE OFFICIELLE",
   href = "/boutique",
 }: BoutiqueCTAButtonProps) {

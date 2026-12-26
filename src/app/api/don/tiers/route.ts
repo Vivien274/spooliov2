@@ -11,7 +11,7 @@ export async function GET() {
           { amount: 5, title: "Café du Maker", subtitle: "Petite Attention", description: "Aide le créateur à rester concentré pendant les longues nuits d'impression.", emoji: "☕", color: "orange" },
           { amount: 10, title: "Une Buse en Laiton", subtitle: "Entretien Précision", description: "Remplace une buse usée pour conserver une précision chirurgicale sur les objets fins.", emoji: "⚙️", color: "blue" },
           { amount: 30, title: "Un Plateau PEI", subtitle: "Adhérence Parfaite", description: "Assure une adhérence parfaite des premières couches pour éviter les ratés au démarrage.", emoji: "📐", color: "orange" },
-          { amount: 60, title: "2 Bobines de PLA", subtitle: "Matière Biosourcée", description: "Finance l'achat de filaments biodégradables à base d'amidon de maïs recyclé.", emoji: "♻️", color: "blue" },
+          { amount: 60, title: "2 Bobines de PLA", subtitle: "Matière Biosourcée", description: "Finance l'achat de filaments en PLA biosourcé à base d'amidon de maïs.", emoji: "♻️", color: "blue" },
           { amount: 120, title: "Chouchouter une Machine", subtitle: "Maintenance Atelier", description: "Sponsorise la révision complète (courroies, calibrage) d'une de nos 5 imprimantes.", emoji: "🤖", color: "orange" },
         ]
       });
