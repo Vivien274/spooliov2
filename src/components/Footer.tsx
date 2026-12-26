@@ -323,9 +323,10 @@ export default function Footer({
             <Link href="/retours" className={`${legalLinkCls} transition-colors`}>
               Retours
             </Link>
-            <Link href="/pas-devant-mamie" className={`${legalLinkCls} transition-colors`}>
+            {/* Masqué temporairement tant qu'aucun produit 18+ n'est en ligne */}
+            {/* <Link href="/pas-devant-mamie" className={`${legalLinkCls} transition-colors`}>
               Pas devant Mamie (18+)
-            </Link>
+            </Link> */}
           </nav>
           <div>Fabrication d&apos;art et créations à Comines (59)</div>
         </div>
