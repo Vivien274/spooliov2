@@ -278,6 +278,40 @@ export async function getPackById(id: string): Promise<Pack | null> {
   return hydratePack(match);
 }
 
+/**
+ * Lecture stricte en base uniquement (aucun fallback packs.json).
+ * Utilisé par le checkout : lève une erreur si Supabase échoue.
+ */
+export async function getPackByIdFromDbStrict(id: string): Promise<Pack | null> {
+  const supabase = getSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("packs")
+    .select("*, pack_components(*)")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Supabase pack lookup failed: ${error.message}`);
+  }
+  if (!data) return null;
+  return mapDbPackToPack(data as DbPackRow);
+}
+
+export async function getPackBySlugFromDbStrict(slug: string): Promise<Pack | null> {
+  const supabase = getSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("packs")
+    .select("*, pack_components(*)")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Supabase pack lookup failed: ${error.message}`);
+  }
+  if (!data) return null;
+  return mapDbPackToPack(data as DbPackRow);
+}
+
 export async function savePack(data: Partial<Pack> & { name: string; price: number }): Promise<Pack> {
   const existingPacks = await getRawPacks();
   const now = new Date().toISOString();
