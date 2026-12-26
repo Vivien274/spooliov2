@@ -61,11 +61,6 @@ export default function BoutiqueDropBanner({ drop }: BoutiqueDropBannerProps) {
     }
   })();
 
-  const cleanDescription = drop.description
-    ? drop.description.split("\n\n")[0]
-    : drop.quote || drop.tagline;
-
-  const dropNumberLabel = drop.dropNumber || "DROP 01";
   const dropNameLabel = drop.dropName || drop.title;
   const imageSrc = drop.bannerImage || "/images/marcel_octopus.jpg";
   const isTeaser = isTeaserDrop(drop);
@@ -79,10 +74,6 @@ export default function BoutiqueDropBanner({ drop }: BoutiqueDropBannerProps) {
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center px-2.5 py-1 bg-[#FF5500] text-[#0D0D0D] text-[11px] font-black uppercase tracking-[0.06em]">
                 {isLive ? "DROP EN COURS" : "DROP ANNONCÉ"}
-              </span>
-
-              <span className="text-xs font-black text-[#FFF8EC]/75 uppercase tracking-[0.08em]">
-                {dropNumberLabel} · SÉRIE ATELIER
               </span>
             </div>
 
@@ -99,18 +90,10 @@ export default function BoutiqueDropBanner({ drop }: BoutiqueDropBannerProps) {
                 </p>
               )}
             </div>
-
-            <p className="text-sm text-[#FFF8EC]/85 leading-relaxed line-clamp-2 max-w-xl font-medium">
-              {cleanDescription}
-            </p>
           </div>
 
           <div className="pt-4 border-t-2 border-[#FFF8EC]/20 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-[#FFF8EC]/85">
-              {drop.editionSize && (
-                <span className="uppercase">{drop.editionSize} pièces uniques</span>
-              )}
-              <span>55,00 €</span>
               {isTeaser ? (
                 <span className="inline-flex items-center gap-1.5 text-[#FFD23F] uppercase">
                   <Clock className="w-3.5 h-3.5" aria-hidden="true" />
