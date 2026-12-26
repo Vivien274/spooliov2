@@ -1447,7 +1447,7 @@ export default function ProductDetailClient({
       <div className="flex flex-wrap items-center gap-2.5 pt-1">
         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#FAF9F6] border border-[#E4E4E0] text-[#0D0D0D] font-mono text-[11px] font-bold">
           <span className="text-[#FF5500]">★</span>
-          <span>4,9/5</span>
+          <span>4,9/5 sur Google</span>
           <span className="text-zinc-300 select-none">·</span>
           <span className="text-zinc-600 font-semibold">+1 200 adeptes</span>
         </div>
@@ -3505,11 +3505,14 @@ export default function ProductDetailClient({
                 Fabrication additive de précision à Comines (59). Objets et accessoires durables imprimés à la commande en PLA biosourcé issu d&apos;amidon de maïs.
               </p>
               <p className="text-xs text-zinc-600 leading-relaxed">
-                <strong className="text-zinc-900 font-bold">Qualité &amp; Finitions :</strong> Chaque pièce est imprimée couche par couche avec un niveau de précision artisanal, inspectée puis préparée avec soin. Matière saine, recyclable et issue de ressources végétales renouvelables.
+                <strong className="text-zinc-900 font-bold">Qualité &amp; Finitions :</strong> Chaque pièce est imprimée couche par couche avec un niveau de précision artisanal, inspectée puis préparée avec soin. Nos objets sont imprimés en PLA biosourcé, à la commande, dans notre atelier de Comines.
               </p>
-              <p className="text-xs text-zinc-500 leading-relaxed">
-                <strong className="text-zinc-700 font-medium">Recommandation d&apos;usage :</strong> Objets conçus pour le bureau, le quotidien et la manipulation tactile. En raison de pièces articulées ou de petits éléments démontables selon les modèles, ne convient pas aux enfants de moins de 36 mois sans surveillance.
-              </p>
+              {!["porte-cle-nfc-enfant", "carte-cadeau-spoolio"].includes(product.slug) &&
+                !product.categories?.some((c: any) => c?.slug === "carte-cadeau") && (
+                  <p className="text-xs text-zinc-500 leading-relaxed">
+                    <strong className="text-zinc-700 font-medium">Recommandation d&apos;usage :</strong> Objets conçus pour le bureau, le quotidien et la manipulation tactile. En raison de pièces articulées ou de petits éléments démontables selon les modèles, ne convient pas aux enfants de moins de 36 mois sans surveillance.
+                  </p>
+                )}
             </div>
           </div>
         </section>
