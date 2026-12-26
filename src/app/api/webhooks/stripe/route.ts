@@ -7,6 +7,10 @@ import { fetchAllStripeLineItems } from "@/lib/stripeLineItems";
 import { getPackById } from "@/lib/serverPacks";
 import { resolveVariationsPack } from "@/lib/variationsPack";
 import { incrementPromoCodeUsage } from "@/app/actions/promoActions";
+import {
+  calculateLoyaltyPoints,
+  calculateLoyaltyPointsFromAmount,
+} from "@/lib/loyaltyPoints";
 import fs from "fs";
 import path from "path";
 
@@ -274,14 +278,9 @@ export async function POST(request: Request) {
           let pointsGagnes = 0;
           try {
             const parsedItems = JSON.parse(itemsSummary || "[]");
-            // Calculate eligible total (exclude shipping fees and items with "Don de soutien" or similar)
-            const eligibleTotal = parsedItems
-              .filter((item: any) => !item.name.toLowerCase().includes("don de soutien"))
-              .reduce((acc: number, item: any) => acc + (parseFloat(item.price) * item.quantity), 0);
-            
-            pointsGagnes = Math.floor(eligibleTotal / 2);
+            pointsGagnes = calculateLoyaltyPoints(parsedItems);
           } catch (e) {
-            pointsGagnes = Math.floor((total - shippingCost) / 2);
+            pointsGagnes = calculateLoyaltyPointsFromAmount(total - shippingCost);
           }
 
           if (pointsGagnes > 0 && email) {

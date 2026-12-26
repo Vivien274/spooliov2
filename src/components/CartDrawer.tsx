@@ -6,74 +6,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart, CartItem } from "@/context/CartContext";
 import CartCrossSell from "@/components/CartCrossSell";
+import { calculateLoyaltyPoints } from "@/lib/loyaltyPoints";
+import {
+  getShortProductName,
+  formatPackLine,
+  formatDisplayOptions,
+} from "@/lib/cartItemDisplay";
 import { X, Plus, Minus, Trash2, ShoppingBag } from "lucide-react";
-
-/**
- * Retourne le nom court d'un article : texte avant "—", "–" ou "•" (casse normale).
- * Pour les packs, conserve l'intitulé court (ex: "Pack de 6 porte-clés").
- */
-function getShortProductName(name: string): string {
-  const cleaned = (name || "").trim();
-  const splitIdx = cleaned.search(/\s*[—–•]\s*/);
-  if (splitIdx > 0) {
-    const before = cleaned.slice(0, splitIdx).trim();
-    if (before.length > 0 && before.toLowerCase() !== "pack") {
-      return before;
-    }
-  }
-  return cleaned;
-}
-
-/**
- * Résumé en une seule ligne pour un pack (sans étiquette ni cadre).
- * Évite toute répétition si le nom court indique déjà "Pack de N ...".
- */
-function formatPackLine(item: CartItem, shortName: string): string {
-  if (!item.isPack || !item.packComponents || item.packComponents.length === 0) {
-    return "";
-  }
-  if (/^pack\s+de\s+\d+/i.test(shortName)) {
-    return "";
-  }
-  const totalCount = item.packComponents.reduce(
-    (sum, c) => sum + (c.quantity || 1),
-    0
-  );
-  if (totalCount <= 0) return "";
-  const allKeychains = item.packComponents.every((c) =>
-    /porte-cl[ée]/i.test(c.name || "")
-  );
-  if (allKeychains) {
-    return `Pack de ${totalCount} porte-clé${totalCount > 1 ? "s" : ""}`;
-  }
-  return `Pack de ${totalCount} objet${totalCount > 1 ? "s" : ""}`;
-}
-
-/**
- * Formate les options affichées en ligne 2 : sans intitulé, séparées par " · ".
- * Masque "Version standard" à l'affichage sans modifier les options enregistrées.
- */
-function formatDisplayOptions(item: CartItem): string {
-  const entries = Object.entries(item.selectedOptions || {}).filter(
-    ([key, val]) => !key.startsWith("_") && Boolean(val && String(val).trim())
-  );
-  if (entries.length === 0) return "";
-
-  const values: string[] = [];
-  for (const [, rawVal] of entries) {
-    const val = String(rawVal).trim();
-    if (/version\s+standard/i.test(val)) {
-      continue;
-    }
-    if (/^version\s+[ée]tanche/i.test(val)) {
-      values.push("Étanche");
-    } else {
-      values.push(val);
-    }
-  }
-
-  return values.join(" · ");
-}
 
 function getItemHref(item: CartItem): string | null {
   if (item.slug === "tombola") return "/tombola";
@@ -134,11 +73,8 @@ export default function CartDrawer() {
       ? Math.min(100, (finalTotal / freeShippingThreshold) * 100)
       : 100;
 
-  // Calcul fidélité conservé à l'identique
-  const eligibleTotal = cartItems
-    .filter((item) => item.productId > 0 && !item.isLoyaltyReward)
-    .reduce((acc, item) => acc + parseFloat(item.price) * item.quantity, 0);
-  const pointsEarned = Math.floor(eligibleTotal / 2);
+  // Calcul fidélité unifié (2 € = 1 point, inclut packs et créations personnalisées, exclut récompenses)
+  const pointsEarned = calculateLoyaltyPoints(cartItems);
 
   return (
     <div

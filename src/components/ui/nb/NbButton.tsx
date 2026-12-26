@@ -10,7 +10,7 @@ const VARIANT_CLASSES: Record<NbButtonVariant, string> = {
   black:
     "no-invert bg-[#0D0D0D] hover:bg-[#FF5500] text-[#FFF8EC] border-2 border-[#0D0D0D]",
   orange:
-    "no-invert bg-[#FF5500] hover:bg-[#0D0D0D] text-[#0D0D0D] hover:text-[#FFF8EC] border-2 border-[#0D0D0D]",
+    "bg-[#FF5500] hover:bg-[#0D0D0D] text-[#0D0D0D] hover:text-[#FFF8EC] border-2 border-[#0D0D0D]",
   cream:
     "bg-[#FFF8EC] hover:bg-[#FFD23F] text-[#0D0D0D] border-2 border-[#0D0D0D]",
   white:

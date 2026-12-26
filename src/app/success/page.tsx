@@ -11,6 +11,7 @@ import Footer from "@/components/Footer";
 import EnjeuBanner from "@/components/EnjeuBanner";
 import { NbAlert } from "@/components/ui/nb";
 import { MANUFACTURING_LEAD_TIME_LABEL } from "@/lib/deliveryEstimate";
+import { calculateLoyaltyPoints, LoyaltyEligibleItem } from "@/lib/loyaltyPoints";
 
 function SuccessPageContent() {
   const { clearCart } = useCart();
@@ -21,6 +22,7 @@ function SuccessPageContent() {
   const [realOrderId, setRealOrderId] = useState<string | null>(null);
   const [loadingOrder, setLoadingOrder] = useState<boolean>(!!sessionId);
   const [loyaltyCard, setLoyaltyCard] = useState<any | null>(null);
+  const [orderItems, setOrderItems] = useState<LoyaltyEligibleItem[]>([]);
 
   useEffect(() => {
     clearCart();
@@ -41,6 +43,9 @@ function SuccessPageContent() {
             setRealOrderId(data.orderId);
             if (data.loyaltyCard) {
               setLoyaltyCard(data.loyaltyCard);
+            }
+            if (Array.isArray(data.orderItems)) {
+              setOrderItems(data.orderItems);
             }
             setLoadingOrder(false);
             return;
@@ -191,6 +196,10 @@ function SuccessPageContent() {
               const latestEvent = loyaltyCard.history?.[0];
               if (latestEvent && latestEvent.reason?.includes(realOrderId)) {
                 return latestEvent.points;
+              }
+              if (orderItems.length > 0) {
+                const computed = calculateLoyaltyPoints(orderItems);
+                return computed > 0 ? `+${computed}` : null;
               }
               return null;
             };

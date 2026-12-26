@@ -472,7 +472,7 @@ export default function UpsellPage() {
                 type="button"
                 onClick={handleFinalCheckout}
                 disabled={checkoutLoading || (hasAdultItems && !adultAgeCertified)}
-                className="no-invert w-full h-14 px-5 flex items-center justify-center gap-2 text-sm font-black uppercase tracking-[0.05em] text-[#0D0D0D] hover:text-[#FFF8EC] bg-[#FF5500] hover:bg-[#0D0D0D] disabled:opacity-45 border-2 border-[#0D0D0D] transition-colors cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D0D0D]"
+                className="w-full h-14 px-5 flex items-center justify-center gap-2 text-sm font-black uppercase tracking-[0.05em] text-[#0D0D0D] hover:text-[#FFF8EC] bg-[#FF5500] hover:bg-[#0D0D0D] disabled:opacity-45 border-2 border-[#0D0D0D] transition-colors cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D0D0D]"
               >
                 {checkoutLoading ? (
                   <span>Connexion à Stripe...</span>

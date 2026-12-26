@@ -962,11 +962,12 @@ html.light .fixed.no-invert strong.text-white {
   color: #ffffff !important;
 }
 
-/* Force white text on buttons and elements containing text-white inside no-invert components */
+/* Force white text on buttons and elements containing text-white inside no-invert components
+   (never override orange #FF5500 or explicit dark #0D0D0D buttons) */
 html.light .no-invert.text-white,
 html.light .no-invert .text-white,
-html.light button.no-invert,
-html.light button.no-invert * {
+html.light button.no-invert:not(.bg-\[\#FF5500\]):not(.text-\[\#0D0D0D\]),
+html.light button.no-invert:not(.bg-\[\#FF5500\]):not(.text-\[\#0D0D0D\]) * {
   color: #ffffff !important;
 }
 

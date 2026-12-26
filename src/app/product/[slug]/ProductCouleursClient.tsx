@@ -12,6 +12,7 @@ import { useCart } from "@/context/CartContext";
 import { resolveWaterproofOption } from "@/lib/waterproofOption";
 import { getSwatchCssColor } from "@/components/ColorSwatchSelector";
 import { getDeliveryDateRange } from "@/lib/deliveryEstimate";
+import { calculateLoyaltyPoints } from "@/lib/loyaltyPoints";
 import {
   isVideoMedia,
   isYouTubeUrl,
@@ -439,7 +440,15 @@ export default function ProductCouleursClient({
   }, [reviewsList]);
 
   const deliveryRange = useMemo(() => getDeliveryDateRange(), []);
-  const loyaltyPoints = Math.floor(currentPriceNum / 2);
+  const loyaltyPoints = calculateLoyaltyPoints([
+    {
+      productId: product?.id,
+      name: product?.name,
+      price: currentPriceNum,
+      quantity: 1,
+      isPack: product?.productType === "pack",
+    },
+  ]);
 
   if (!product) {
     return (

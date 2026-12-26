@@ -11,6 +11,7 @@ import {
   getDeliveryDateRange,
   MANUFACTURING_LEAD_TIME_LABEL,
 } from "@/lib/deliveryEstimate";
+import { calculateLoyaltyPoints } from "@/lib/loyaltyPoints";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import EnjeuBanner from "@/components/EnjeuBanner";
@@ -3030,19 +3031,32 @@ export default function ProductDetailClient({
                     </div>
                   </li>
 
-                  {Math.floor(parseFloat(String(currentPrice || "0")) / 2) > 0 && (
-                    <li className="flex items-start gap-3">
-                      <Gift className="w-4 h-4 text-zinc-700 shrink-0 mt-0.5" strokeWidth={2} />
-                      <div className="leading-snug">
-                        <p className="font-bold text-zinc-950">
-                          +{Math.floor(parseFloat(String(currentPrice || "0")) / 2)} pts fidélité Spoolio
-                        </p>
-                        <p className="text-xs text-zinc-500 mt-0.5">
-                          2 € = 1 point cumulé pour débloquer tes cadeaux d&apos;atelier.
-                        </p>
-                      </div>
-                    </li>
-                  )}
+                  {(() => {
+                    const pts = calculateLoyaltyPoints([
+                      {
+                        productId: product?.id,
+                        name: product?.name,
+                        price: currentPrice || "0",
+                        quantity: 1,
+                        isPack: Boolean(
+                          rawProductAttrs?.isPack || product?.productType === "pack"
+                        ),
+                      },
+                    ]);
+                    return pts > 0 ? (
+                      <li className="flex items-start gap-3">
+                        <Gift className="w-4 h-4 text-zinc-700 shrink-0 mt-0.5" strokeWidth={2} />
+                        <div className="leading-snug">
+                          <p className="font-bold text-zinc-950">
+                            +{pts} pts fidélité Spoolio
+                          </p>
+                          <p className="text-xs text-zinc-500 mt-0.5">
+                            2 € = 1 point cumulé pour débloquer tes cadeaux d&apos;atelier.
+                          </p>
+                        </div>
+                      </li>
+                    ) : null;
+                  })()}
 
                   <li className="flex items-start gap-3">
                     <ShieldCheck className="w-4 h-4 text-zinc-700 shrink-0 mt-0.5" strokeWidth={2} />

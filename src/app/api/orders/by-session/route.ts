@@ -44,9 +44,17 @@ export async function GET(request: Request) {
         }
       }
 
+      let orderItems: any[] = [];
+      if (order?.items) {
+        try {
+          orderItems = typeof order.items === "string" ? JSON.parse(order.items) : order.items;
+        } catch {}
+      }
+
       return NextResponse.json({ 
         success: true, 
         orderId: order ? order.id : orderId,
+        orderItems,
         loyaltyCard
       });
     }
@@ -85,9 +93,17 @@ export async function GET(request: Request) {
       }
     }
 
+    let orderItems: any[] = [];
+    if (order.items) {
+      try {
+        orderItems = typeof order.items === "string" ? JSON.parse(order.items) : order.items;
+      } catch {}
+    }
+
     return NextResponse.json({
       success: true,
       orderId: order.id,
+      orderItems,
       loyaltyCard
     });
   } catch (e: any) {
