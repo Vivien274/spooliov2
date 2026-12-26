@@ -35,7 +35,7 @@ export default function HeroCouleursEditor() {
           }
         }
       } catch {
-        if (active) setErrorMsg("Impossible de charger la liste locale des images.");
+        if (active) setErrorMsg("Impossible de charger la liste des images.");
       } finally {
         if (active) setLoading(false);
       }
@@ -66,7 +66,7 @@ export default function HeroCouleursEditor() {
         });
         const data = await res.json();
         if (!res.ok || !data.url) {
-          throw new Error(data.error || "Erreur lors de l'import local.");
+          throw new Error(data.error || "Erreur lors de l'import.");
         }
 
         const label = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
@@ -82,8 +82,8 @@ export default function HeroCouleursEditor() {
         setImages((prev) => [...prev, ...added]);
         setSuccessMsg(
           added.length > 1
-            ? `${added.length} images ajoutées en local. Cliquez sur « Enregistrer » pour valider.`
-            : "Image ajoutée en local. Cliquez sur « Enregistrer » pour valider."
+            ? `${added.length} images importées. Cliquez sur « Enregistrer » pour valider.`
+            : "Image importée. Cliquez sur « Enregistrer » pour valider."
         );
       }
     } catch (err: unknown) {
@@ -165,7 +165,7 @@ export default function HeroCouleursEditor() {
         setImages(data.images);
       }
       setSuccessMsg(
-        `Enregistré en local (${activeCount} image${activeCount > 1 ? "s" : ""} active${activeCount > 1 ? "s" : ""} en rotation aléatoire).`
+        `Enregistré (${activeCount} image${activeCount > 1 ? "s" : ""} active${activeCount > 1 ? "s" : ""} en rotation aléatoire).`
       );
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Erreur lors de la sauvegarde.");
@@ -187,7 +187,7 @@ export default function HeroCouleursEditor() {
               Rotation aléatoire au refresh
             </span>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
-              Stockage JSON local · Base prod en lecture seule
+              Stockage persistant · Supabase Storage + Base de données
             </span>
           </div>
           <p className="text-xs text-zinc-600">
@@ -225,7 +225,7 @@ export default function HeroCouleursEditor() {
           {/* Import fichier local */}
           <div className="flex flex-col gap-1.5">
             <span className="text-[10px] font-black uppercase tracking-wider text-zinc-500">
-              Importer depuis votre ordinateur (local)
+              Importer depuis votre ordinateur
             </span>
             <label className="h-11 px-5 rounded-xl bg-[#FF5500] hover:bg-[#e64b00] text-white text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors">
               <input

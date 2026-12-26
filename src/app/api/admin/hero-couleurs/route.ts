@@ -5,8 +5,8 @@ import fs from "fs";
 import path from "path";
 import { verifySession } from "@/lib/auth";
 import {
-  getHeroCouleursImages,
-  saveHeroCouleursImages,
+  getHeroCouleursImagesAsync,
+  saveHeroCouleursImagesAsync,
 } from "@/lib/heroCouleursImages";
 
 export const dynamic = "force-dynamic";
@@ -23,10 +23,10 @@ async function isAdminAuthorized(): Promise<boolean> {
 }
 
 export async function GET() {
-  const images = getHeroCouleursImages();
+  const { images, storage } = await getHeroCouleursImagesAsync();
   return NextResponse.json({
     success: true,
-    storage: "local-json",
+    storage,
     images,
   });
 }
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   try {
     const contentType = request.headers.get("content-type") || "";
 
-    // Upload local dans public/images/hero/ (aucun upload vers la prod / Supabase)
+    // Upload vers Supabase Storage en prod (fallback disque local si non configuré)
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
       const file = formData.get("file");
@@ -70,22 +70,61 @@ export async function POST(request: Request) {
         .replace(/^-+|-+$/g, "")
         .slice(0, 40) || "objet";
 
-      const fileName = `hero-local-${baseName}-${Date.now()}${ext}`;
+      const fileName = `hero-${baseName}-${Date.now()}${ext}`;
+      const buffer = Buffer.from(await file.arrayBuffer());
+
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (supabaseUrl && supabaseKey) {
+        const { createClient } = await import("@supabase/supabase-js");
+        const supabase = createClient(supabaseUrl, supabaseKey);
+        const storagePath = `hero/${fileName}`;
+        const mimeByExt: Record<string, string> = {
+          ".png": "image/png",
+          ".webp": "image/webp",
+          ".jpg": "image/jpeg",
+          ".jpeg": "image/jpeg",
+          ".avif": "image/avif",
+        };
+        const contentTypeHeader = file.type || mimeByExt[ext] || "image/webp";
+
+        const { error: uploadError } = await supabase.storage
+          .from("spoolio-uploads")
+          .upload(storagePath, buffer, {
+            contentType: contentTypeHeader,
+            upsert: true,
+          });
+
+        if (uploadError) {
+          throw new Error(`Échec de l'envoi vers le stockage : ${uploadError.message}`);
+        }
+
+        const { data: pubData } = supabase.storage
+          .from("spoolio-uploads")
+          .getPublicUrl(storagePath);
+
+        return NextResponse.json({
+          success: true,
+          storage: "supabase",
+          url: pubData.publicUrl,
+        });
+      }
+
+      // Fallback local uniquement si Supabase Storage n'est pas configuré
       const targetDir = path.join(process.cwd(), "public", "images", "hero");
       if (!fs.existsSync(targetDir)) {
         fs.mkdirSync(targetDir, { recursive: true });
       }
-
-      const buffer = Buffer.from(await file.arrayBuffer());
       fs.writeFileSync(path.join(targetDir, fileName), buffer);
 
       return NextResponse.json({
         success: true,
+        storage: "local-fs",
         url: `/images/hero/${fileName}`,
       });
     }
 
-    // Sauvegarde de la liste JSON en local (aucune écriture en base prod)
+    // Sauvegarde de la liste dans la table Page (fallback JSON local)
     const body = await request.json();
     if (!Array.isArray(body?.images)) {
       return NextResponse.json(
@@ -94,25 +133,28 @@ export async function POST(request: Request) {
       );
     }
 
-    const saved = saveHeroCouleursImages(body.images);
+    const { images: saved, storage } = await saveHeroCouleursImagesAsync(body.images);
 
     try {
       revalidatePath("/");
     } catch {
-      // Non bloquant en local
+      // Non bloquant
     }
 
     return NextResponse.json({
       success: true,
-      storage: "local-json",
+      storage,
       images: saved,
-      message: "Liste des images aléatoires enregistrée en local.",
+      message:
+        storage === "database"
+          ? "Liste des images aléatoires enregistrée."
+          : "Liste des images aléatoires enregistrée en local.",
     });
   } catch (err: unknown) {
     const message =
       err instanceof Error
         ? err.message
-        : "Erreur lors de l'enregistrement local.";
+        : "Erreur lors de l'enregistrement.";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

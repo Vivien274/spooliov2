@@ -33,7 +33,7 @@ import {
   HeroManifesteConfig,
   normalizeHeroManifesteConfig,
 } from "@/lib/heroManifesteConfig";
-import { getHeroCouleursImages } from "@/lib/heroCouleursImages";
+import { getHeroCouleursImagesAsync } from "@/lib/heroCouleursImages";
 
 export const revalidate = 3600;
 
@@ -282,7 +282,7 @@ export default async function HomePage() {
     // Silent fallback
   }
 
-  const heroCouleursImages = getHeroCouleursImages();
+  const { images: heroCouleursImages } = await getHeroCouleursImagesAsync();
 
   if (NEW_HOME) {
     return (
