@@ -14,6 +14,7 @@ import {
 import { calculateLoyaltyPoints } from "@/lib/loyaltyPoints";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import ProductLoading from "./loading";
 import EnjeuBanner from "@/components/EnjeuBanner";
 import UnicornIcon from "@/components/UnicornIcon";
 import { useCart } from "@/context/CartContext";
@@ -555,23 +556,7 @@ export default function ProductDetailClient({
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-spoolio-bg text-gray-100 flex flex-col justify-between py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full animate-pulse">
-          <div className="h-6 w-24 bg-spoolio-card border border-spoolio-border rounded mb-8" />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-            <div className="aspect-square w-full bg-zinc-100 rounded-2xl" />
-            <div className="flex flex-col gap-6">
-              <div className="h-4 w-1/4 bg-spoolio-card border border-spoolio-border rounded" />
-              <div className="h-10 w-3/4 bg-spoolio-card border border-spoolio-border rounded" />
-              <div className="h-6 w-1/3 bg-spoolio-card border border-spoolio-border rounded" />
-              <div className="h-24 w-full bg-spoolio-card border border-spoolio-border rounded" />
-              <div className="h-12 w-full bg-spoolio-card border border-spoolio-border rounded" />
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+    return <ProductLoading />;
   }
 
   if (error || !product) {
