@@ -202,7 +202,7 @@ export default async function HomePage() {
   try {
     const dbProducts = (await Promise.race([
       prisma.product.findMany({
-        where: { status: "publish", isAdult: false },
+        where: { status: "publish" },
         select: { name: true },
         take: 20,
       }),
