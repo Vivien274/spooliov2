@@ -90,7 +90,7 @@ export default function FAQPage() {
         },
         {
           q: "Les produits sont-ils adaptés aux enfants ?",
-          a: "Objet déco ou de collection, pas un jouet. Déconseillé aux moins de 14 ans. Petites pièces : ne pas laisser à la portée des enfants de moins de 36 mois."
+          a: "Spoolio s'adresse surtout aux ados et aux adultes. Certains objets contiennent de petites pièces : ils ne conviennent pas aux enfants de moins de 36 mois."
         },
         {
           q: "Quelle matière utilises-tu ?",

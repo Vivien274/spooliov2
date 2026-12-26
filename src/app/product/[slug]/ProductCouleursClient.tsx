@@ -1174,15 +1174,16 @@ export default function ProductCouleursClient({
               DÉTAILS.
             </h2>
 
-            {/* Avertissement d'âge bien visible, hors des volets (exclu pour les produits destinés aux enfants) */}
-            {!["porte-cle-nfc-enfant"].includes(product.slug) && (
-              <p
-                role="note"
-                className="px-4 py-2.5 bg-[#FFD23F] border-2 border-[#0D0D0D] font-be-vietnam font-black uppercase text-xs tracking-[0.04em] text-[#0D0D0D] w-fit max-w-xl"
-              >
-                Objet déco ou de collection, pas un jouet. Déconseillé aux moins de 14 ans. Petites pièces : ne pas laisser à la portée des enfants de moins de 36 mois.
-              </p>
-            )}
+            {/* Avertissement "moins de 36 mois" bien visible, hors des volets */}
+            {!["porte-cle-nfc-enfant", "carte-cadeau-spoolio"].includes(product.slug) &&
+              !product.categories?.some((c: any) => c?.slug === "carte-cadeau") && (
+                <p
+                  role="note"
+                  className="px-4 py-2.5 bg-[#FFD23F] border-2 border-[#0D0D0D] font-be-vietnam font-black uppercase text-xs tracking-[0.04em] text-[#0D0D0D] w-fit"
+                >
+                  Attention : ne convient pas aux enfants de moins de 36 mois (petites pièces).
+                </p>
+              )}
           </div>
 
           {/* 3 volets dépliables natifs (<details>) : texte long intact et présent dans le HTML */}

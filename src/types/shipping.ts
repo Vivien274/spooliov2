@@ -8,9 +8,9 @@ export interface ShippingConfig {
 }
 
 export const DEFAULT_SHIPPING_CONFIG: ShippingConfig = {
-  freeShippingThreshold: 60.0,
-  relayShippingCost: 3.90,
-  homeShippingCost: 4.90,
+  freeShippingThreshold: 35.0,
+  relayShippingCost: 6.0,
+  homeShippingCost: 8.0,
   pickupShippingCost: 0.0,
   enablePromoFreeShipping: true,
   shippingNotice: "Expédition rapide sous 24/48h depuis notre atelier de Comines (59) 🇫🇷",

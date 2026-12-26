@@ -3522,11 +3522,12 @@ export default function ProductDetailClient({
               <p className="text-xs text-zinc-600 leading-relaxed">
                 <strong className="text-zinc-900 font-bold">Qualité &amp; Finitions :</strong> Chaque pièce est imprimée couche par couche avec un niveau de précision artisanal, inspectée puis préparée avec soin. Nos objets sont imprimés en PLA biosourcé, à la commande, dans notre atelier de Comines.
               </p>
-              {!["porte-cle-nfc-enfant"].includes(product.slug) && (
-                <p className="text-xs text-zinc-500 leading-relaxed">
-                  <strong className="text-zinc-700 font-medium">Recommandation d&apos;usage :</strong> Objet déco ou de collection, pas un jouet. Déconseillé aux moins de 14 ans. Petites pièces : ne pas laisser à la portée des enfants de moins de 36 mois.
-                </p>
-              )}
+              {!["porte-cle-nfc-enfant", "carte-cadeau-spoolio"].includes(product.slug) &&
+                !product.categories?.some((c: any) => c?.slug === "carte-cadeau") && (
+                  <p className="text-xs text-zinc-500 leading-relaxed">
+                    <strong className="text-zinc-700 font-medium">Recommandation d&apos;usage :</strong> Objets conçus pour le bureau, le quotidien et la manipulation tactile. En raison de pièces articulées ou de petits éléments démontables selon les modèles, ne convient pas aux enfants de moins de 36 mois sans surveillance.
+                  </p>
+                )}
             </div>
           </div>
         </section>
