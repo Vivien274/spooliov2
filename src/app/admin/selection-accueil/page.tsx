@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Search, ExternalLink, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Search, ExternalLink, Loader2, CheckCircle2, AlertCircle, ArrowUp, ArrowDown } from "lucide-react";
+import { HOME_PRODUCT_COUNT } from "@/components/HomeCouleursBlocks";
 
 interface SelectionProduct {
   id: number;
@@ -50,10 +51,53 @@ export default function AdminHomeSelectionPage() {
     };
   }, []);
 
-  const selectedCount = useMemo(
-    () => products.filter((p) => p.showOnHome).length,
+  const selectedOrdered = useMemo(
+    () =>
+      products
+        .filter((p) => p.showOnHome)
+        .sort((a, b) => {
+          const oa = typeof a.homeOrder === "number" ? a.homeOrder : Number.MAX_SAFE_INTEGER;
+          const ob = typeof b.homeOrder === "number" ? b.homeOrder : Number.MAX_SAFE_INTEGER;
+          if (oa !== ob) return oa - ob;
+          return a.id - b.id;
+        }),
     [products]
   );
+
+  const selectedCount = selectedOrdered.length;
+
+  // Position réelle sur la home (index 0..HOME_PRODUCT_COUNT-1 -> #1..#3)
+  const homeRankMap = useMemo(() => {
+    const map = new Map<number, number>();
+    selectedOrdered.slice(0, HOME_PRODUCT_COUNT).forEach((p, i) => {
+      map.set(p.id, i + 1);
+    });
+    return map;
+  }, [selectedOrdered]);
+
+  const handleMove = async (productId: number, direction: -1 | 1) => {
+    const idx = selectedOrdered.findIndex((p) => p.id === productId);
+    const targetIdx = idx + direction;
+    if (idx < 0 || targetIdx < 0 || targetIdx >= selectedOrdered.length) return;
+
+    const current = selectedOrdered[idx];
+    const target = selectedOrdered[targetIdx];
+
+    // Réassigner des ordres consécutifs propres (évite les ex-aequo comme double ordre 3)
+    const reordered = [...selectedOrdered];
+    reordered[idx] = target;
+    reordered[targetIdx] = current;
+
+    await Promise.all(
+      reordered.map((p, i) => {
+        const nextOrder = i + 1;
+        if (p.homeOrder !== nextOrder) {
+          return updateProduct(p.id, { homeOrder: nextOrder });
+        }
+        return Promise.resolve();
+      })
+    );
+  };
 
   const nextAvailableOrder = () => {
     const used = products
@@ -114,12 +158,15 @@ export default function AdminHomeSelectionPage() {
         return p.name.toLowerCase().includes(q) || p.slug.toLowerCase().includes(q);
       })
       .sort((a, b) => {
-        // En mode "sélection uniquement", trier par ordre d'affichage.
-        // Sinon garder un ordre alphabétique stable pour ne pas faire sauter le scroll au toggle.
-        if (onlySelected) {
-          const oa = typeof a.homeOrder === "number" ? a.homeOrder : 9999;
-          const ob = typeof b.homeOrder === "number" ? b.homeOrder : 9999;
+        // Toujours afficher les produits sélectionnés en premier dans l'ordre réel de la home
+        if (a.showOnHome !== b.showOnHome) {
+          return a.showOnHome ? -1 : 1;
+        }
+        if (a.showOnHome && b.showOnHome) {
+          const oa = typeof a.homeOrder === "number" ? a.homeOrder : Number.MAX_SAFE_INTEGER;
+          const ob = typeof b.homeOrder === "number" ? b.homeOrder : Number.MAX_SAFE_INTEGER;
           if (oa !== ob) return oa - ob;
+          return a.id - b.id;
         }
         return a.name.localeCompare(b.name, "fr");
       });
@@ -137,21 +184,22 @@ export default function AdminHomeSelectionPage() {
             Sélection Accueil
           </h1>
           <p className="text-xs sm:text-sm text-zinc-600 mt-1">
-            Active les produits à afficher dans la section « La sélection » sur la page d&apos;accueil (maximum 8 produits, triés par ordre).
+            Active les produits à afficher dans « La sélection » sur la page d&apos;accueil. Seuls les{" "}
+            <strong>{HOME_PRODUCT_COUNT} premiers</strong> (triés par ordre) sont affichés sur la home.
           </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <span
             className={`px-3.5 py-1.5 rounded-xl font-mono text-xs font-bold border ${
-              selectedCount > 8
+              selectedCount > HOME_PRODUCT_COUNT
                 ? "bg-amber-50 border-amber-300 text-amber-800"
-                : selectedCount > 0
+                : selectedCount === HOME_PRODUCT_COUNT
                 ? "bg-emerald-50 border-emerald-200 text-emerald-800"
                 : "bg-zinc-100 border-[#E4E4E0] text-zinc-600"
             }`}
           >
-            {selectedCount} / 8 affichés
+            {selectedCount} cochés · {Math.min(selectedCount, HOME_PRODUCT_COUNT)} / {HOME_PRODUCT_COUNT} affichés
           </span>
           <a
             href="/"
@@ -224,11 +272,19 @@ export default function AdminHomeSelectionPage() {
           <div className="divide-y divide-[#E4E4E0]">
             {filteredProducts.map((product) => {
               const isSaving = Boolean(savingIds[product.id]);
+              const homeRank = homeRankMap.get(product.id);
+              const selectedIdx = product.showOnHome
+                ? selectedOrdered.findIndex((p) => p.id === product.id)
+                : -1;
               return (
                 <div
                   key={product.id}
                   className={`px-4 py-3 flex items-center justify-between gap-4 transition-colors ${
-                    product.showOnHome ? "bg-[#FFF8F4]" : "bg-white hover:bg-[#FAF9F6]"
+                    homeRank
+                      ? "bg-[#FFF8F4]"
+                      : product.showOnHome
+                      ? "bg-amber-50/50"
+                      : "bg-white hover:bg-[#FAF9F6]"
                   }`}
                 >
                   {/* Thumbnail + Name */}
@@ -241,8 +297,19 @@ export default function AdminHomeSelectionPage() {
                       className="w-12 h-12 rounded-lg object-cover bg-[#FAF9F6] border border-[#E4E4E0] shrink-0"
                     />
                     <div className="min-w-0">
-                      <div className="text-sm font-bold text-[#0D0D0D] truncate">
-                        {product.name}
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-bold text-[#0D0D0D] truncate">
+                          {product.name}
+                        </span>
+                        {homeRank ? (
+                          <span className="px-2 py-0.5 rounded bg-[#0D0D0D] text-[#FFF8EC] font-mono text-[10px] font-bold uppercase shrink-0">
+                            Affiché #{homeRank}
+                          </span>
+                        ) : product.showOnHome ? (
+                          <span className="px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-amber-800 font-mono text-[10px] font-bold uppercase shrink-0">
+                            Hors top {HOME_PRODUCT_COUNT}
+                          </span>
+                        ) : null}
                       </div>
                       <div className="flex items-center gap-2 text-xs text-zinc-500 mt-0.5">
                         <span className="font-semibold text-[#0D0D0D]">{product.price}€</span>
@@ -252,39 +319,62 @@ export default function AdminHomeSelectionPage() {
                     </div>
                   </div>
 
-                  {/* Order input + Toggle */}
-                  <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+                  {/* Order buttons + input + Toggle */}
+                  <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                     {product.showOnHome && (
-                      <div className="flex items-center gap-1.5">
-                        <label
-                          htmlFor={`order-${product.id}`}
-                          className="text-[11px] font-mono uppercase text-zinc-500 hidden sm:inline"
-                        >
-                          Ordre
-                        </label>
-                        <input
-                          id={`order-${product.id}`}
-                          type="number"
-                          min={1}
-                          step={1}
-                          defaultValue={product.homeOrder ?? ""}
-                          key={`${product.id}-${product.homeOrder}`}
-                          onBlur={(e) => {
-                            const val = e.target.value.trim();
-                            const nextOrder = val === "" ? null : parseInt(val, 10);
-                            if (nextOrder !== product.homeOrder) {
-                              updateProduct(product.id, { homeOrder: nextOrder });
-                            }
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              (e.currentTarget as HTMLInputElement).blur();
-                            }
-                          }}
-                          placeholder="1"
-                          className="w-16 h-9 px-2 rounded-lg bg-white border border-[#E4E4E0] focus:border-[#FF5500] text-center font-mono text-xs font-bold text-[#0D0D0D] focus:outline-none"
-                        />
-                      </div>
+                      <>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleMove(product.id, -1)}
+                            disabled={isSaving || selectedIdx <= 0}
+                            aria-label={`Monter ${product.name}`}
+                            className="w-8 h-8 rounded-lg border border-[#E4E4E0] bg-white hover:border-[#0D0D0D] disabled:opacity-30 flex items-center justify-center text-[#0D0D0D] cursor-pointer disabled:cursor-not-allowed transition-colors"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleMove(product.id, 1)}
+                            disabled={isSaving || selectedIdx < 0 || selectedIdx >= selectedOrdered.length - 1}
+                            aria-label={`Descendre ${product.name}`}
+                            className="w-8 h-8 rounded-lg border border-[#E4E4E0] bg-white hover:border-[#0D0D0D] disabled:opacity-30 flex items-center justify-center text-[#0D0D0D] cursor-pointer disabled:cursor-not-allowed transition-colors"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <label
+                            htmlFor={`order-${product.id}`}
+                            className="text-[11px] font-mono uppercase text-zinc-500 hidden sm:inline"
+                          >
+                            Ordre
+                          </label>
+                          <input
+                            id={`order-${product.id}`}
+                            type="number"
+                            min={1}
+                            step={1}
+                            defaultValue={product.homeOrder ?? ""}
+                            key={`${product.id}-${product.homeOrder}`}
+                            onBlur={(e) => {
+                              const val = e.target.value.trim();
+                              const nextOrder = val === "" ? null : parseInt(val, 10);
+                              if (nextOrder !== product.homeOrder) {
+                                updateProduct(product.id, { homeOrder: nextOrder });
+                              }
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                (e.currentTarget as HTMLInputElement).blur();
+                              }
+                            }}
+                            placeholder="1"
+                            className="w-14 h-9 px-2 rounded-lg bg-white border border-[#E4E4E0] focus:border-[#FF5500] text-center font-mono text-xs font-bold text-[#0D0D0D] focus:outline-none"
+                          />
+                        </div>
+                      </>
                     )}
 
                     <button
