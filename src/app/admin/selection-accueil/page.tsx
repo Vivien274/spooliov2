@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Search, ExternalLink, Loader2, CheckCircle2, AlertCircle, ArrowUp, ArrowDown } from "lucide-react";
+import { Search, ExternalLink, Loader2, CheckCircle2, AlertCircle, ArrowUp, ArrowDown, Save, Monitor, Smartphone } from "lucide-react";
 import { HOME_PRODUCT_COUNT } from "@/components/HomeCouleursBlocks";
 
 interface SelectionProduct {
@@ -21,6 +21,9 @@ export default function AdminHomeSelectionPage() {
   const [query, setQuery] = useState("");
   const [onlySelected, setOnlySelected] = useState(false);
   const [savingIds, setSavingIds] = useState<Record<number, boolean>>({});
+  const [desktopCount, setDesktopCount] = useState<number>(HOME_PRODUCT_COUNT);
+  const [mobileCount, setMobileCount] = useState<number>(HOME_PRODUCT_COUNT);
+  const [savingConfig, setSavingConfig] = useState(false);
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   const showToast = (type: "ok" | "err", text: string) => {
@@ -37,6 +40,10 @@ export default function AdminHomeSelectionPage() {
         const data = await res.json();
         if (!cancelled) {
           setProducts(data.products || []);
+          if (data.config) {
+            if (typeof data.config.desktopCount === "number") setDesktopCount(data.config.desktopCount);
+            if (typeof data.config.mobileCount === "number") setMobileCount(data.config.mobileCount);
+          }
         }
       } catch (e: unknown) {
         if (!cancelled) {
@@ -66,14 +73,40 @@ export default function AdminHomeSelectionPage() {
 
   const selectedCount = selectedOrdered.length;
 
-  // Position réelle sur la home (index 0..HOME_PRODUCT_COUNT-1 -> #1..#3)
+  const maxVisibleCount = Math.max(desktopCount, mobileCount);
+
+  // Position réelle sur la home (index 0..maxVisibleCount-1 -> #1..#N)
   const homeRankMap = useMemo(() => {
     const map = new Map<number, number>();
-    selectedOrdered.slice(0, HOME_PRODUCT_COUNT).forEach((p, i) => {
+    selectedOrdered.slice(0, maxVisibleCount).forEach((p, i) => {
       map.set(p.id, i + 1);
     });
     return map;
-  }, [selectedOrdered]);
+  }, [selectedOrdered, maxVisibleCount]);
+
+  const handleSaveConfig = async () => {
+    setSavingConfig(true);
+    try {
+      const res = await fetch("/api/admin/home-selection", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ desktopCount, mobileCount }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Erreur lors de l'enregistrement");
+      }
+      if (data.config) {
+        setDesktopCount(data.config.desktopCount);
+        setMobileCount(data.config.mobileCount);
+      }
+      showToast("ok", `Affichage mis à jour (${data.config.desktopCount} desktop · ${data.config.mobileCount} mobile)`);
+    } catch (e: unknown) {
+      showToast("err", e instanceof Error ? e.message : "Échec de la mise à jour");
+    } finally {
+      setSavingConfig(false);
+    }
+  };
 
   const handleMove = async (productId: number, direction: -1 | 1) => {
     const idx = selectedOrdered.findIndex((p) => p.id === productId);
@@ -184,22 +217,21 @@ export default function AdminHomeSelectionPage() {
             Sélection Accueil
           </h1>
           <p className="text-xs sm:text-sm text-zinc-600 mt-1">
-            Active les produits à afficher dans « La sélection » sur la page d&apos;accueil. Seuls les{" "}
-            <strong>{HOME_PRODUCT_COUNT} premiers</strong> (triés par ordre) sont affichés sur la home.
+            Active les produits à afficher dans « La sélection » sur la page d&apos;accueil et choisis le nombre affiché sur desktop et sur mobile.
           </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <span
             className={`px-3.5 py-1.5 rounded-xl font-mono text-xs font-bold border ${
-              selectedCount > HOME_PRODUCT_COUNT
+              selectedCount > maxVisibleCount
                 ? "bg-amber-50 border-amber-300 text-amber-800"
-                : selectedCount === HOME_PRODUCT_COUNT
+                : selectedCount > 0
                 ? "bg-emerald-50 border-emerald-200 text-emerald-800"
                 : "bg-zinc-100 border-[#E4E4E0] text-zinc-600"
             }`}
           >
-            {selectedCount} cochés · {Math.min(selectedCount, HOME_PRODUCT_COUNT)} / {HOME_PRODUCT_COUNT} affichés
+            {selectedCount} cochés · {desktopCount} desktop / {mobileCount} mobile
           </span>
           <a
             href="/"
@@ -230,6 +262,53 @@ export default function AdminHomeSelectionPage() {
           <span>{toast.text}</span>
         </div>
       )}
+
+      {/* Nombre de produits affichés : Desktop / Mobile */}
+      <div className="bg-white border border-[#E4E4E0] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-4">
+          <label className="flex items-center gap-2 text-xs font-bold text-[#0D0D0D]">
+            <Monitor className="w-4 h-4 text-[#FF5500]" />
+            <span>Desktop</span>
+            <select
+              value={desktopCount}
+              onChange={(e) => setDesktopCount(Number(e.target.value))}
+              className="h-9 px-2.5 rounded-lg bg-[#FAF9F6] border border-[#E4E4E0] focus:border-[#0D0D0D] font-mono text-xs font-bold text-[#0D0D0D] outline-none cursor-pointer"
+            >
+              {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {n} produit{n > 1 ? "s" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex items-center gap-2 text-xs font-bold text-[#0D0D0D]">
+            <Smartphone className="w-4 h-4 text-[#FF5500]" />
+            <span>Mobile</span>
+            <select
+              value={mobileCount}
+              onChange={(e) => setMobileCount(Number(e.target.value))}
+              className="h-9 px-2.5 rounded-lg bg-[#FAF9F6] border border-[#E4E4E0] focus:border-[#0D0D0D] font-mono text-xs font-bold text-[#0D0D0D] outline-none cursor-pointer"
+            >
+              {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {n} produit{n > 1 ? "s" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleSaveConfig}
+          disabled={savingConfig || loading}
+          className="h-9 px-4 rounded-lg bg-[#0D0D0D] hover:bg-[#FF5500] disabled:opacity-50 text-white text-xs font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0"
+        >
+          {savingConfig ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+          <span>Enregistrer</span>
+        </button>
+      </div>
 
       {/* Search & Filter */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -303,11 +382,15 @@ export default function AdminHomeSelectionPage() {
                         </span>
                         {homeRank ? (
                           <span className="px-2 py-0.5 rounded bg-[#0D0D0D] text-[#FFF8EC] font-mono text-[10px] font-bold uppercase shrink-0">
-                            Affiché #{homeRank}
+                            {homeRank <= desktopCount && homeRank <= mobileCount
+                              ? `Affiché #${homeRank}`
+                              : homeRank <= desktopCount
+                              ? `Desktop #${homeRank}`
+                              : `Mobile #${homeRank}`}
                           </span>
                         ) : product.showOnHome ? (
                           <span className="px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-amber-800 font-mono text-[10px] font-bold uppercase shrink-0">
-                            Hors top {HOME_PRODUCT_COUNT}
+                            Hors sélection
                           </span>
                         ) : null}
                       </div>

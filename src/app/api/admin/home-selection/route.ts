@@ -5,6 +5,10 @@ import { prisma } from "@/lib/prisma";
 import { verifySession } from "@/lib/auth";
 import { invalidateServerProductsCache } from "@/lib/serverProducts";
 import { invalidateProductsCache } from "@/app/api/products/route";
+import {
+  getHomeSelectionConfigAsync,
+  saveHomeSelectionConfigAsync,
+} from "@/lib/homeSelectionConfig";
 
 export const dynamic = "force-dynamic";
 
@@ -78,7 +82,8 @@ export async function GET() {
       };
     });
 
-    return NextResponse.json({ success: true, products });
+    const config = await getHomeSelectionConfigAsync();
+    return NextResponse.json({ success: true, products, config });
   } catch (err: unknown) {
     console.error("GET /api/admin/home-selection error:", err);
     return NextResponse.json(
@@ -152,6 +157,32 @@ export async function PATCH(req: Request) {
     });
   } catch (err: unknown) {
     console.error("PATCH /api/admin/home-selection error:", err);
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Erreur serveur" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PUT(req: Request) {
+  try {
+    if (!(await requireAdmin())) {
+      return NextResponse.json({ error: "Accès refusé" }, { status: 401 });
+    }
+
+    const body = await req.json();
+    const config = await saveHomeSelectionConfigAsync({
+      desktopCount: body?.desktopCount,
+      mobileCount: body?.mobileCount,
+    });
+
+    try {
+      revalidatePath("/");
+    } catch {}
+
+    return NextResponse.json({ success: true, config });
+  } catch (err: unknown) {
+    console.error("PUT /api/admin/home-selection error:", err);
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Erreur serveur" },
       { status: 500 }

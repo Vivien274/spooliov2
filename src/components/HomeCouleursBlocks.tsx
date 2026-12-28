@@ -136,6 +136,10 @@ interface HomeCouleursBlocksProps {
   featuredDrop?: Drop | null;
   products: HomeCouleursProduct[];
   reviews: HomeCouleursReview[];
+  selectionConfig?: {
+    desktopCount: number;
+    mobileCount: number;
+  };
 }
 
 function stripHtmlToOneLine(html?: string): string {
@@ -411,7 +415,12 @@ export default function HomeCouleursBlocks({
   featuredDrop,
   products,
   reviews,
+  selectionConfig,
 }: HomeCouleursBlocksProps) {
+  const desktopCount = Math.max(1, selectionConfig?.desktopCount ?? HOME_PRODUCT_COUNT);
+  const mobileCount = Math.max(1, selectionConfig?.mobileCount ?? HOME_PRODUCT_COUNT);
+  const maxVisibleCount = Math.max(desktopCount, mobileCount);
+
   const selectedProducts = products
     .filter((p) => Boolean(p.showOnHome))
     .sort((a, b) => {
@@ -420,7 +429,7 @@ export default function HomeCouleursBlocks({
       if (orderA !== orderB) return orderA - orderB;
       return a.id - b.id;
     })
-    .slice(0, HOME_PRODUCT_COUNT);
+    .slice(0, maxVisibleCount);
 
   const objetDecoImage = findObjetDecoUniverseImage(products);
   const universes = CATEGORY_PORTALS.slice(0, 4).map((portal) => {
@@ -503,11 +512,20 @@ export default function HomeCouleursBlocks({
                   ? `${product.price} €`
                   : `${numericPrice.toFixed(2).replace(".", ",")} €`;
 
+                const visibleMobile = idx < mobileCount;
+                const visibleDesktop = idx < desktopCount;
+                const visibilityCls =
+                  visibleMobile && visibleDesktop
+                    ? "flex"
+                    : visibleDesktop
+                    ? "hidden md:flex"
+                    : "flex md:hidden";
+
                 return (
                   <Link
                     key={product.id}
                     href={`/product/${product.slug}`}
-                    className="group flex flex-col border-2 border-[#0D0D0D] overflow-hidden transition-transform duration-150 motion-safe:hover:-translate-y-1"
+                    className={`group ${visibilityCls} flex-col border-2 border-[#0D0D0D] overflow-hidden transition-transform duration-150 motion-safe:hover:-translate-y-1`}
                     style={{ backgroundColor: cardBg, color: "#0D0D0D" }}
                   >
                     <div className="relative aspect-square w-full bg-white overflow-hidden border-b-2 border-[#0D0D0D]">

@@ -34,6 +34,7 @@ import {
   normalizeHeroManifesteConfig,
 } from "@/lib/heroManifesteConfig";
 import { getHeroCouleursConfigAsync } from "@/lib/heroCouleursImages";
+import { getHomeSelectionConfigAsync } from "@/lib/homeSelectionConfig";
 
 export const revalidate = 3600;
 
@@ -282,8 +283,11 @@ export default async function HomePage() {
     // Silent fallback
   }
 
-  const { images: heroCouleursImages, bgColors: heroCouleursBgColors } =
-    await getHeroCouleursConfigAsync();
+  const [{ images: heroCouleursImages, bgColors: heroCouleursBgColors }, homeSelectionConfig] =
+    await Promise.all([
+      getHeroCouleursConfigAsync(),
+      getHomeSelectionConfigAsync(),
+    ]);
 
   if (NEW_HOME) {
     return (
@@ -293,6 +297,7 @@ export default async function HomePage() {
           featuredDrop={featuredDrop}
           products={initialProducts}
           reviews={displayReviews}
+          selectionConfig={homeSelectionConfig}
         />
         <Footer variant="home-couleurs" />
       </div>
