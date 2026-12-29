@@ -283,11 +283,48 @@ export default async function HomePage() {
     // Silent fallback
   }
 
-  const [{ images: heroCouleursImages, bgColors: heroCouleursBgColors }, homeSelectionConfig] =
-    await Promise.all([
-      getHeroCouleursConfigAsync(),
-      getHomeSelectionConfigAsync(),
-    ]);
+  const [
+    { images: heroCouleursImages, bgColors: heroCouleursBgColors },
+    homeSelectionConfig,
+    freshHomeFlags,
+  ] = await Promise.all([
+    getHeroCouleursConfigAsync(),
+    getHomeSelectionConfigAsync(),
+    Promise.race([
+      prisma.product.findMany({
+        where: { status: "publish" },
+        select: { id: true, attributes: true },
+      }),
+      new Promise<null>((_, reject) =>
+        setTimeout(() => reject(new Error("HomeFlags DB Timeout")), 2500)
+      ),
+    ]).catch(() => null),
+  ]);
+
+  // Overlay frais des indicateurs showOnHome / homeOrder directement depuis la base
+  // pour éviter tout cache mémoire périmé entre instances Vercel lors de revalidatePath("/").
+  if (Array.isArray(freshHomeFlags) && freshHomeFlags.length > 0 && initialProducts.length > 0) {
+    const flagMap = new Map<number, { showOnHome: boolean; homeOrder: number | null }>();
+    for (const row of freshHomeFlags) {
+      let showOnHome = false;
+      let homeOrder: number | null = null;
+      if (row.attributes) {
+        try {
+          const parsed =
+            typeof row.attributes === "string" ? JSON.parse(row.attributes) : row.attributes;
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+            showOnHome = Boolean(parsed.showOnHome);
+            homeOrder = typeof parsed.homeOrder === "number" ? parsed.homeOrder : null;
+          }
+        } catch {}
+      }
+      flagMap.set(row.id, { showOnHome, homeOrder });
+    }
+    initialProducts = initialProducts.map((p) => {
+      const fresh = flagMap.get(p.id);
+      return fresh ? { ...p, showOnHome: fresh.showOnHome, homeOrder: fresh.homeOrder } : p;
+    });
+  }
 
   if (NEW_HOME) {
     return (
