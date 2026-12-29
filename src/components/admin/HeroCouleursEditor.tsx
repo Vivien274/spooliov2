@@ -172,6 +172,16 @@ export default function HeroCouleursEditor() {
     );
   };
 
+  const handleUpdateBgColor = (index: number, raw: string) => {
+    const cleaned = raw.trim().toUpperCase();
+    const withHash = cleaned && !cleaned.startsWith("#") ? `#${cleaned}` : cleaned;
+    setBgColors((prev) => {
+      const next = [...prev];
+      next[index] = withHash.slice(0, 7);
+      return next;
+    });
+  };
+
   const handleMoveBgColor = (index: number, direction: -1 | 1) => {
     const targetIndex = index + direction;
     if (targetIndex < 0 || targetIndex >= bgColors.length) return;
@@ -196,6 +206,14 @@ export default function HeroCouleursEditor() {
     const activeCount = images.filter((img) => img.active).length;
     if (activeCount === 0) {
       setErrorMsg("Activez au moins une image avant d'enregistrer.");
+      return;
+    }
+
+    const invalidColor = bgColors.find((c) => !/^#[0-9A-Fa-f]{6}$/.test(c));
+    if (invalidColor !== undefined) {
+      setErrorMsg(
+        `Code couleur invalide : « ${invalidColor || "(vide)"} ». Utilisez le format #RRGGBB (ex : #FF5500).`
+      );
       return;
     }
 
@@ -274,38 +292,71 @@ export default function HeroCouleursEditor() {
         </div>
       )}
 
-      {/* Ordre des couleurs au défilement */}
+      {/* Ordre & codes des 3 couleurs au défilement */}
       <div className={`${cls.cardBg} border ${cls.border} rounded-2xl p-5 space-y-3`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-xs font-black uppercase tracking-wider text-[#0D0D0D]">
-              Ordre des couleurs au défilement
+              Couleurs &amp; ordre au défilement
             </h2>
             <p className="text-[11px] text-zinc-500">
-              La couleur #1 s&apos;affiche dès le chargement. Utilisez les flèches pour réordonner les 3 étapes.
+              La couleur #1 s&apos;affiche dès le chargement. Clique sur le carré ou saisis un code hexadécimal (#RRGGBB).
             </p>
           </div>
+          {bgColors.join(",") !== DEFAULT_BG_COLORS.join(",") && (
+            <button
+              type="button"
+              onClick={() => setBgColors([...DEFAULT_BG_COLORS])}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E4E4E0] bg-[#FAF9F6] hover:border-[#0D0D0D] text-[10px] font-bold text-[#0D0D0D] cursor-pointer transition-colors shrink-0 self-start sm:self-auto"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Couleurs par défaut</span>
+            </button>
+          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {bgColors.map((hex, idx) => {
-            const label = COLOR_LABELS[hex.toUpperCase()] || hex;
+            const isValidHex = /^#[0-9A-Fa-f]{6}$/.test(hex);
+            const pickerValue = isValidHex ? hex : "#FFFFFF";
+            const label = COLOR_LABELS[hex.toUpperCase()] || "Personnalisée";
             return (
               <div
-                key={`${hex}-${idx}`}
+                key={idx}
                 className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-[#E4E4E0] bg-[#FAF9F6]"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span
-                    className="w-10 h-10 rounded-lg border border-[#0D0D0D]/20 shrink-0"
-                    style={{ backgroundColor: hex }}
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-xs font-extrabold text-[#0D0D0D] leading-tight">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <label
+                    className="relative w-10 h-10 rounded-lg border border-[#0D0D0D]/20 shrink-0 cursor-pointer overflow-hidden"
+                    style={{ backgroundColor: pickerValue }}
+                    title="Choisir une couleur"
+                  >
+                    <input
+                      type="color"
+                      value={pickerValue}
+                      onChange={(e) => handleUpdateBgColor(idx, e.target.value)}
+                      aria-label={`Choisir la couleur #${idx + 1}`}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </label>
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <p className="text-[11px] font-extrabold text-[#0D0D0D] leading-tight truncate">
                       {idx + 1}. {label}
                     </p>
-                    <p className="text-[10px] font-mono text-zinc-500">{hex}</p>
+                    <input
+                      type="text"
+                      value={hex}
+                      onChange={(e) => handleUpdateBgColor(idx, e.target.value)}
+                      aria-label={`Code hexadécimal couleur #${idx + 1}`}
+                      placeholder="#FF5500"
+                      maxLength={7}
+                      spellCheck={false}
+                      className={`w-full max-w-[96px] h-7 px-2 rounded-md bg-white border font-mono text-[11px] font-bold text-[#0D0D0D] outline-none ${
+                        isValidHex
+                          ? "border-[#E4E4E0] focus:border-[#0D0D0D]"
+                          : "border-red-400 focus:border-red-600"
+                      }`}
+                    />
                   </div>
                 </div>
 
@@ -314,7 +365,7 @@ export default function HeroCouleursEditor() {
                     type="button"
                     onClick={() => handleMoveBgColor(idx, -1)}
                     disabled={idx === 0}
-                    aria-label={`Déplacer ${label} vers la gauche`}
+                    aria-label={`Déplacer la couleur #${idx + 1} vers la gauche`}
                     className="w-8 h-8 rounded-lg border border-[#E4E4E0] bg-white hover:border-[#0D0D0D] disabled:opacity-30 flex items-center justify-center text-[#0D0D0D] cursor-pointer disabled:cursor-not-allowed transition-colors"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
@@ -323,7 +374,7 @@ export default function HeroCouleursEditor() {
                     type="button"
                     onClick={() => handleMoveBgColor(idx, 1)}
                     disabled={idx === bgColors.length - 1}
-                    aria-label={`Déplacer ${label} vers la droite`}
+                    aria-label={`Déplacer la couleur #${idx + 1} vers la droite`}
                     className="w-8 h-8 rounded-lg border border-[#E4E4E0] bg-white hover:border-[#0D0D0D] disabled:opacity-30 flex items-center justify-center text-[#0D0D0D] cursor-pointer disabled:cursor-not-allowed transition-colors"
                   >
                     <ArrowRight className="w-3.5 h-3.5" />
